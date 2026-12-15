@@ -80,11 +80,11 @@ Warum neu bauen: alte Accounts/Laptop sind weg, alte App/Repo/Website sind weg. 
 - `settings(window_start, window_end, latest_wake, smart_enabled, sensitivity, retention_days, model_id, health_connect_enabled)`
 
 ### UX / UI (Emil-Prinzipien)
-- **Nacht (häufig, kritisch):** ein großer „Schlafen“-Button, beim Lauf eine klare „Aufnahme läuft“-Anzeige + Stop. Sofortige Reaktion, kein Delay, nur klares Press-Feedback. Dunkler, ruhiger Screen, wenig Licht, große Touch-Ziele.
-- **Morgen (seltener Wow):** Report-Karte (Dauer, Schnarchzeit, Sprechmomente, Weckzeit) + Timeline (Zeitachse, Marker, Health-Phasen-Band). Tippen auf Marker = Clip abspielen / Transkript lesen. Animationen flott/ruhig (<300 ms), nur wo sie Orientierung geben.
-- **Ehrlich:** „Nimmt auf“-Notification immer sichtbar. Datenquelle anzeigen („Schlafphasen von Health Connect“ / „keine Schlafphasen verfügbar – Wecker nutzt Fallback“). Transkript kann „unklar“ sein.
-- **Simple:** wenige Screens, klare Worte, kein Fachjargon. Dark, hoher Kontrast, eine Akzentfarbe, große Typo.
-- **A11y:** große Targets, Screenreader-Labels, kein Info-nur-durch-Farbe.
+- **Nacht (häufig, kritisch):** ein großer „Schlafen“-Button (volle Breite, min. 72 dp hoch). Sofortige Reaktion, kein Lade-Delay. Press-Feedback: beim Drücken sofort `scale(0.97)` (nur `transform`, 120–160 ms, `ease-out`), beim Loslassen zurück. Während der Aufnahme klare Anzeige „Aufnahme läuft lokal“ + Stop-Button; Status nur, wenn Service+Engine wirklich laufen (nie Fake-„nimmt auf“). Nacht-Screen dunkel/ruhig (fast schwarz), wenig Licht, große Touch-Ziele, keine unnötige Bewegung.
+- **Morgen (seltener Wow):** Report-Karte (Dauer, Schnarchzeit, Sprechmomente, Weckzeit) + Timeline (Zeitachse, Marker, Health-Phasen-Band). Tippen auf Marker = Clip abspielen / Transkript lesen. Bewegung nur zur Orientierung: 120–220 ms (max. 300 ms), `ease-out`, nur `transform`/`opacity`, keine Deko-Loops.
+- **Ehrlich:** „Nimmt auf“-Notification immer sichtbar. Datenquelle anzeigen („Schlafphasen von Health Connect“ / „keine Schlafphasen verfügbar – Wecker nutzt Fallback“). Transkript kann „unklar“ sein. Leere Zustände klar benennen („Noch keine Nacht aufgenommen“).
+- **Simple:** wenige Screens, klare Worte, kein Fachjargon. Dark, hoher Kontrast, große Typo. Eine Akzentfarbe: gedämpftes Türkis `#4DB6A3` (ruhig, nachts gut lesbar) auf fast-schwarzem Grund (`#0E1116` Fläche, `#151A21` Karten).
+- **A11y:** große Targets (min. 48 dp, primär 72 dp), Screenreader-Labels, Kontrast geprüft, keine Info nur durch Farbe.
 
 ### Screens (v1)
 1. **Home/Nacht:** Schlafen-Button, nächster Wecker, letzter Report-Kurzstatus.

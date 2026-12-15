@@ -16,7 +16,7 @@
 - **Resource budget:** no 8h raw audio file. Audio callback real-time safe (no alloc/GC/JNI into JVM in callback). ML only on VAD-gated segments. Quantized small models. Event clips 10–30 s window around event. RAM ring buffer.
 - **Reliability:** microphone `ForegroundService` with visible persistent notification; survives screen-off/Doze. `SCHEDULE_EXACT_ALARM` plumbing prepared (used M4). Battery-optimization exemption explained/requested.
 - **Honesty:** never fake sleep stages/transcript. Show "recording locally" / data-source availability clearly. Transcript may be "unclear".
-- **UI/UX (Emil):** one big primary action, immediate response, no delay, clear press feedback. Dark calm night screen, low light, large touch targets. Animations <300 ms, only for orientation. Simple words, no jargon. A11y labels, contrast, no info-by-color-only.
+- **UI/UX (Emil):** one big primary action, immediate response, no delay. Press feedback = `scale(0.97)` on press (transform only, 120-160 ms, ease-out). Dark calm night screen (bg #0E1116, surface #151A21), low light, large targets (primary >=72dp, min 48dp). One accent: muted teal #4DB6A3. Motion only for orientation: 120-220 ms (max 300 ms), ease-out, transform/opacity only, no decorative loops. Simple words, no jargon. A11y labels, contrast, no info-by-color-only. Honest states only (no fake recording/no-data = explicit).
 - **Platform:** Android arm64-v8a primary (Alaa's phone). minSdk 26+, target 36.
 - **Stack note:** The on-phone `android-app` skill (plain Java, no Gradle/AndroidX) does NOT apply. DRIFT uses Gradle+Compose+NDK+Rust; toolchain bootstrap is Task 1.
 
@@ -87,7 +87,7 @@ Responsibilities: Rust owns capture/VAD/clip/DB/state machine. Kotlin owns Andro
 
 - [ ] **Step 1: Write failing RepositoryTest** (fake engine interface): start -> Recording with id; stop -> Idle with summary.
 - [ ] **Step 2: Run to verify it fails** — `cd android && ./gradlew :app:testDebugUnitTest --tests RepositoryTest` — Expected: FAIL.
-- [ ] **Step 3: Implement skeleton**: AGP+Compose+Material3, namespace `com.alaaalali.drift`, minSdk 26 target 36; copy built `.so` into `jniLibs/arm64-v8a` and generated Kotlin bindings; dark calm theme (near-black, warm accent, large type); Repository wraps UniFFI behind `DriftEngine` interface exposing `StateFlow<UiState>`; Home big "Schlafen" button (>=72dp), Recording "Aufnahme läuft lokal" + timer + Stop; init `driftInit(filesDir.absolutePath)`.
+- [ ] **Step 3: Implement skeleton**: AGP+Compose+Material3, namespace `com.alaaalali.drift`, minSdk 26 target 36; copy built `.so` into `jniLibs/arm64-v8a` and generated Kotlin bindings; dark calm theme (bg #0E1116, surface #151A21, accent #4DB6A3 muted teal, high contrast, large type, no gradients/purple); Repository wraps UniFFI behind `DriftEngine` interface exposing `StateFlow<UiState>`; Home big "Schlafen" button (>=72dp, press scale 0.97 transform-only 120-160ms ease-out), last-session line, settings link, empty state "Noch keine Nacht aufgenommen"; Recording "Aufnahme läuft lokal" + timer + Stop; init `driftInit(filesDir.absolutePath)`.
 - [ ] **Step 4: Run tests and build APK** — `./gradlew :app:testDebugUnitTest` PASS; `bash scripts/build-android.sh` produces `app/build/outputs/apk/debug/app-debug.apk`.
 - [ ] **Step 5: Commit** — `git add android core scripts/build-android.sh && git commit -m "feat(android): add compose skeleton wired to rust core via uniffi"`
 
