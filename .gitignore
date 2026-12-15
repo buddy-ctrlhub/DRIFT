@@ -1,0 +1,17 @@
+# Rust
+core/target/
+**/*.so
+
+# Android/Gradle
+android/.gradle/
+android/local.properties
+android/**/build/
+android/app/src/main/jniLibs/
+*.iml
+.idea/
+
+# Generated
+core/uniffi-bindings/
+
+# OS
+.DS_Store
