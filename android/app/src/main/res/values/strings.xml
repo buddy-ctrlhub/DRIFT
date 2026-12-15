@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">DRIFT</string>
+    <string name="sleep_button">Schlafen</string>
+    <string name="stop_button">Stopp</string>
+    <string name="recording_title">Aufnahme läuft lokal</string>
+    <string name="recording_hint">DRIFT hört nur auf diesem Gerät zu. Keine Cloud.</string>
+    <string name="notif_channel_name">Schlafaufnahme</string>
+    <string name="notif_channel_desc">Zeigt an, dass DRIFT lokal aufnimmt</string>
+    <string name="notif_recording">DRIFT nimmt lokal auf</string>
+    <string name="notif_action_stop">Stopp</string>
+    <string name="empty_sessions">Noch keine Nacht aufgenommen</string>
+    <string name="permission_mic_rationale">DRIFT braucht das Mikrofon, um Schnarchen und Sprechen in der Nacht lokal zu erkennen. Audio bleibt nur auf deinem Gerät.</string>
+    <string name="permission_notif_rationale">Die Benachrichtigung zeigt dir ehrlich an, solange die Aufnahme läuft.</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="privacy_title">Privatsphäre</string>
+    <string name="privacy_body">Alles bleibt auf diesem Gerät. Kein Konto, keine Cloud, kein Upload.</string>
+    <string name="delete_all">Alle Daten löschen</string>
+    <string name="delete_confirm">Alle Aufnahmen, Clips und Auswertungen auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="delete">Löschen</string>
+    <string name="last_night">Letzte Nacht</string>
+    <string name="no_data">Keine Daten</string>
+</resources>

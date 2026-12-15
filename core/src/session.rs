@@ -31,8 +31,11 @@ pub fn drift_init(data_dir: String) -> Result<(), DriftError> {
     let dir = PathBuf::from(&data_dir);
     std::fs::create_dir_all(&dir)?;
     std::fs::create_dir_all(dir.join("clips"))?;
-    let conn = db::open(&dir.join("drift.db"))?;
     let mut g = STATE.lock().map_err(|_| DriftError::Db { msg: "mutex poisoned".into() })?;
+    if let Some(existing) = g.as_ref() {
+        if existing.data_dir == dir { return Ok(()); }
+    }
+    let conn = db::open(&dir.join("drift.db"))?;
     *g = Some(EngineState {
         data_dir: dir,
         conn,

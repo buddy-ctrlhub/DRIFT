@@ -1,0 +1,183 @@
+package com.alaaalali.drift.service
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import android.os.Build
+import android.os.IBinder
+import android.os.PowerManager
+import androidx.core.app.NotificationCompat
+import com.alaaalali.drift.MainActivity
+import com.alaaalali.drift.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import uniffi.drift_core.driftInit
+import uniffi.drift_core.feedPcm
+import uniffi.drift_core.startSession
+import uniffi.drift_core.stopSession
+
+class RecordingService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var recordJob: Job? = null
+    private var audioRecord: AudioRecord? = null
+    private var wakeLock: PowerManager.WakeLock? = null
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_START -> startRecording()
+            ACTION_STOP -> stopRecording()
+        }
+        return START_STICKY
+    }
+
+    private fun startRecording() {
+        if (recordJob != null) return
+        ensureChannel()
+        startForeground(NOTIF_ID, buildNotification())
+
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "drift:recording").apply {
+            setReferenceCounted(false)
+            acquire(10 * 60 * 60 * 1000L) // 10h safety cap
+        }
+
+        recordJob = scope.launch {
+            try {
+                val dir = filesDir.absolutePath
+                driftInit(dir)
+                startSession()
+            } catch (_: Throwable) {
+                // may already be initialized/recording; proceed to capture
+            }
+
+            val sampleRate = 16000
+            val minBuf = AudioRecord.getMinBufferSize(
+                sampleRate,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT
+            )
+            val bufSize = maxOf(minBuf, sampleRate / 2) // >= 0.5s
+            val recorder = AudioRecord(
+                MediaRecorder.AudioSource.MIC,
+                sampleRate,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
+                bufSize
+            )
+            audioRecord = recorder
+            val buf = ShortArray(3200) // 200ms chunks
+            try {
+                recorder.startRecording()
+                while (isActive) {
+                    val n = recorder.read(buf, 0, buf.size)
+                    if (n > 0) {
+                        try {
+                            feedPcm(buf.copyOf(n).toList().map { it.toInt().toShort() })
+                        } catch (_: Throwable) {
+                            // keep recording loop alive; core decides
+                        }
+                    }
+                }
+            } catch (_: Throwable) {
+                // recording failed; service will stop below
+            } finally {
+                try { recorder.stop() } catch (_: Throwable) {}
+                try { recorder.release() } catch (_: Throwable) {}
+                audioRecord = null
+            }
+        }
+    }
+
+    private fun stopRecording() {
+        scope.launch {
+            try { stopSession() } catch (_: Throwable) {}
+            cleanup()
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+        }
+    }
+
+    private fun cleanup() {
+        recordJob?.cancel()
+        recordJob = null
+        try { audioRecord?.stop() } catch (_: Throwable) {}
+        try { audioRecord?.release() } catch (_: Throwable) {}
+        audioRecord = null
+        try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (_: Throwable) {}
+        wakeLock = null
+    }
+
+    override fun onDestroy() {
+        cleanup()
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // Keep service alive; do not stop recording on task swipe.
+        super.onTaskRemoved(rootIntent)
+    }
+
+    private fun ensureChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val mgr = getSystemService(NotificationManager::class.java)
+            val ch = NotificationChannel(CHANNEL_ID, getString(R.string.notif_channel_name), NotificationManager.IMPORTANCE_LOW).apply {
+                description = getString(R.string.notif_channel_desc)
+                setShowBadge(false)
+            }
+            mgr.createNotificationChannel(ch)
+        }
+    }
+
+    private fun buildNotification(): Notification {
+        val openIntent = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val stopIntent = PendingIntent.getService(
+            this, 1, Intent(this, RecordingService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher)
+            .setContentTitle(getString(R.string.notif_recording))
+            .setContentText(getString(R.string.recording_hint))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openIntent)
+            .addAction(0, getString(R.string.notif_action_stop), stopIntent)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .build()
+    }
+
+    companion object {
+        const val ACTION_START = "com.alaaalali.drift.action.START"
+        const val ACTION_STOP = "com.alaaalali.drift.action.STOP"
+        private const val CHANNEL_ID = "drift_recording"
+        private const val NOTIF_ID = 1001
+
+        fun start(context: Context) {
+            val i = Intent(context, RecordingService::class.java).setAction(ACTION_START)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(i) else context.startService(i)
+        }
+
+        fun stop(context: Context) {
+            val i = Intent(context, RecordingService::class.java).setAction(ACTION_STOP)
+            context.startService(i)
+        }
+    }
+}

@@ -15,3 +15,6 @@ core/uniffi-bindings/
 
 # OS
 .DS_Store
+
+# gradle wrapper jar (added when wrapper generated)
+/android/gradle/wrapper/gradle-wrapper.jar
