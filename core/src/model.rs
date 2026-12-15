@@ -24,6 +24,17 @@ pub struct SessionRow {
     pub status: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, uniffi::Record)]
+pub struct EventRow {
+    pub id: String,
+    pub session_id: String,
+    pub event_type: String,
+    pub t_start_ms: i64,
+    pub t_end_ms: i64,
+    pub confidence: f64,
+    pub clip_path: String,
+}
+
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum DriftError {
     #[error("not initialized")]
