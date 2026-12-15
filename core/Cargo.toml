@@ -17,9 +17,6 @@ uuid = { version = "1", features = ["v4"] }
 
 hound = "3.5"
 
-[build-dependencies]
-uniffi = { version = "0.28", features = ["build"] }
-
 [dev-dependencies]
 tempfile = "3"
 
