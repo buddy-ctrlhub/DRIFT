@@ -1,27 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
 export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_HOME/ndk/26.3.11579264}"
-export PATH="$HOME/.cargo/bin:$ANDROID_HOME/platform-tools:$PATH"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$HOME/.cargo/bin:$PATH"
 
-echo "==> build rust core (arm64-v8a)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT/core"
-cargo ndk -t arm64-v8a -o "$ROOT/android/app/src/main/jniLibs" build --release
+. "$HOME/.cargo/env" 2>/dev/null || true
 
-echo "==> generate kotlin uniffi bindings"
-# generate bindings from built library using uniffi-bindgen if available, else via library metadata
-LIB="$ROOT/core/target/aarch64-linux-android/release/libdrift_core.so"
-OUT="$ROOT/android/app/src/main/java"
-mkdir -p "$OUT"
-if command -v uniffi-bindgen >/dev/null 2>&1; then
-  uniffi-bindgen generate --library "$LIB" --language kotlin --out-dir "$OUT"
+echo "==> Building Rust core for arm64-v8a"
+cargo ndk -t arm64-v8a -o ../android/app/src/main/jniLibs build --release
+
+SO="$ROOT/android/app/src/main/jniLibs/arm64-v8a/libdrift_core.so"
+if [ -f "$SO" ]; then
+  echo "==> Generating UniFFI Kotlin bindings"
+  mkdir -p "$ROOT/android/app/src/main/java"
+  cargo run --bin uniffi-bindgen generate --library "$SO" --language kotlin --out-dir "$ROOT/android/app/src/main/java"
 else
-  cargo run --bin uniffi-bindgen -- generate --library "$LIB" --language kotlin --out-dir "$OUT"
+  echo "WARN: $SO not found, skipping bindgen" >&2
 fi
 
-echo "==> gradle assembleDebug"
 cd "$ROOT/android"
-./gradlew :app:assembleDebug
+if [ -x ./gradlew ]; then
+  echo "==> Gradle assembleDebug (wrapper)"
+  ./gradlew assembleDebug
+elif command -v gradle >/dev/null 2>&1; then
+  echo "==> Gradle assembleDebug (system gradle)"
+  gradle assembleDebug
+else
+  echo "No gradle/gradlew found. Install gradle or generate wrapper." >&2
+  exit 1
+fi
 
-echo "APK: $ROOT/android/app/build/outputs/apk/debug/app-debug.apk"
+echo "==> APK:"
+ls -lh "$ROOT/android/app/build/outputs/apk/debug/"*.apk 2>/dev/null || true
