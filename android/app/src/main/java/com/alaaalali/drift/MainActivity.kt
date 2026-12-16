@@ -98,7 +98,10 @@ class MainActivity : ComponentActivity() {
                             }
                             if (missing.isEmpty()) {
                                 RecordingService.start(ctx)
-                                scope.launch { repo.refresh() }
+                                scope.launch {
+                                    delay(400)
+                                    repo.refresh()
+                                }
                             } else {
                                 pendingStart = true
                                 launcher.launch(missing.toTypedArray())

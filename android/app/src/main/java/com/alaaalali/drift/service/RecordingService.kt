@@ -56,12 +56,16 @@ class RecordingService : Service() {
         }
 
         recordJob = scope.launch {
+            val dataDir = java.io.File(filesDir, "drift").absolutePath
             try {
-                val dir = filesDir.absolutePath
-                driftInit(dir)
+                driftInit(dataDir)
+            } catch (_: Throwable) {
+                // already initialized
+            }
+            try {
                 startSession()
             } catch (_: Throwable) {
-                // may already be initialized/recording; proceed to capture
+                // may already be recording; proceed to capture
             }
 
             val sampleRate = 16000
