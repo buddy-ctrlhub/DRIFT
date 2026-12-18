@@ -1,0 +1,188 @@
+package com.alaaalali.drift.health
+
+import android.content.Context
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
+import androidx.health.connect.client.records.RespiratoryRateRecord
+import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.records.metadata.DataOrigin
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.time.TimeRangeFilter
+import java.time.Instant
+
+data class HealthPhase(val startMs: Long, val endMs: Long, val stage: String)
+
+data class HealthNight(
+    val available: Boolean,
+    val granted: Boolean,
+    val phases: List<HealthPhase> = emptyList(),
+    val avgHeartRate: Int? = null,
+    val spo2: Double? = null,
+    val respiratoryRate: Double? = null,
+    val source: String? = null,
+)
+
+data class SleepStageNow(val stage: String, val endMs: Long, val ageMinutes: Long)
+
+/**
+ * Read-only Health Connect access. Nothing is written to Health Connect and no
+ * data leaves the device. When Health Connect or its data is missing the UI
+ * shows that honestly instead of inventing phases or vitals.
+ */
+object HealthReader {
+    const val SDK_UNAVAILABLE = 1
+    const val SDK_UPDATE_REQUIRED = 2
+    const val SDK_AVAILABLE = 3
+
+    const val STAGE_AWAKE = 1
+    const val STAGE_SLEEPING = 2
+    const val STAGE_OUT_OF_BED = 3
+    const val STAGE_LIGHT = 4
+    const val STAGE_DEEP = 5
+    const val STAGE_REM = 6
+
+    private val SLEEP_PERMISSION: String get() = HealthPermission.getReadPermission(SleepSessionRecord::class)
+
+    val permissions: Set<String>
+        get() = setOf(
+            SLEEP_PERMISSION,
+            HealthPermission.getReadPermission(HeartRateRecord::class),
+            HealthPermission.getReadPermission(OxygenSaturationRecord::class),
+            HealthPermission.getReadPermission(RespiratoryRateRecord::class),
+        )
+
+    fun sdkStatus(context: Context): Int = try {
+        HealthConnectClient.getSdkStatus(context)
+    } catch (_: Throwable) {
+        SDK_UNAVAILABLE
+    }
+
+    fun available(context: Context): Boolean = sdkStatus(context) == SDK_AVAILABLE
+
+    private fun clientOrNull(context: Context): HealthConnectClient? =
+        if (!available(context)) null else try {
+            HealthConnectClient.getOrCreate(context)
+        } catch (_: Throwable) {
+            null
+        }
+
+    suspend fun hasPermissions(context: Context): Boolean {
+        val c = clientOrNull(context) ?: return false
+        return try {
+            c.permissionController.getGrantedPermissions().containsAll(permissions)
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    fun stageLabel(stage: Int): String = when (stage) {
+        STAGE_AWAKE -> "Wach"
+        STAGE_SLEEPING -> "Schlaf"
+        STAGE_OUT_OF_BED -> "Außer Bett"
+        STAGE_LIGHT -> "Leichtschlaf"
+        STAGE_DEEP -> "Tiefschlaf"
+        STAGE_REM -> "REM"
+        else -> "Schlaf"
+    }
+
+    private fun sourceLabel(origin: DataOrigin?): String? = try {
+        origin?.packageName
+    } catch (_: Throwable) {
+        null
+    }
+
+    /** Reads Health Connect data around one recorded night. Missing data is reported, never faked. */
+    suspend fun readNight(context: Context, startMs: Long, endMs: Long): HealthNight {
+        if (!available(context)) return HealthNight(available = false, granted = false)
+        val c = clientOrNull(context) ?: return HealthNight(available = false, granted = false)
+        val granted = try {
+            c.permissionController.getGrantedPermissions().containsAll(permissions)
+        } catch (_: Throwable) {
+            false
+        }
+        if (!granted) return HealthNight(available = true, granted = false)
+
+        val filter = TimeRangeFilter.between(
+            Instant.ofEpochMilli(startMs - 60 * 60 * 1000L),
+            Instant.ofEpochMilli(endMs + 60 * 60 * 1000L),
+        )
+        val phases = mutableListOf<HealthPhase>()
+        var source: String? = null
+        var avgHr: Int? = null
+        var spo2: Double? = null
+        var resp: Double? = null
+
+        try {
+            val sleep = c.readRecords(ReadRecordsRequest(recordType = SleepSessionRecord::class, timeRangeFilter = filter))
+            for (rec in sleep.records) {
+                if (source == null) source = sourceLabel(rec.metadata.dataOrigin)
+                for (st in rec.stages) {
+                    phases += HealthPhase(st.startTime.toEpochMilli(), st.endTime.toEpochMilli(), stageLabel(st.stage))
+                }
+            }
+        } catch (_: Throwable) {
+        }
+        try {
+            val hr = c.readRecords(ReadRecordsRequest(recordType = HeartRateRecord::class, timeRangeFilter = filter))
+            val bpm = hr.records.flatMap { it.samples }.map { it.beatsPerMinute }.filter { it in 25..220 }
+            if (bpm.isNotEmpty()) avgHr = bpm.average().toInt()
+        } catch (_: Throwable) {
+        }
+        try {
+            val ox = c.readRecords(ReadRecordsRequest(recordType = OxygenSaturationRecord::class, timeRangeFilter = filter))
+            val vals = ox.records.map { it.percentage.value }.filter { it > 0.0 }
+            if (vals.isNotEmpty()) spo2 = vals.average()
+        } catch (_: Throwable) {
+        }
+        try {
+            val rr = c.readRecords(ReadRecordsRequest(recordType = RespiratoryRateRecord::class, timeRangeFilter = filter))
+            val vals = rr.records.map { it.rate }.filter { it > 0.0 }
+            if (vals.isNotEmpty()) resp = vals.average()
+        } catch (_: Throwable) {
+        }
+        phases.sortBy { it.startMs }
+        return HealthNight(
+            available = true,
+            granted = true,
+            phases = phases,
+            avgHeartRate = avgHr,
+            spo2 = spo2,
+            respiratoryRate = resp,
+            source = source,
+        )
+    }
+
+    /**
+     * Latest sleep stage near now, used by the smart alarm. Returns null when
+     * there is no permission or no fresh stage (older than 45 minutes).
+     */
+    suspend fun latestStage(context: Context): SleepStageNow? {
+        val c = clientOrNull(context) ?: return null
+        val granted = try {
+            c.permissionController.getGrantedPermissions().contains(SLEEP_PERMISSION)
+        } catch (_: Throwable) {
+            false
+        }
+        if (!granted) return null
+        val now = System.currentTimeMillis()
+        return try {
+            val res = c.readRecords(
+                ReadRecordsRequest(
+                    recordType = SleepSessionRecord::class,
+                    timeRangeFilter = TimeRangeFilter.between(
+                        Instant.ofEpochMilli(now - 6 * 3600_000L),
+                        Instant.ofEpochMilli(now + 60_000L),
+                    ),
+                )
+            )
+            val stages = res.records.flatMap { it.stages }.sortedBy { it.endTime }
+            val last = stages.lastOrNull() ?: return null
+            val ageMs = now - last.endTime.toEpochMilli()
+            if (ageMs > 45 * 60_000L) null else SleepStageNow(stageLabel(last.stage), last.endTime.toEpochMilli(), ageMs / 60_000L)
+        } catch (_: Throwable) {
+            null
+        }
+    }
+}

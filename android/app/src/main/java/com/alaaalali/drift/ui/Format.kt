@@ -1,0 +1,39 @@
+package com.alaaalali.drift.ui
+
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+fun fmtMinuteOfDay(minute: Int): String {
+    val m = ((minute % 1440) + 1440) % 1440
+    return String.format(Locale.US, "%02d:%02d", m / 60, m % 60)
+}
+
+fun fmtTime(ms: Long): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(ms))
+
+fun fmtDate(ms: Long): String = SimpleDateFormat("dd.MM.", Locale.getDefault()).format(Date(ms))
+
+fun fmtDateTime(ms: Long): String = SimpleDateFormat("dd.MM., HH:mm", Locale.getDefault()).format(Date(ms))
+
+/** "1 Std 5 Min", "42 Min" or "< 1 Min". */
+fun fmtDurationMs(ms: Long): String {
+    val mins = ms.coerceAtLeast(0L) / 60_000L
+    return when {
+        mins >= 60 -> "${mins / 60} Std ${mins % 60} Min"
+        mins >= 1 -> "$mins Min"
+        else -> "< 1 Min"
+    }
+}
+
+fun fmtOffset(ms: Long): String {
+    val s = ms.coerceAtLeast(0L) / 1000L
+    val h = s / 3600
+    val m = (s % 3600) / 60
+    val sec = s % 60
+    return if (h > 0) String.format(Locale.US, "%d:%02d:%02d", h, m, sec)
+    else String.format(Locale.US, "%02d:%02d", m, sec)
+}
+
+fun fmtPercent(x: Double): String = "${(x.coerceIn(0.0, 1.0) * 100).toInt()} %"
+
+fun fmtSeconds(ms: Long): String = String.format(Locale.GERMAN, "%.1f s", ms.coerceAtLeast(0L) / 1000.0)

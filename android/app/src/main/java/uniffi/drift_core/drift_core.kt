@@ -729,6 +729,18 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -748,20 +760,32 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_drift_core_fn_func_delete_all_data(uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    fun uniffi_drift_core_fn_func_delete_session(`sessionId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     fun uniffi_drift_core_fn_func_drift_init(`dataDir`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     fun uniffi_drift_core_fn_func_enforce_retention(`keepDays`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
     fun uniffi_drift_core_fn_func_feed_pcm(`samples`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    fun uniffi_drift_core_fn_func_get_setting(`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_drift_core_fn_func_list_events(`sessionId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_drift_core_fn_func_list_session_overviews(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_drift_core_fn_func_list_sessions(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_drift_core_fn_func_set_setting(`key`: RustBuffer.ByValue,`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     fun uniffi_drift_core_fn_func_start_session(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_drift_core_fn_func_stop_session(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_drift_core_fn_func_transcribe_event(`eventId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_drift_core_fn_func_update_session_notes(`sessionId`: RustBuffer.ByValue,`notes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     fun ffi_drift_core_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun ffi_drift_core_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -878,19 +902,31 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_drift_core_checksum_func_delete_all_data(
     ): Short
+    fun uniffi_drift_core_checksum_func_delete_session(
+    ): Short
     fun uniffi_drift_core_checksum_func_drift_init(
     ): Short
     fun uniffi_drift_core_checksum_func_enforce_retention(
     ): Short
     fun uniffi_drift_core_checksum_func_feed_pcm(
     ): Short
+    fun uniffi_drift_core_checksum_func_get_setting(
+    ): Short
     fun uniffi_drift_core_checksum_func_list_events(
     ): Short
+    fun uniffi_drift_core_checksum_func_list_session_overviews(
+    ): Short
     fun uniffi_drift_core_checksum_func_list_sessions(
+    ): Short
+    fun uniffi_drift_core_checksum_func_set_setting(
     ): Short
     fun uniffi_drift_core_checksum_func_start_session(
     ): Short
     fun uniffi_drift_core_checksum_func_stop_session(
+    ): Short
+    fun uniffi_drift_core_checksum_func_transcribe_event(
+    ): Short
+    fun uniffi_drift_core_checksum_func_update_session_notes(
     ): Short
     fun ffi_drift_core_uniffi_contract_version(
     ): Int
@@ -915,6 +951,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_drift_core_checksum_func_delete_all_data() != 49271.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_drift_core_checksum_func_delete_session() != 42061.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_drift_core_checksum_func_drift_init() != 40247.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -924,16 +963,31 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_drift_core_checksum_func_feed_pcm() != 62020.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_drift_core_checksum_func_get_setting() != 49911.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_drift_core_checksum_func_list_events() != 40899.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_drift_core_checksum_func_list_session_overviews() != 46515.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_drift_core_checksum_func_list_sessions() != 17704.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_drift_core_checksum_func_set_setting() != 52682.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_drift_core_checksum_func_start_session() != 20110.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_drift_core_checksum_func_stop_session() != 5147.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_drift_core_checksum_func_transcribe_event() != 43819.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_drift_core_checksum_func_update_session_notes() != 62736.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -1141,7 +1195,11 @@ data class EventRow (
     var `tStartMs`: kotlin.Long, 
     var `tEndMs`: kotlin.Long, 
     var `confidence`: kotlin.Double, 
-    var `clipPath`: kotlin.String
+    var `intensity`: kotlin.Double, 
+    var `clipPath`: kotlin.String, 
+    var `transcriptText`: kotlin.String?, 
+    var `transcriptStatus`: kotlin.String, 
+    var `transcriptLang`: kotlin.String
 ) {
     
     companion object
@@ -1159,6 +1217,10 @@ public object FfiConverterTypeEventRow: FfiConverterRustBuffer<EventRow> {
             FfiConverterLong.read(buf),
             FfiConverterLong.read(buf),
             FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterString.read(buf),
         )
     }
@@ -1170,7 +1232,11 @@ public object FfiConverterTypeEventRow: FfiConverterRustBuffer<EventRow> {
             FfiConverterLong.allocationSize(value.`tStartMs`) +
             FfiConverterLong.allocationSize(value.`tEndMs`) +
             FfiConverterDouble.allocationSize(value.`confidence`) +
-            FfiConverterString.allocationSize(value.`clipPath`)
+            FfiConverterDouble.allocationSize(value.`intensity`) +
+            FfiConverterString.allocationSize(value.`clipPath`) +
+            FfiConverterOptionalString.allocationSize(value.`transcriptText`) +
+            FfiConverterString.allocationSize(value.`transcriptStatus`) +
+            FfiConverterString.allocationSize(value.`transcriptLang`)
     )
 
     override fun write(value: EventRow, buf: ByteBuffer) {
@@ -1180,7 +1246,79 @@ public object FfiConverterTypeEventRow: FfiConverterRustBuffer<EventRow> {
             FfiConverterLong.write(value.`tStartMs`, buf)
             FfiConverterLong.write(value.`tEndMs`, buf)
             FfiConverterDouble.write(value.`confidence`, buf)
+            FfiConverterDouble.write(value.`intensity`, buf)
             FfiConverterString.write(value.`clipPath`, buf)
+            FfiConverterOptionalString.write(value.`transcriptText`, buf)
+            FfiConverterString.write(value.`transcriptStatus`, buf)
+            FfiConverterString.write(value.`transcriptLang`, buf)
+    }
+}
+
+
+
+data class SessionOverview (
+    var `id`: kotlin.String, 
+    var `startedAtMs`: kotlin.Long, 
+    var `endedAtMs`: kotlin.Long, 
+    var `status`: kotlin.String, 
+    var `notes`: kotlin.String, 
+    var `snoreCount`: kotlin.UInt, 
+    var `speechCount`: kotlin.UInt, 
+    var `noiseCount`: kotlin.UInt, 
+    var `snoreMs`: kotlin.Long, 
+    var `speechMs`: kotlin.Long, 
+    var `transcriptsOk`: kotlin.UInt
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSessionOverview: FfiConverterRustBuffer<SessionOverview> {
+    override fun read(buf: ByteBuffer): SessionOverview {
+        return SessionOverview(
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SessionOverview) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterLong.allocationSize(value.`startedAtMs`) +
+            FfiConverterLong.allocationSize(value.`endedAtMs`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`notes`) +
+            FfiConverterUInt.allocationSize(value.`snoreCount`) +
+            FfiConverterUInt.allocationSize(value.`speechCount`) +
+            FfiConverterUInt.allocationSize(value.`noiseCount`) +
+            FfiConverterLong.allocationSize(value.`snoreMs`) +
+            FfiConverterLong.allocationSize(value.`speechMs`) +
+            FfiConverterUInt.allocationSize(value.`transcriptsOk`)
+    )
+
+    override fun write(value: SessionOverview, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterLong.write(value.`startedAtMs`, buf)
+            FfiConverterLong.write(value.`endedAtMs`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`notes`, buf)
+            FfiConverterUInt.write(value.`snoreCount`, buf)
+            FfiConverterUInt.write(value.`speechCount`, buf)
+            FfiConverterUInt.write(value.`noiseCount`, buf)
+            FfiConverterLong.write(value.`snoreMs`, buf)
+            FfiConverterLong.write(value.`speechMs`, buf)
+            FfiConverterUInt.write(value.`transcriptsOk`, buf)
     }
 }
 
@@ -1308,6 +1446,22 @@ sealed class DriftException: kotlin.Exception() {
             get() = "msg=${ `msg` }"
     }
     
+    class NotFound(
+        
+        val `msg`: kotlin.String
+        ) : DriftException() {
+        override val message
+            get() = "msg=${ `msg` }"
+    }
+    
+    class Whisper(
+        
+        val `msg`: kotlin.String
+        ) : DriftException() {
+        override val message
+            get() = "msg=${ `msg` }"
+    }
+    
 
     companion object ErrorHandler : UniffiRustCallStatusErrorHandler<DriftException> {
         override fun lift(error_buf: RustBuffer.ByValue): DriftException = FfiConverterTypeDriftError.lift(error_buf)
@@ -1331,6 +1485,12 @@ public object FfiConverterTypeDriftError : FfiConverterRustBuffer<DriftException
                 FfiConverterString.read(buf),
                 )
             5 -> DriftException.Io(
+                FfiConverterString.read(buf),
+                )
+            6 -> DriftException.NotFound(
+                FfiConverterString.read(buf),
+                )
+            7 -> DriftException.Whisper(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -1361,6 +1521,16 @@ public object FfiConverterTypeDriftError : FfiConverterRustBuffer<DriftException
                 4UL
                 + FfiConverterString.allocationSize(value.`msg`)
             )
+            is DriftException.NotFound -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`msg`)
+            )
+            is DriftException.Whisper -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`msg`)
+            )
         }
     }
 
@@ -1385,6 +1555,16 @@ public object FfiConverterTypeDriftError : FfiConverterRustBuffer<DriftException
             }
             is DriftException.Io -> {
                 buf.putInt(5)
+                FfiConverterString.write(value.`msg`, buf)
+                Unit
+            }
+            is DriftException.NotFound -> {
+                buf.putInt(6)
+                FfiConverterString.write(value.`msg`, buf)
+                Unit
+            }
+            is DriftException.Whisper -> {
+                buf.putInt(7)
                 FfiConverterString.write(value.`msg`, buf)
                 Unit
             }
@@ -1481,6 +1661,38 @@ public object FfiConverterTypeEngineStatus : FfiConverterRustBuffer<EngineStatus
 /**
  * @suppress
  */
+public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?> {
+    override fun read(buf: ByteBuffer): kotlin.String? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterString.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.String?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterString.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.String?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterString.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceShort: FfiConverterRustBuffer<List<kotlin.Short>> {
     override fun read(buf: ByteBuffer): List<kotlin.Short> {
         val len = buf.getInt()
@@ -1537,6 +1749,34 @@ public object FfiConverterSequenceTypeEventRow: FfiConverterRustBuffer<List<Even
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeSessionOverview: FfiConverterRustBuffer<List<SessionOverview>> {
+    override fun read(buf: ByteBuffer): List<SessionOverview> {
+        val len = buf.getInt()
+        return List<SessionOverview>(len) {
+            FfiConverterTypeSessionOverview.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SessionOverview>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSessionOverview.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SessionOverview>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSessionOverview.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeSessionRow: FfiConverterRustBuffer<List<SessionRow>> {
     override fun read(buf: ByteBuffer): List<SessionRow> {
         val len = buf.getInt()
@@ -1576,6 +1816,15 @@ public object FfiConverterSequenceTypeSessionRow: FfiConverterRustBuffer<List<Se
     
     
 
+    @Throws(DriftException::class) fun `deleteSession`(`sessionId`: kotlin.String)
+        = 
+    uniffiRustCallWithError(DriftException) { _status ->
+    UniffiLib.INSTANCE.uniffi_drift_core_fn_func_delete_session(
+        FfiConverterString.lower(`sessionId`),_status)
+}
+    
+    
+
     @Throws(DriftException::class) fun `driftInit`(`dataDir`: kotlin.String)
         = 
     uniffiRustCallWithError(DriftException) { _status ->
@@ -1604,11 +1853,31 @@ public object FfiConverterSequenceTypeSessionRow: FfiConverterRustBuffer<List<Se
     
     
 
+    @Throws(DriftException::class) fun `getSetting`(`key`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    uniffiRustCallWithError(DriftException) { _status ->
+    UniffiLib.INSTANCE.uniffi_drift_core_fn_func_get_setting(
+        FfiConverterString.lower(`key`),_status)
+}
+    )
+    }
+    
+
     @Throws(DriftException::class) fun `listEvents`(`sessionId`: kotlin.String): List<EventRow> {
             return FfiConverterSequenceTypeEventRow.lift(
     uniffiRustCallWithError(DriftException) { _status ->
     UniffiLib.INSTANCE.uniffi_drift_core_fn_func_list_events(
         FfiConverterString.lower(`sessionId`),_status)
+}
+    )
+    }
+    
+
+    @Throws(DriftException::class) fun `listSessionOverviews`(): List<SessionOverview> {
+            return FfiConverterSequenceTypeSessionOverview.lift(
+    uniffiRustCallWithError(DriftException) { _status ->
+    UniffiLib.INSTANCE.uniffi_drift_core_fn_func_list_session_overviews(
+        _status)
 }
     )
     }
@@ -1622,6 +1891,15 @@ public object FfiConverterSequenceTypeSessionRow: FfiConverterRustBuffer<List<Se
 }
     )
     }
+    
+
+    @Throws(DriftException::class) fun `setSetting`(`key`: kotlin.String, `value`: kotlin.String)
+        = 
+    uniffiRustCallWithError(DriftException) { _status ->
+    UniffiLib.INSTANCE.uniffi_drift_core_fn_func_set_setting(
+        FfiConverterString.lower(`key`),FfiConverterString.lower(`value`),_status)
+}
+    
     
 
     @Throws(DriftException::class) fun `startSession`(): kotlin.String {
@@ -1642,6 +1920,24 @@ public object FfiConverterSequenceTypeSessionRow: FfiConverterRustBuffer<List<Se
 }
     )
     }
+    
+
+    @Throws(DriftException::class) fun `transcribeEvent`(`eventId`: kotlin.String)
+        = 
+    uniffiRustCallWithError(DriftException) { _status ->
+    UniffiLib.INSTANCE.uniffi_drift_core_fn_func_transcribe_event(
+        FfiConverterString.lower(`eventId`),_status)
+}
+    
+    
+
+    @Throws(DriftException::class) fun `updateSessionNotes`(`sessionId`: kotlin.String, `notes`: kotlin.String)
+        = 
+    uniffiRustCallWithError(DriftException) { _status ->
+    UniffiLib.INSTANCE.uniffi_drift_core_fn_func_update_session_notes(
+        FfiConverterString.lower(`sessionId`),FfiConverterString.lower(`notes`),_status)
+}
+    
     
 
 

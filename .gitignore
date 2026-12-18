@@ -19,5 +19,8 @@ core/uniffi-bindings/
 # gradle wrapper jar (added when wrapper generated)
 /android/gradle/wrapper/gradle-wrapper.jar
 
+# fetched at build time, not committed (scripts/fetch-whisper-model.sh)
+android/app/src/main/assets/models/*.bin
+
 # local
 /android/local.properties

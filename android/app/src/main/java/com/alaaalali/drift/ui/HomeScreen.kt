@@ -10,14 +10,19 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,18 +37,27 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.alaaalali.drift.data.UiNight
 import com.alaaalali.drift.ui.theme.DriftAccent
-import com.alaaalali.drift.ui.theme.DriftAccentDim
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftSurface
+import com.alaaalali.drift.ui.theme.DriftSurface2
+import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
 
 @Composable
 fun HomeScreen(
-    lastSummary: String?,
+    lastNight: UiNight?,
+    nightsCount: Int,
+    alarmSummary: String,
+    errorText: String? = null,
     onSleepClick: () -> Unit,
-    onSettingsClick: () -> Unit,
+    onLastReport: () -> Unit,
+    onTrends: () -> Unit,
+    onAlarm: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
@@ -57,10 +71,11 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(DriftBg)
-            .padding(horizontal = 28.dp, vertical = 24.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(Modifier.height(36.dp))
+        Spacer(Modifier.height(24.dp))
         Text(
             text = "DRIFT",
             style = MaterialTheme.typography.labelLarge,
@@ -75,11 +90,28 @@ fun HomeScreen(
             textAlign = TextAlign.Center
         )
 
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(26.dp))
+
+        if (errorText != null) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = DriftSurface,
+                shape = RoundedCornerShape(16.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, com.alaaalali.drift.ui.theme.DriftDanger),
+            ) {
+                Text(
+                    "Fehler: $errorText",
+                    modifier = Modifier.padding(14.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = com.alaaalali.drift.ui.theme.DriftDanger,
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+        }
 
         Box(
             modifier = Modifier
-                .size(220.dp)
+                .size(204.dp)
                 .scale(scale)
                 .semantics {
                     role = Role.Button
@@ -90,7 +122,7 @@ fun HomeScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(220.dp)
+                    .size(204.dp)
                     .background(
                         brush = Brush.radialGradient(listOf(DriftAccent.copy(alpha = 0.25f), DriftSurface)),
                         shape = CircleShape
@@ -98,37 +130,105 @@ fun HomeScreen(
             )
             Box(
                 modifier = Modifier
-                    .size(176.dp)
+                    .size(164.dp)
                     .background(color = DriftSurface, shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Schlafen", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Schlafen", style = MaterialTheme.typography.headlineMedium, color = DriftText)
                     Spacer(Modifier.height(6.dp))
                     Text("Tippen zum Start", style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
                 }
             }
         }
 
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(26.dp))
 
-        Column(
+        Surface(
             modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            color = DriftSurface,
+            shape = RoundedCornerShape(20.dp),
+            onClick = onLastReport,
+            enabled = lastNight != null,
         ) {
-            Text("Letzte Nacht", style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
-            Text(
-                text = lastSummary ?: "Noch keine Nacht aufgenommen",
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (lastSummary == null) DriftTextMuted else MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
-            )
+            Column(Modifier.padding(18.dp)) {
+                Text("Letzte Nacht", style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+                Spacer(Modifier.height(6.dp))
+                if (lastNight != null) {
+                    Text(
+                        "${fmtDate(lastNight.startedAtMs)} · ${fmtDurationMs(lastNight.endedAtMs - lastNight.startedAtMs)}",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = DriftText
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "${lastNight.snoreCount}× Schnarchen · ${lastNight.speechCount}× Sprechen · ${lastNight.noiseCount}× Geräusch",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = DriftTextMuted
+                    )
+                    if (lastNight.notes.isNotBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "Notiz: ${lastNight.notes}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = DriftTextMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text("Bericht ansehen ›", style = MaterialTheme.typography.labelLarge, color = DriftAccent)
+                } else {
+                    Text("Noch keine Nacht aufgenommen", style = MaterialTheme.typography.titleLarge, color = DriftText)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Tippe auf „Schlafen“, um die erste Nacht lokal aufzunehmen.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = DriftTextMuted
+                    )
+                }
+            }
         }
 
-        Spacer(Modifier.height(18.dp))
-        TextButton(onClick = onSettingsClick) {
-            Text("Einstellungen", color = DriftAccentDim)
+        Spacer(Modifier.height(12.dp))
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = DriftSurface,
+            shape = RoundedCornerShape(20.dp),
+            onClick = onAlarm,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Wecker", style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+                    Spacer(Modifier.height(4.dp))
+                    Text(alarmSummary, style = MaterialTheme.typography.bodyLarge, color = DriftText)
+                }
+                Text("›", style = MaterialTheme.typography.titleLarge, color = DriftAccent)
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onTrends) {
+                Text("Trends${if (nightsCount > 0) " ($nightsCount)" else ""}", color = DriftAccent, style = MaterialTheme.typography.labelLarge)
+            }
+            Box(Modifier.size(4.dp).background(DriftSurface2, CircleShape))
+            TextButton(onClick = onAlarm) {
+                Text("Wecker", color = DriftAccent, style = MaterialTheme.typography.labelLarge)
+            }
+            Box(Modifier.size(4.dp).background(DriftSurface2, CircleShape))
+            TextButton(onClick = onSettings) {
+                Text("Einstellungen", color = DriftAccent, style = MaterialTheme.typography.labelLarge)
+            }
         }
         Spacer(Modifier.height(8.dp))
     }

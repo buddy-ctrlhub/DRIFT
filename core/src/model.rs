@@ -24,6 +24,21 @@ pub struct SessionRow {
     pub status: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, uniffi::Record)]
+pub struct SessionOverview {
+    pub id: String,
+    pub started_at_ms: i64,
+    pub ended_at_ms: i64,
+    pub status: String,
+    pub notes: String,
+    pub snore_count: u32,
+    pub speech_count: u32,
+    pub noise_count: u32,
+    pub snore_ms: i64,
+    pub speech_ms: i64,
+    pub transcripts_ok: u32,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, uniffi::Record)]
 pub struct EventRow {
     pub id: String,
@@ -32,7 +47,11 @@ pub struct EventRow {
     pub t_start_ms: i64,
     pub t_end_ms: i64,
     pub confidence: f64,
+    pub intensity: f64,
     pub clip_path: String,
+    pub transcript_text: Option<String>,
+    pub transcript_status: String,
+    pub transcript_lang: String,
 }
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
@@ -47,6 +66,10 @@ pub enum DriftError {
     Db { msg: String },
     #[error("io error: {msg}")]
     Io { msg: String },
+    #[error("not found: {msg}")]
+    NotFound { msg: String },
+    #[error("whisper: {msg}")]
+    Whisper { msg: String },
 }
 
 impl From<rusqlite::Error> for DriftError {

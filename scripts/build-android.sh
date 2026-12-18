@@ -5,6 +5,16 @@ export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_HOME/ndk/26.3.11579264}"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$HOME/.cargo/bin:$PATH"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+if [ "${SKIP_WHISPER_BUILD:-0}" != "1" ] && { [ ! -f "$ROOT/android/app/src/main/jniLibs/arm64-v8a/libdrift_whisper.so" ] || [ "${REBUILD_WHISPER:-0}" = "1" ]; }; then
+  echo "==> Building whisper.cpp shim for arm64-v8a"
+  bash "$ROOT/scripts/build-whisper.sh"
+fi
+if [ ! -f "$ROOT/android/app/src/main/assets/models/ggml-base-q5_1.bin" ]; then
+  echo "==> Fetching local speech model"
+  bash "$ROOT/scripts/fetch-whisper-model.sh"
+fi
+
 cd "$ROOT/core"
 . "$HOME/.cargo/env" 2>/dev/null || true
 

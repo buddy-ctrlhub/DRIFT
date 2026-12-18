@@ -1,6 +1,11 @@
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
-use crate::model::{SessionRow, SessionSummary};
+use crate::model::{EventRow, SessionOverview, SessionRow, SessionSummary};
+
+pub struct EventInfo {
+    pub event_type: String,
+    pub clip_path: String,
+}
 
 pub fn open(path: &Path) -> Result<Connection, rusqlite::Error> {
     let conn = Connection::open(path)?;
@@ -22,6 +27,13 @@ pub fn open(path: &Path) -> Result<Connection, rusqlite::Error> {
             confidence REAL NOT NULL DEFAULT 0,
             intensity REAL NOT NULL DEFAULT 0,
             clip_path TEXT
+         );
+         CREATE TABLE IF NOT EXISTS transcript (
+            event_id TEXT PRIMARY KEY,
+            text TEXT NOT NULL,
+            lang TEXT NOT NULL,
+            confidence REAL NOT NULL,
+            status TEXT NOT NULL
          );
          CREATE TABLE IF NOT EXISTS settings (
             key TEXT PRIMARY KEY,
@@ -64,6 +76,36 @@ pub fn list_sessions(conn: &Connection) -> Result<Vec<SessionRow>, rusqlite::Err
     rows.collect()
 }
 
+pub fn list_overviews(conn: &Connection) -> Result<Vec<SessionOverview>, rusqlite::Error> {
+    let mut stmt = conn.prepare(
+        "SELECT s.id, s.started_at_ms, s.ended_at_ms, s.status, s.notes,
+                COALESCE(SUM(CASE WHEN e.type='snore' THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN e.type='speech' THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN e.type NOT IN ('snore','speech') THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN e.type='snore' THEN e.t_end_ms - e.t_start_ms ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN e.type='speech' THEN e.t_end_ms - e.t_start_ms ELSE 0 END), 0),
+                (SELECT COUNT(*) FROM transcript t JOIN event e2 ON e2.id = t.event_id
+                   WHERE e2.session_id = s.id AND t.status = 'ok')
+         FROM session s LEFT JOIN event e ON e.session_id = s.id
+         GROUP BY s.id
+         ORDER BY s.started_at_ms DESC"
+    )?;
+    let rows = stmt.query_map([], |r| Ok(SessionOverview {
+        id: r.get(0)?,
+        started_at_ms: r.get(1)?,
+        ended_at_ms: r.get(2)?,
+        status: r.get(3)?,
+        notes: r.get(4)?,
+        snore_count: r.get::<_, i64>(5)? as u32,
+        speech_count: r.get::<_, i64>(6)? as u32,
+        noise_count: r.get::<_, i64>(7)? as u32,
+        snore_ms: r.get(8)?,
+        speech_ms: r.get(9)?,
+        transcripts_ok: r.get::<_, i64>(10)? as u32,
+    }))?;
+    rows.collect()
+}
+
 pub fn insert_event(conn: &Connection, id: &str, session_id: &str, event_type: &str, t_start_ms: i64, t_end_ms: i64, confidence: f64, intensity: f64, clip_path: Option<&str>) -> Result<(), rusqlite::Error> {
     conn.execute(
         "INSERT INTO event (id, session_id, type, t_start_ms, t_end_ms, confidence, intensity, clip_path) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",
@@ -72,17 +114,65 @@ pub fn insert_event(conn: &Connection, id: &str, session_id: &str, event_type: &
     Ok(())
 }
 
-pub fn list_events(conn: &Connection, session_id: &str) -> Result<Vec<crate::model::EventRow>, rusqlite::Error> {
-    let mut stmt = conn.prepare("SELECT id, session_id, type, t_start_ms, t_end_ms, confidence, COALESCE(clip_path,'') FROM event WHERE session_id=?1 ORDER BY t_start_ms ASC")?;
-    let rows = stmt.query_map(params![session_id], |r| Ok(crate::model::EventRow {
-        id: r.get(0)?, session_id: r.get(1)?, event_type: r.get(2)?, t_start_ms: r.get(3)?, t_end_ms: r.get(4)?, confidence: r.get(5)?, clip_path: r.get(6)?
+pub fn list_events(conn: &Connection, session_id: &str) -> Result<Vec<EventRow>, rusqlite::Error> {
+    let mut stmt = conn.prepare(
+        "SELECT e.id, e.session_id, e.type, e.t_start_ms, e.t_end_ms, e.confidence, e.intensity,
+                COALESCE(e.clip_path,''), t.text, COALESCE(t.status,''), COALESCE(t.lang,'')
+         FROM event e LEFT JOIN transcript t ON t.event_id = e.id
+         WHERE e.session_id=?1 ORDER BY e.t_start_ms ASC"
+    )?;
+    let rows = stmt.query_map(params![session_id], |r| Ok(EventRow {
+        id: r.get(0)?,
+        session_id: r.get(1)?,
+        event_type: r.get(2)?,
+        t_start_ms: r.get(3)?,
+        t_end_ms: r.get(4)?,
+        confidence: r.get(5)?,
+        intensity: r.get(6)?,
+        clip_path: r.get(7)?,
+        transcript_text: r.get(8)?,
+        transcript_status: r.get(9)?,
+        transcript_lang: r.get(10)?,
     }))?;
     rows.collect()
 }
 
+pub fn get_event_info(conn: &Connection, event_id: &str) -> Result<Option<EventInfo>, rusqlite::Error> {
+    conn.query_row(
+        "SELECT type, COALESCE(clip_path,'') FROM event WHERE id=?1",
+        params![event_id],
+        |r| Ok(EventInfo { event_type: r.get(0)?, clip_path: r.get(1)? }),
+    ).optional()
+}
+
+pub fn upsert_transcript(conn: &Connection, event_id: &str, text: &str, lang: &str, confidence: f64, status: &str) -> Result<(), rusqlite::Error> {
+    conn.execute(
+        "INSERT INTO transcript (event_id, text, lang, confidence, status) VALUES (?1,?2,?3,?4,?5)
+         ON CONFLICT(event_id) DO UPDATE SET text=excluded.text, lang=excluded.lang, confidence=excluded.confidence, status=excluded.status",
+        params![event_id, text, lang, confidence, status],
+    )?;
+    Ok(())
+}
+
+pub fn update_notes(conn: &Connection, session_id: &str, notes: &str) -> Result<bool, rusqlite::Error> {
+    let n = conn.execute("UPDATE session SET notes=?2 WHERE id=?1", params![session_id, notes])?;
+    Ok(n > 0)
+}
+
+pub fn delete_session(conn: &Connection, clips_dir: &Path, session_id: &str) -> Result<(), rusqlite::Error> {
+    conn.execute("DELETE FROM transcript WHERE event_id IN (SELECT id FROM event WHERE session_id=?1)", params![session_id])?;
+    conn.execute("DELETE FROM event WHERE session_id=?1", params![session_id])?;
+    conn.execute("DELETE FROM session WHERE id=?1", params![session_id])?;
+    let dir = clips_dir.join(session_id);
+    if dir.exists() { let _ = std::fs::remove_dir_all(dir); }
+    Ok(())
+}
+
 pub fn delete_all(conn: &Connection, clips_dir: &Path) -> Result<(), rusqlite::Error> {
+    conn.execute("DELETE FROM transcript", [])?;
     conn.execute("DELETE FROM event", [])?;
     conn.execute("DELETE FROM session", [])?;
+    conn.execute("DELETE FROM settings", [])?;
     if clips_dir.exists() {
         let _ = std::fs::remove_dir_all(clips_dir);
         let _ = std::fs::create_dir_all(clips_dir);
@@ -95,6 +185,7 @@ pub fn enforce_retention(conn: &Connection, clips_dir: &Path, keep_days: i64) ->
     let mut stmt = conn.prepare("SELECT id FROM session WHERE started_at_ms < ?1")?;
     let ids: Vec<String> = stmt.query_map(params![cutoff], |r| r.get(0))?.filter_map(|r| r.ok()).collect();
     for id in &ids {
+        conn.execute("DELETE FROM transcript WHERE event_id IN (SELECT id FROM event WHERE session_id=?1)", params![id])?;
         conn.execute("DELETE FROM event WHERE session_id=?1", params![id])?;
         conn.execute("DELETE FROM session WHERE id=?1", params![id])?;
         let dir = clips_dir.join(id);
@@ -103,3 +194,14 @@ pub fn enforce_retention(conn: &Connection, clips_dir: &Path, keep_days: i64) ->
     Ok(ids.len())
 }
 
+pub fn get_setting(conn: &Connection, key: &str) -> Result<Option<String>, rusqlite::Error> {
+    conn.query_row("SELECT value FROM settings WHERE key=?1", params![key], |r| r.get(0)).optional()
+}
+
+pub fn set_setting(conn: &Connection, key: &str, value: &str) -> Result<(), rusqlite::Error> {
+    conn.execute(
+        "INSERT INTO settings (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+        params![key, value],
+    )?;
+    Ok(())
+}
