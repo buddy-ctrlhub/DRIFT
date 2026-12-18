@@ -19,10 +19,12 @@ import uniffi.drift_core.stopSession
 class DriftRepository(private val dataDir: String) {
     private val _state = MutableStateFlow<HomeUiState>(HomeUiState.Ready(null))
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
+    private var initialized = false
 
     suspend fun init() = withContext(Dispatchers.IO) {
         try {
             driftInit(dataDir)
+            initialized = true
             refresh()
         } catch (e: Throwable) {
             _state.value = HomeUiState.Error(e.message ?: "Init fehlgeschlagen")
@@ -46,6 +48,10 @@ class DriftRepository(private val dataDir: String) {
 
     suspend fun start(): Result<String> = withContext(Dispatchers.IO) {
         try {
+            if (!initialized) {
+                driftInit(dataDir)
+                initialized = true
+            }
             val id = startSession()
             val s = currentStatus()
             if (s is EngineStatus.Recording) {

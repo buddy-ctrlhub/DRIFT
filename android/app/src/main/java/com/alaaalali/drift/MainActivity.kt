@@ -58,8 +58,9 @@ class MainActivity : ComponentActivity() {
                 val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
                     val micOk = grants[micPerm] == true || ContextCompat.checkSelfPermission(ctx, micPerm) == PackageManager.PERMISSION_GRANTED
                     if (pendingStart && micOk) {
-                        RecordingService.start(ctx)
-                        scope.launch { repo.refresh() }
+                        scope.launch {
+                            if (repo.start().isSuccess) RecordingService.start(ctx)
+                        }
                     }
                     pendingStart = false
                 }
@@ -80,8 +81,10 @@ class MainActivity : ComponentActivity() {
                     is HomeUiState.Recording -> RecordingScreen(
                         elapsedLabel = elapsed,
                         onStop = {
-                            RecordingService.stop(ctx)
-                            scope.launch { repo.stop() }
+                            scope.launch {
+                                repo.stop()
+                                RecordingService.stop(ctx)
+                            }
                         }
                     )
                     is HomeUiState.Ready -> HomeScreen(
@@ -97,10 +100,8 @@ class MainActivity : ComponentActivity() {
                                 if (notifPerm != null && ContextCompat.checkSelfPermission(ctx, notifPerm) != PackageManager.PERMISSION_GRANTED) add(notifPerm)
                             }
                             if (missing.isEmpty()) {
-                                RecordingService.start(ctx)
                                 scope.launch {
-                                    delay(400)
-                                    repo.refresh()
+                                    if (repo.start().isSuccess) RecordingService.start(ctx)
                                 }
                             } else {
                                 pendingStart = true
@@ -117,7 +118,9 @@ class MainActivity : ComponentActivity() {
                                 if (notifPerm != null && ContextCompat.checkSelfPermission(ctx, notifPerm) != PackageManager.PERMISSION_GRANTED) add(notifPerm)
                             }
                             if (missing.isEmpty()) {
-                                RecordingService.start(ctx); scope.launch { repo.refresh() }
+                                scope.launch {
+                                    if (repo.start().isSuccess) RecordingService.start(ctx)
+                                }
                             } else {
                                 pendingStart = true; launcher.launch(missing.toTypedArray())
                             }

@@ -23,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import uniffi.drift_core.currentStatus
 import uniffi.drift_core.driftInit
 import uniffi.drift_core.feedPcm
 import uniffi.drift_core.startSession
@@ -40,6 +41,8 @@ class RecordingService : Service() {
         when (intent?.action) {
             ACTION_START -> startRecording()
             ACTION_STOP -> stopRecording()
+            // Restarted by the system without a command: nothing to resume, don't stay alive.
+            else -> if (recordJob == null) stopSelf()
         }
         return START_STICKY
     }
@@ -57,15 +60,22 @@ class RecordingService : Service() {
 
         recordJob = scope.launch {
             val dataDir = java.io.File(filesDir, "drift").absolutePath
-            try {
+            // If the native core cannot be loaded, stop instead of running a zombie service.
+            val coreReady = try {
                 driftInit(dataDir)
+                currentStatus()
+                true
             } catch (_: Throwable) {
-                // already initialized
+                false
+            }
+            if (!coreReady) {
+                failAndStop()
+                return@launch
             }
             try {
                 startSession()
             } catch (_: Throwable) {
-                // may already be recording; proceed to capture
+                // may already be recording (started by the UI); proceed to capture
             }
 
             val sampleRate = 16000
@@ -90,7 +100,7 @@ class RecordingService : Service() {
                     val n = recorder.read(buf, 0, buf.size)
                     if (n > 0) {
                         try {
-                            feedPcm(buf.copyOf(n).toList().map { it.toInt().toShort() })
+                            feedPcm(buf.copyOf(n).toList())
                         } catch (_: Throwable) {
                             // keep recording loop alive; core decides
                         }
@@ -113,6 +123,12 @@ class RecordingService : Service() {
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
+    }
+
+    private fun failAndStop() {
+        cleanup()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
 
     private fun cleanup() {
