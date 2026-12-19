@@ -28,6 +28,10 @@ Testversion 1.0.0 – wird gerade an Freunde zum Ausprobieren verteilt.
 2. „Unbekannte Apps installieren" für den Browser erlauben
 3. Installieren
 
+## Website veröffentlichen
+
+`website/drift-1.0.0-test.apk` ist nicht im Repo (91 MB). Vor dem Deploy die gebaute APK nach `website/` kopieren – sonst läuft der Download-Link auf der Seite ins Leere.
+
 ## Feedback
 
 Was war unklar, was hat genervt, was fehlte? Jede ehrliche Rückmeldung ist willkommen.
