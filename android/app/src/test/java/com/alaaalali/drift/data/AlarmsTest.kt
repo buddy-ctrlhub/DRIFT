@@ -164,6 +164,13 @@ class AlarmsTest {
     }
 
     @Test
+    fun aLateLoadDoesNotOverwriteANewerSave() {
+        assertTrue(Alarms.isLoadFresh(loadStarted = 2, saveGeneration = 2))
+        // The load started before the save: its result is outdated.
+        assertFalse(Alarms.isLoadFresh(loadStarted = 1, saveGeneration = 2))
+    }
+
+    @Test
     fun latestMinuteWrapsAroundMidnight() {
         assertEquals(10, Alarm(id = "x", startMinute = 1430, windowMinutes = 20).latestMinute)
     }

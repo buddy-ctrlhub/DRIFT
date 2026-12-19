@@ -1,12 +1,5 @@
 package com.alaaalali.drift.data
 
-data class UiSession(
-    val id: String,
-    val startedAtMs: Long,
-    val endedAtMs: Long,
-    val status: String,
-)
-
 data class UiNight(
     val id: String,
     val startedAtMs: Long,
@@ -45,7 +38,6 @@ fun eventLabel(type: String): String = when (type) {
 }
 
 sealed class HomeUiState {
-    data object Idle : HomeUiState()
     data class Recording(val sessionId: String, val startedAtMs: Long) : HomeUiState()
     data class Ready(val nights: List<UiNight>) : HomeUiState() {
         val lastNight: UiNight? get() = nights.firstOrNull()

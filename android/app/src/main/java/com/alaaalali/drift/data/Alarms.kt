@@ -94,6 +94,9 @@ object Alarms {
         return if (nowMs in w.latestMs..(w.latestMs + graceMs)) w else null
     }
 
+    /** True when a load that started at [loadStarted] was not overtaken by a save. */
+    fun isLoadFresh(loadStarted: Int, saveGeneration: Int): Boolean = loadStarted == saveGeneration
+
     /** Applies [edit] to [list]; callers pass the current list, so queued saves compose. */
     fun applyEdit(list: List<Alarm>, edit: AlarmEdit): List<Alarm> = when (edit) {
         is AlarmEdit.Toggle -> list.map { if (it.id == edit.id) it.copy(enabled = edit.enabled) else it }

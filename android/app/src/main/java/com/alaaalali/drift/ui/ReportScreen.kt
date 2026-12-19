@@ -132,7 +132,7 @@ fun ReportScreen(
             if (!HealthReader.available(ctx)) {
                 HealthNight(available = false, granted = false)
             } else {
-                val end = if (n.endedAtMs > n.startedAtMs) n.endedAtMs else System.currentTimeMillis()
+                val end = if (n.endedAtMs > 0) n.endedAtMs else System.currentTimeMillis()
                 HealthReader.readNight(ctx, n.startedAtMs, end)
             }
         }
@@ -177,7 +177,7 @@ fun ReportScreen(
         }
 
         // A live or interrupted night has no real end yet: use now instead of 0/start.
-        val endMs = if (n.endedAtMs > n.startedAtMs) n.endedAtMs else System.currentTimeMillis()
+        val endMs = if (n.endedAtMs > 0) n.endedAtMs else System.currentTimeMillis()
         val dur = (endMs - n.startedAtMs).coerceAtLeast(1L)
         val running = n.status == "recording"
         var alarmCfg by remember { mutableStateOf<Alarm?>(null) }
@@ -683,7 +683,7 @@ private fun EventCard(
 /** Plain-text report for the Android share sheet; nothing is sent without the user choosing a target. */
 fun buildReportText(night: UiNight, events: List<UiEvent>, health: HealthNight?, alarmLabel: String, eventsError: String? = null): String {
     val sb = StringBuilder()
-    val endMs = if (night.endedAtMs > night.startedAtMs) night.endedAtMs else System.currentTimeMillis()
+    val endMs = if (night.endedAtMs > 0) night.endedAtMs else System.currentTimeMillis()
     sb.appendLine("DRIFT – Nacht vom ${fmtDate(night.startedAtMs)}")
     sb.appendLine("${fmtTime(night.startedAtMs)} – ${fmtTime(endMs)} · ${fmtDurationMs(endMs - night.startedAtMs)}")
     sb.appendLine()

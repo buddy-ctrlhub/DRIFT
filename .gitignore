@@ -19,5 +19,9 @@ core/uniffi-bindings/
 # fetched at build time, not committed (scripts/fetch-whisper-model.sh)
 android/app/src/main/assets/models/*.bin
 
+# website deploy state and the 91 MB test APK (copied in before deploy, see README)
+website/.surge/
+website/*.apk
+
 # local
 /android/local.properties

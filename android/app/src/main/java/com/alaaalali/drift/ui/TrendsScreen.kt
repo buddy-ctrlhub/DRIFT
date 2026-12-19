@@ -181,7 +181,7 @@ fun TrendsScreen(
 private fun NightRow(night: UiNight, onClick: () -> Unit) {
     val complete = night.status == "done"
     // A live night has no end yet: show now instead of a fake 01:00.
-    val endMs = if (night.endedAtMs > night.startedAtMs) night.endedAtMs else System.currentTimeMillis()
+    val endMs = if (night.endedAtMs > 0) night.endedAtMs else System.currentTimeMillis()
     val dur = (endMs - night.startedAtMs).coerceAtLeast(0L)
     Surface(
         onClick = onClick,

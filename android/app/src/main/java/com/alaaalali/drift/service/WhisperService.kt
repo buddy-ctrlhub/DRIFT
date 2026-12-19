@@ -1,8 +1,14 @@
 package com.alaaalali.drift.service
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import com.alaaalali.drift.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,17 +46,50 @@ class WhisperService : Service() {
             return START_NOT_STICKY
         }
         inFlight.incrementAndGet()
+        startInForeground()
         scope.launch {
             try {
                 // One native run at a time: ggml is not safe to use from two threads.
                 mutex.withLock { transcribeAll(eventIds) }
             } finally {
                 // stopSelf(startId) would let a newer batch stop an older one mid-run.
-                if (inFlight.decrementAndGet() == 0) stopSelf()
+                if (inFlight.decrementAndGet() == 0) {
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                }
             }
         }
         // Never let the system restart this service after a native crash: that would be a crash loop.
         return START_NOT_STICKY
+    }
+
+    /** Keeps the batch alive once the app leaves the foreground: Android stops plain background services. */
+    private fun startInForeground() {
+        try {
+            val mgr = getSystemService(NotificationManager::class.java)
+            if (mgr.getNotificationChannel(CHANNEL_ID) == null) {
+                mgr.createNotificationChannel(
+                    NotificationChannel(CHANNEL_ID, "Lokale Transkription", NotificationManager.IMPORTANCE_LOW).apply {
+                        description = "Spracherkennung auf dem Gerät, ohne Ton"
+                        setShowBadge(false)
+                    },
+                )
+            }
+            val notif = NotificationCompat.Builder(this, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_drift)
+                .setContentTitle("Transkription läuft lokal")
+                .setContentText("Clips werden auf dem Gerät verschriftlicht.")
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .build()
+            if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            } else {
+                startForeground(NOTIF_ID, notif)
+            }
+        } catch (_: Throwable) {
+            // Background start restrictions: the batch still runs as a normal service.
+        }
     }
 
     private fun transcribeAll(eventIds: List<String>) {
@@ -89,5 +128,10 @@ class WhisperService : Service() {
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
+    }
+
+    companion object {
+        private const val CHANNEL_ID = "drift_whisper"
+        private const val NOTIF_ID = 1002
     }
 }

@@ -117,11 +117,17 @@ fun AlarmScreen(
 
     var alarms by remember { mutableStateOf<List<Alarm>>(emptyList()) }
     var loadFailed by remember { mutableStateOf(false) }
+    var loaded by remember { mutableStateOf(false) }
+    var saveGeneration by remember { mutableIntStateOf(0) }
     LaunchedEffect(resumeTick) {
-        val loaded = withContext(Dispatchers.IO) { DriftStore.alarms(ctx) }
-        loadFailed = loaded == null
+        val startedAt = saveGeneration
+        val fromStore = withContext(Dispatchers.IO) { DriftStore.alarms(ctx) }
+        // A save that ran meanwhile is newer than this read: never overwrite it.
+        if (!Alarms.isLoadFresh(startedAt, saveGeneration)) return@LaunchedEffect
+        loadFailed = fromStore == null
         // Keep the last known list on a failed read instead of showing "none".
-        if (loaded != null) alarms = loaded
+        if (fromStore != null) alarms = fromStore
+        loaded = true
         if (alarms.any { it.enabled }) ensureNotifPermission()
     }
     var lastRings by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
@@ -137,7 +143,7 @@ fun AlarmScreen(
 
     suspend fun apply(next: List<Alarm>): Boolean {
         // Saving an edit built on an unread list would erase the stored alarms.
-        if (loadFailed) return false
+        if (!loaded || loadFailed) return false
         // A write can wait up to the 5 s busy timeout while :whisper holds the lock.
         val saved = withContext(Dispatchers.IO) { DriftStore.saveAlarms(ctx, next) }
         if (!saved) {
@@ -147,6 +153,7 @@ fun AlarmScreen(
         }
         saveError = null
         alarms = next
+        saveGeneration++
         if (next.any { it.enabled }) ensureNotifPermission()
         // App-level scope: leaving the screen mid re-arm must not leave every alarm cancelled.
         AlarmScheduler.scheduleNextAsync(ctx)
@@ -234,6 +241,13 @@ fun AlarmScreen(
                         color = DriftTextMuted,
                     )
                     Spacer(Modifier.height(12.dp))
+                } else if (!loaded) {
+                    Text(
+                        "Wecker werden geladen …",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = DriftTextMuted,
+                    )
+                    Spacer(Modifier.height(12.dp))
                 } else if (list.isEmpty()) {
                     Text(
                         "Noch kein Wecker. Lege unten den ersten an.",
@@ -264,7 +278,7 @@ fun AlarmScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                if (!loadFailed) {
+                if (loaded && !loadFailed) {
                     DriftPrimaryButton("+ Neuer Wecker", onClick = {
                         draft = Alarm(id = UUID.randomUUID().toString(), startMinute = 390, windowMinutes = 20)
                     })

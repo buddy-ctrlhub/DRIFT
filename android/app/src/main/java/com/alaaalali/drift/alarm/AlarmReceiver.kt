@@ -149,8 +149,7 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
-            Intent.ACTION_MY_PACKAGE_REPLACED,
-            "android.intent.action.QUICKBOOT_POWERON" -> {
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 // ANR-Falle: Health-Connect-IPC und DB-Reads dürfen nicht auf dem Main-Thread laufen.
                 val pending = goAsync()
                 Thread {
