@@ -50,7 +50,7 @@ body {
   .reveal { animation: none; }
 }
 
-.wrap { position: relative; max-width: 36em; margin: 0 auto; padding: 2.4em 1.6em 3em; isolation: isolate; }
+.wrap { position: relative; max-width: 36em; width: 100%; margin: 0 auto; padding: 2.4em 1.6em 3em; isolation: isolate; }
 .wrap::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(36% 62% at 90% 40%, rgba(var(--rgb3), .16), transparent 72%);
@@ -154,3 +154,10 @@ footer a:hover { color: var(--clock); }
   .wrap { padding: 2em 1.2em 2.4em; }
   .phone { width: 15.5em; height: 30em; }
 }
+
+/* Schmale Screens: nichts darf rechts rauslaufen. */
+.top, nav.menu, .facts, li.oneline { flex-wrap: wrap; row-gap: .5em; }
+.fact, .top span, .top b { min-width: 0; }
+.top b { text-align: right; }
+.cta { max-width: 100%; }
+p, li, span, b, a { overflow-wrap: anywhere; }
