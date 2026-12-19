@@ -147,7 +147,12 @@ object Alarms {
         if (raw.isBlank()) return emptyList()
         return try {
             val root = Json.parse(raw) as? List<*> ?: return null
-            root.mapNotNull { it as? Map<*, *> }.mapNotNull { toAlarm(it) }
+            // All or nothing: a partially readable list would silently drop the bad
+            // entry on the next save instead of keeping the raw data as backup.
+            root.map { item ->
+                val map = item as? Map<*, *> ?: return null
+                toAlarm(map) ?: return null
+            }
         } catch (_: Throwable) {
             null
         }

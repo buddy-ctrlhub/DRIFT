@@ -171,6 +171,13 @@ class AlarmsTest {
     }
 
     @Test
+    fun decodeOrNullRejectsAPartiallyCorruptList() {
+        // One bad entry must not silently drop an alarm on the next save.
+        assertNull(Alarms.decodeOrNull("[{\"id\":\"a\",\"startMinute\":390},{\"id\":\"b\",\"startMinute\":\"nope\"}]"))
+        assertNull(Alarms.decodeOrNull("[{\"id\":\"a\",\"startMinute\":390},42]"))
+    }
+
+    @Test
     fun latestMinuteWrapsAroundMidnight() {
         assertEquals(10, Alarm(id = "x", startMinute = 1430, windowMinutes = 20).latestMinute)
     }

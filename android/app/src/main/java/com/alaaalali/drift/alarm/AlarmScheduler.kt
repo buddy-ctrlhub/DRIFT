@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.alaaalali.drift.MainActivity
+import com.alaaalali.drift.data.AlarmDays
 import com.alaaalali.drift.data.Alarms
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.health.HealthReader
@@ -13,6 +14,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Exact alarm scheduling via setAlarmClock (shows in the status bar and is
@@ -59,6 +62,10 @@ object AlarmScheduler {
     // App-level scope: a re-arm must survive the screen or service that triggered it.
     private val schedulerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    // One cancel-and-arm pass at a time: two passes interleaving could arm an old time
+    // over a newer one.
+    private val rearmMutex = Mutex()
+
     /** Fire-and-forget re-arm; safe from UI, receivers and services. */
     fun scheduleNextAsync(context: Context, skipAlarmId: String? = null) {
         val app = context.applicationContext
@@ -66,9 +73,9 @@ object AlarmScheduler {
     }
 
     /** Re-arms every enabled alarm; [skipAlarmId] is used after that alarm rang. */
-    suspend fun scheduleNext(context: Context, skipAlarmId: String? = null) {
+    suspend fun scheduleNext(context: Context, skipAlarmId: String? = null) = rearmMutex.withLock {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val all = DriftStore.alarms(context) ?: return
+        val all = DriftStore.alarms(context) ?: return@withLock
         for (a in all) {
             am.cancel(checkIntent(context, a.id))
             am.cancel(ringIntent(context, a.id, ""))
@@ -79,6 +86,8 @@ object AlarmScheduler {
             if (!a.enabled) continue
             var w = Alarms.nextWindow(a, now)
             val alreadyRang = lastRing(context, a.id) >= w.startMs
+            // A one-time alarm that already rang is done, even if disabling it failed to save.
+            if (a.days == AlarmDays.ONCE && alreadyRang) continue
             when {
                 // Rang already (or just did): the window is done, arm the next one.
                 a.id == skipAlarmId || alreadyRang -> w = Alarms.nextWindow(a, now, skipCurrent = true)

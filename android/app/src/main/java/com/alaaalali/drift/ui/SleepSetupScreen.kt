@@ -45,6 +45,7 @@ fun SleepSetupScreen(
     onBack: () -> Unit,
     onStart: () -> Unit,
     micDenied: Boolean = false,
+    startError: String? = null,
 ) {
     // Ruhiges Atmen wie der Lichtspalt auf Home: nur Opazität, hin und zurück.
     val pulse by rememberInfiniteTransition(label = "sleepPulse").animateFloat(
@@ -117,6 +118,14 @@ fun SleepSetupScreen(
             Spacer(Modifier.height(10.dp))
             Text(
                 text = "Ohne Mikrofon keine Aufnahme – erlaube es in den Android-Einstellungen.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = DriftDanger,
+            )
+        }
+        if (startError != null) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = startError,
                 style = MaterialTheme.typography.bodyMedium,
                 color = DriftDanger,
             )

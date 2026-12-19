@@ -185,11 +185,13 @@ pub fn delete_all(conn: &Connection, clips_dir: &Path) -> Result<(), rusqlite::E
     tx.execute("DELETE FROM event", [])?;
     tx.execute("DELETE FROM session", [])?;
     tx.execute("DELETE FROM settings", [])?;
-    tx.commit()?;
+    // Remove the audio before the commit: afterwards no row points at it and
+    // nothing would ever clean it up.
     if clips_dir.exists() {
         let _ = std::fs::remove_dir_all(clips_dir);
         let _ = std::fs::create_dir_all(clips_dir);
     }
+    tx.commit()?;
     Ok(())
 }
 

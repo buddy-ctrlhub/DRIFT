@@ -58,8 +58,14 @@ object DriftStore {
         return getSetting(key)
     }
 
-    fun retentionDays(context: Context): Int =
-        get(context, KEY_RETENTION_DAYS)?.toIntOrNull()?.coerceIn(1, 365) ?: DEFAULT_RETENTION_DAYS
+    /**
+     * Throws when the store cannot be read: the retention cleanup must never run
+     * on a guessed default, or a busy lock would delete real nights.
+     */
+    fun retentionDays(context: Context): Int {
+        val raw = getStrict(context, KEY_RETENTION_DAYS) ?: return DEFAULT_RETENTION_DAYS
+        return raw.toIntOrNull()?.coerceIn(1, 365) ?: DEFAULT_RETENTION_DAYS
+    }
 
     fun setRetentionDays(context: Context, days: Int): Boolean =
         set(context, KEY_RETENTION_DAYS, days.coerceIn(1, 365).toString())

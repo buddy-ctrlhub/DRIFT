@@ -235,6 +235,7 @@ private fun DriftApp(repo: DriftRepository) {
                         onBack = { route = "home" },
                         onStart = { startRecording() },
                         micDenied = micDenied,
+                        startError = (s as? HomeUiState.Error)?.message,
                     )
                 }
                 "trends" -> TrendsScreen(

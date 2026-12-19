@@ -106,7 +106,12 @@ fun SettingsScreen(
     LaunchedEffect(Unit) {
         // The store is SQLite shared with :whisper – read it off the UI thread.
         withContext(Dispatchers.IO) {
-            retention = DriftStore.retentionDays(ctx)
+            retention = try {
+                DriftStore.retentionDays(ctx)
+            } catch (_: Throwable) {
+                // Keep the shown default: nothing is deleted from here on a failed read.
+                DriftStore.DEFAULT_RETENTION_DAYS
+            }
             palette = DriftStore.palette(ctx)
             ambientFx = ambientFxEnabled(ctx)
         }
