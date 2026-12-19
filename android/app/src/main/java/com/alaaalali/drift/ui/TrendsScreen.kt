@@ -183,7 +183,9 @@ fun TrendsScreen(
 @Composable
 private fun NightRow(night: UiNight, onClick: () -> Unit) {
     val complete = night.status == "done"
-    val dur = (night.endedAtMs - night.startedAtMs).coerceAtLeast(0L)
+    // A live night has no end yet: show now instead of a fake 01:00.
+    val endMs = if (night.endedAtMs > night.startedAtMs) night.endedAtMs else System.currentTimeMillis()
+    val dur = (endMs - night.startedAtMs).coerceAtLeast(0L)
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -198,7 +200,7 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "${fmtDate(night.startedAtMs)} · ${fmtTime(night.startedAtMs)}–${fmtTime(night.endedAtMs)}",
+                        "${fmtDate(night.startedAtMs)} · ${fmtTime(night.startedAtMs)}–${fmtTime(endMs)}",
                         style = MaterialTheme.typography.bodyLarge.copy(fontFamily = DriftMono),
                         color = DriftText,
                     )

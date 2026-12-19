@@ -109,6 +109,15 @@ class AlarmsTest {
     }
 
     @Test
+    fun lateCheckStillFindsTheWindowThatJustPassed() {
+        val grace = 10 * 60_000L
+        assertNull(Alarms.justPassedWindow(alarm(), at(2026, 12, 19, 6, 35), grace))
+        val late = Alarms.justPassedWindow(alarm(), at(2026, 12, 19, 6, 53), grace)
+        assertEquals(19, cal(late!!.startMs).get(Calendar.DAY_OF_MONTH))
+        assertNull(Alarms.justPassedWindow(alarm(), at(2026, 12, 19, 7, 5), grace))
+    }
+
+    @Test
     fun latestMinuteWrapsAroundMidnight() {
         assertEquals(10, Alarm(id = "x", startMinute = 1430, windowMinutes = 20).latestMinute)
     }

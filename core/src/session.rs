@@ -14,6 +14,9 @@ pub struct EngineState {
     pub frame_cursor: usize,
     pub segment_counter: u64,
     pub session_started_at_ms: i64,
+    /// Tail shorter than one VAD frame; prepended to the next chunk so frame
+    /// indices keep matching the audio (AudioRecord may return short reads).
+    pub pcm_remainder: Vec<i16>,
 }
 
 static STATE: Mutex<Option<EngineState>> = Mutex::new(None);
@@ -52,6 +55,7 @@ pub fn drift_init(data_dir: String) -> Result<(), DriftError> {
         frame_cursor: 0,
         segment_counter: 0,
         session_started_at_ms: 0,
+        pcm_remainder: Vec::new(),
     });
     Ok(())
 }
@@ -68,6 +72,7 @@ pub fn start_session() -> Result<String, DriftError> {
         st.session_started_at_ms = started;
         st.segment_counter = 0;
         st.frame_cursor = 0;
+        st.pcm_remainder.clear();
         st.vad.reset();
         st.ring = crate::audio::RingBuffer::new(16000 * 60 * 2);
         Ok(id)
@@ -96,6 +101,7 @@ pub fn stop_session() -> Result<SessionSummary, DriftError> {
         st.frame_cursor = 0;
         st.segment_counter = 0;
         st.session_started_at_ms = 0;
+        st.pcm_remainder.clear();
         let sum = db::finalize_session(&st.conn, &id, ended)?;
         st.status = EngineStatus::Idle;
         Ok(sum)
@@ -127,14 +133,17 @@ pub fn feed_pcm(samples: Vec<i16>) -> Result<(), DriftError> {
             return Ok(()); // ignore when not recording
         }
         let session_id = match &st.status { EngineStatus::Recording { session_id, .. } => session_id.clone(), _ => return Ok(()) };
+        // Carry the short-read tail over: framing must start where the last chunk ended.
+        let mut buf = std::mem::take(&mut st.pcm_remainder);
+        buf.extend_from_slice(&samples);
         let frame_len = st.vad.cfg_ref().frame_samples;
         // Process in 20ms frames and push each frame to the ring as it is processed,
         // so the ring ends exactly at end_frame when a segment closes (the clip
         // content must line up with the stored timestamps).
         let mut offset = 0usize;
-        while offset + frame_len <= samples.len() {
-            st.ring.push_samples(&samples[offset..offset+frame_len]);
-            let frame = &samples[offset..offset+frame_len];
+        while offset + frame_len <= buf.len() {
+            st.ring.push_samples(&buf[offset..offset+frame_len]);
+            let frame = &buf[offset..offset+frame_len];
             let ev = st.vad.push_frame(frame);
             if let Some(crate::vad::VadEvent::Segment { start_frame, end_frame }) = ev {
                 emit_segment(st, &session_id, start_frame, end_frame)?;
@@ -142,8 +151,7 @@ pub fn feed_pcm(samples: Vec<i16>) -> Result<(), DriftError> {
             st.frame_cursor += 1;
             offset += frame_len;
         }
-        // Keep the partial tail so no audio is lost between chunks.
-        st.ring.push_samples(&samples[offset..]);
+        st.pcm_remainder = buf[offset..].to_vec();
         Ok(())
     })
 }
@@ -415,6 +423,20 @@ mod tests {
         assert_eq!(samples.len(), 960);
         // The clip ends at the segment end (silence), not at the end of the fed chunk.
         assert_eq!(*samples.last().unwrap(), 0);
+    }
+
+    #[test]
+    fn short_reads_are_reframed_instead_of_drifted() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _dir = fresh_state();
+        let _id = start_session().unwrap();
+        feed_pcm(vec![0i16; 480]).unwrap(); // one full frame + 160 leftover
+        let (frames, rest) = with_state(|st| Ok((st.frame_cursor, st.pcm_remainder.len()))).unwrap();
+        assert_eq!((frames, rest), (1, 160));
+        feed_pcm(vec![0i16; 160]).unwrap(); // leftover completes the second frame
+        let (frames, rest) = with_state(|st| Ok((st.frame_cursor, st.pcm_remainder.len()))).unwrap();
+        assert_eq!((frames, rest), (2, 0));
+        let _ = stop_session();
     }
 
     #[test]

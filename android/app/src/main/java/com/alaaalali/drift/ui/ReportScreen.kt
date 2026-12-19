@@ -175,7 +175,10 @@ fun ReportScreen(
             return@Box
         }
 
-        val dur = (n.endedAtMs - n.startedAtMs).coerceAtLeast(1L)
+        // A live or interrupted night has no real end yet: use now instead of 0/start.
+        val endMs = if (n.endedAtMs > n.startedAtMs) n.endedAtMs else System.currentTimeMillis()
+        val dur = (endMs - n.startedAtMs).coerceAtLeast(1L)
+        val running = n.status == "recording"
         val alarmCfg = remember { DriftStore.alarms(ctx).firstOrNull { it.enabled } }
         val alarmLabel = if (alarmCfg != null) fmtMinuteOfDay(alarmCfg.latestMinute) else "aus"
         val phases = if (health?.available == true && health?.granted == true) health?.phases.orEmpty() else emptyList()
@@ -194,15 +197,17 @@ fun ReportScreen(
                             onBack()
                         },
                         trailing = {
-                            TextButton(onClick = { showDelete = true }) {
-                                Text("LÖSCHEN", style = MonoLabel, color = DriftDanger)
+                            if (!running) {
+                                TextButton(onClick = { showDelete = true }) {
+                                    Text("LÖSCHEN", style = MonoLabel, color = DriftDanger)
+                                }
                             }
                         },
                     )
                     Spacer(Modifier.height(4.dp))
                     DriftScreenTitle(
                         title = "Nacht vom ${fmtDate(n.startedAtMs)}",
-                        subtitle = "${fmtTime(n.startedAtMs)} – ${fmtTime(n.endedAtMs)} · ${fmtDurationMs(dur)}",
+                        subtitle = "${fmtTime(n.startedAtMs)} – ${fmtTime(endMs)} · ${fmtDurationMs(dur)}",
                     )
                 }
             }
@@ -260,14 +265,14 @@ fun ReportScreen(
                 SectionCard(title = "Timeline") {
                     NightTimeline(
                         startMs = n.startedAtMs,
-                        endMs = n.endedAtMs.coerceAtLeast(n.startedAtMs + 1),
+                        endMs = endMs.coerceAtLeast(n.startedAtMs + 1),
                         events = events,
                         phases = phases,
                         selectedId = selectedId,
                         onEventTap = { selectFromMarker(it) },
                     )
                     Spacer(Modifier.height(8.dp))
-                    TimelineTimeLabels(n.startedAtMs, n.endedAtMs.coerceAtLeast(n.startedAtMs + 1))
+                    TimelineTimeLabels(n.startedAtMs, endMs.coerceAtLeast(n.startedAtMs + 1))
                     Spacer(Modifier.height(10.dp))
                     if (events.isEmpty()) {
                         Text(
@@ -652,8 +657,9 @@ private fun EventCard(
 /** Plain-text report for the Android share sheet; nothing is sent without the user choosing a target. */
 fun buildReportText(night: UiNight, events: List<UiEvent>, health: HealthNight?, alarmLabel: String): String {
     val sb = StringBuilder()
+    val endMs = if (night.endedAtMs > night.startedAtMs) night.endedAtMs else System.currentTimeMillis()
     sb.appendLine("DRIFT – Nacht vom ${fmtDate(night.startedAtMs)}")
-    sb.appendLine("${fmtTime(night.startedAtMs)} – ${fmtTime(night.endedAtMs)} · ${fmtDurationMs(night.endedAtMs - night.startedAtMs)}")
+    sb.appendLine("${fmtTime(night.startedAtMs)} – ${fmtTime(endMs)} · ${fmtDurationMs(endMs - night.startedAtMs)}")
     sb.appendLine()
     sb.appendLine("Schnarchen: ${night.snoreCount} Ereignisse · ${night.snoreMs / 60_000L} Min")
     sb.appendLine("Sprechen: ${night.speechCount} Ereignisse · ${night.speechMs / 60_000L} Min")

@@ -65,6 +65,15 @@ object Alarms {
         return Window(cal.timeInMillis, cal.timeInMillis + windowMs)
     }
 
+    /**
+     * The window that ended at most [graceMs] ago, or null. [nextWindow] already
+     * rolls over at the latest time, so a late check has to look one grace back.
+     */
+    fun justPassedWindow(alarm: Alarm, nowMs: Long, graceMs: Long): Window? {
+        val w = nextWindow(alarm, nowMs - graceMs)
+        return if (nowMs in w.latestMs..(w.latestMs + graceMs)) w else null
+    }
+
     /** Maps the old single-alarm settings to one daily alarm. */
     fun fromLegacy(enabled: Boolean, startMinute: Int, latestMinute: Int, smart: Boolean): Alarm {
         val start = startMinute.coerceIn(0, 1439)

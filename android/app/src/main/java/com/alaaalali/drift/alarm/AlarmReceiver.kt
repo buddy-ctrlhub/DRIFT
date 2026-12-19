@@ -21,6 +21,9 @@ import com.alaaalali.drift.ui.fmtMinuteOfDay
 import kotlinx.coroutines.runBlocking
 import uniffi.drift_core.enforceRetention
 
+// How late a doze-delayed check may still ring for the window that just passed.
+private const val LATE_GRACE_MS = 10 * 60_000L
+
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
@@ -79,12 +82,18 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         val now = System.currentTimeMillis()
         val w = Alarms.nextWindow(alarm, now)
-        // Stale check outside the current window: just arm the next one.
+        val reason = { suffix: String -> "Wecker ${fmtMinuteOfDay(alarm.startMinute)} · $suffix" }
+        // Stale check outside the current window. nextWindow already rolled over, so a
+        // check delayed by doze (no exact-alarm permission) looks one grace back and
+        // rings instead of silently skipping the whole day.
         if (now < w.startMs - 5 * 60_000L || now > w.latestMs + 5 * 60_000L) {
-            scheduleNextBlocking(context)
+            if (Alarms.justPassedWindow(alarm, now, LATE_GRACE_MS) != null) {
+                ring(context, alarm, reason("Spätestens-Zeit"))
+            } else {
+                scheduleNextBlocking(context)
+            }
             return
         }
-        val reason = { suffix: String -> "Wecker ${fmtMinuteOfDay(alarm.startMinute)} · $suffix" }
         if (!alarm.smart || !smartCapableBlocking(context)) {
             // Honest fallback: never fake a light-sleep wake-up; ring at latest.
             if (now < w.latestMs - 30_000L) {
@@ -120,6 +129,7 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
             "android.intent.action.QUICKBOOT_POWERON" -> {
                 runBlocking { AlarmScheduler.scheduleNext(context) }
                 if (DriftStore.ensureInit(context)) {
