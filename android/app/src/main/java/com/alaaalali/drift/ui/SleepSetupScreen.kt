@@ -10,11 +10,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -65,17 +67,15 @@ fun SleepSetupScreen(
             color = DriftText,
         )
         Spacer(Modifier.height(8.dp))
-        Text(
-            text = "Leg das Handy flach auf den Tisch oder die Nachttischkante.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = DriftTextMuted,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = "Am besten an das Ladekabel hängen.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = DriftTextMuted,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "Handy flach hinlegen.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = DriftTextMuted,
+            )
+            Spacer(Modifier.width(6.dp))
+            InfoDot("Leg das Handy flach auf den Tisch oder die Nachttischkante. Am besten an das Ladekabel hängen.")
+        }
 
         Spacer(Modifier.height(36.dp))
         Box(

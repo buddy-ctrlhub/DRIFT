@@ -46,6 +46,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alaaalali.drift.data.DriftRepository
+import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.HomeUiState
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.service.RecordingService
@@ -137,7 +138,10 @@ private fun DriftApp(repo: DriftRepository) {
         }
     }
 
-    LaunchedEffect(Unit) { repo.init() }
+    LaunchedEffect(Unit) {
+        com.alaaalali.drift.ui.theme.ActiveSpaltPalette = com.alaaalali.drift.ui.theme.spaltPalette(DriftStore.palette(ctx))
+        repo.init()
+    }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->

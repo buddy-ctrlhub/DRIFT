@@ -411,11 +411,15 @@ fun ReportScreen(
 
             item(key = "export") {
                 SectionCard(title = "Teilen & Export") {
-                    Text(
-                        "Erstellt einen Textbericht (Zusammenfassung, Ereignisse, Transkripte, Health-Connect-Hinweis, Notiz) und öffnet das Teilen-Menü. Erst durch dich verlassen Daten das Gerät.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
-                    )
+                    Row(verticalAlignment = Alignment.Top) {
+                        Text(
+                            "Bericht als Text teilen.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = DriftText,
+                            modifier = Modifier.weight(1f),
+                        )
+                        InfoDot("Erstellt einen Textbericht (Zusammenfassung, Ereignisse, Transkripte, Health-Connect-Hinweis, Notiz) und öffnet das Teilen-Menü. Erst durch dich verlassen Daten das Gerät.")
+                    }
                     Spacer(Modifier.height(10.dp))
                     DriftPrimaryButton(
                         text = "Bericht teilen",
@@ -445,7 +449,8 @@ fun ReportScreen(
     if (showDelete) {
         ConfirmDialog(
             title = "Nacht löschen?",
-            text = "Diese Nacht wird mit allen Clips, Transkripten und Notizen von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.",
+            text = "Diese Nacht wird von diesem Gerät gelöscht.",
+            infoText = "Diese Nacht wird mit allen Clips, Transkripten und Notizen von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.",
             confirmLabel = "Löschen",
             onConfirm = {
                 showDelete = false
@@ -472,22 +477,26 @@ private fun HealthSection(health: HealthNight?, loading: Boolean, onRequestHealt
                 Text("Health Connect wird gelesen …", style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
             }
             !h.available -> {
-                Text("Nicht verfügbar auf diesem Gerät", style = MaterialTheme.typography.titleLarge, color = DriftText)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Health Connect ist auf diesem Gerät nicht installiert. Schlafphasen, Puls, SpO₂ und Atemfrequenz können deshalb nicht im Bericht erscheinen – es werden keine Werte geschätzt oder erfunden.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = DriftTextMuted,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Nicht verfügbar auf diesem Gerät",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = DriftText,
+                        modifier = Modifier.weight(1f),
+                    )
+                    InfoDot("Health Connect ist auf diesem Gerät nicht installiert. Schlafphasen, Puls, SpO₂ und Atemfrequenz können deshalb nicht im Bericht erscheinen – es werden keine Werte geschätzt oder erfunden.")
+                }
             }
             !h.granted -> {
-                Text("Lesezugriff nicht erteilt", style = MaterialTheme.typography.titleLarge, color = DriftText)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Health Connect ist installiert. Erlaube DRIFT den Lesezugriff, um Schlafphasen und Vitalwerte aus deiner Uhr in diesem Bericht anzuzeigen. Es wird nur gelesen – nichts geschrieben, nichts hochgeladen.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = DriftTextMuted,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Lesezugriff nicht erteilt",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = DriftText,
+                        modifier = Modifier.weight(1f),
+                    )
+                    InfoDot("Health Connect ist installiert. Erlaube DRIFT den Lesezugriff, um Schlafphasen und Vitalwerte aus deiner Uhr in diesem Bericht anzuzeigen. Es wird nur gelesen – nichts geschrieben, nichts hochgeladen.")
+                }
                 Spacer(Modifier.height(10.dp))
                 DriftSecondaryButton("Health Connect verbinden", onRequestHealth)
             }
@@ -635,14 +644,14 @@ private fun EventCard(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Dot(DriftSnore, size = 8)
                                 Spacer(Modifier.width(6.dp))
-                                Text("Transkript unklar", style = MaterialTheme.typography.bodyLarge, color = DriftText)
+                                Text(
+                                    "Transkript unklar",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = DriftText,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                InfoDot("Der Clip war zu leise, zu kurz oder undeutlich. Das Original bleibt als Quelle erhalten.")
                             }
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                "Der Clip war zu leise, zu kurz oder undeutlich. Das Original bleibt als Quelle erhalten.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = DriftTextMuted,
-                            )
                             TextButton(onClick = onRetryTranscribe, contentPadding = PaddingValues(horizontal = 4.dp)) {
                                 Text("ERNEUT VERSUCHEN", style = MonoLabel, color = DriftAccent)
                             }

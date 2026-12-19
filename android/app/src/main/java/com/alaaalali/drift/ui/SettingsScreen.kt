@@ -141,6 +141,7 @@ fun SettingsScreen(
                                     onClick = {
                                         palette = p.id
                                         DriftStore.setPalette(ctx, p.id)
+                                        com.alaaalali.drift.ui.theme.ActiveSpaltPalette = p
                                     },
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                     color = if (selected) p.rgb.copy(alpha = 0.16f) else DriftSurface2,
@@ -170,17 +171,19 @@ fun SettingsScreen(
 
         item {
             SectionCard(title = "Privatsphäre") {
-                Text(
-                    "Alles bleibt auf diesem Gerät. Kein Konto, keine Cloud, kein Upload – weder von Audio noch von Gesundheitsdaten.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = DriftText,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "DRIFT nimmt nur während „Schlafen“ auf – und speichert kurze Event-Clips statt Rohaufnahmen. Geteilt wird nur, wenn du es antippst.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = DriftTextMuted,
-                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    Text(
+                        "Alles bleibt auf diesem Gerät.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = DriftText,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    InfoDot(
+                        "Alles bleibt auf diesem Gerät. Kein Konto, keine Cloud, kein Upload – weder von Audio noch von Gesundheitsdaten.\n\n" +
+                            "DRIFT nimmt nur während „Schlafen“ auf – und speichert kurze Event-Clips statt Rohaufnahmen. Geteilt wird nur, wenn du es antippst."
+                    )
+                }
             }
         }
 
@@ -188,33 +191,42 @@ fun SettingsScreen(
             SectionCard(title = "Health Connect") {
                 when {
                     !hcAvailable -> {
-                        Text("Nicht verfügbar auf diesem Gerät", style = MaterialTheme.typography.titleLarge, color = DriftText)
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "Health Connect fehlt auf diesem Gerät – keine Schlafphasen, kein Puls. Der Smart-Wecker nimmt ehrlich die Spätestens-Zeit.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DriftTextMuted,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "Nicht verfügbar auf diesem Gerät",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = DriftText,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            InfoDot("Health Connect fehlt auf diesem Gerät – keine Schlafphasen, kein Puls. Der Smart-Wecker nimmt ehrlich die Spätestens-Zeit.")
+                        }
                     }
                     hcGranted -> {
-                        Text("Verbunden – nur Lesen", style = MaterialTheme.typography.titleLarge, color = DriftText)
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "DRIFT liest Schlafphasen, Puls, SpO₂ und Atemrate – und schreibt nichts zurück. Nichts wird hochgeladen.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DriftTextMuted,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "Verbunden – nur Lesen",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = DriftText,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            InfoDot("DRIFT liest Schlafphasen, Puls, SpO₂ und Atemrate – und schreibt nichts zurück. Nichts wird hochgeladen.")
+                        }
                         Spacer(Modifier.height(10.dp))
                         DriftSecondaryButton("Berechtigungen ändern", onRequestHealth)
                     }
                     else -> {
-                        Text("Lesezugriff nicht erteilt", style = MaterialTheme.typography.titleLarge, color = DriftText)
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "Erlaube DRIFT den Lesezugriff: Schlafphasen und Vitalwerte im Bericht, Leichtschlaf für den Smart-Wecker. Nur lesen.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DriftTextMuted,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "Lesezugriff nicht erteilt",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = DriftText,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            InfoDot("Erlaube DRIFT den Lesezugriff: Schlafphasen und Vitalwerte im Bericht, Leichtschlaf für den Smart-Wecker. Nur lesen.")
+                        }
                         Spacer(Modifier.height(10.dp))
                         DriftSecondaryButton("Health Connect verbinden", onRequestHealth)
                     }
@@ -262,11 +274,15 @@ fun SettingsScreen(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text(
-                    "Nächte, die älter als $retention Tage sind, werden beim App-Start und auf Knopfdruck mit Clips, Transkripten und Notizen gelöscht.",
-                    style = MonoMicro,
-                    color = DriftTextMuted,
-                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    Text(
+                        "Nächte älter als $retention Tage werden gelöscht.",
+                        style = MonoMicro,
+                        color = DriftTextMuted,
+                        modifier = Modifier.weight(1f),
+                    )
+                    InfoDot("Nächte, die älter als $retention Tage sind, werden beim App-Start und auf Knopfdruck mit Clips, Transkripten und Notizen gelöscht.")
+                }
                 Spacer(Modifier.height(10.dp))
                 DriftSecondaryButton(
                     text = if (cleanupBusy) "Räumt auf …" else "Jetzt aufräumen",
@@ -296,41 +312,46 @@ fun SettingsScreen(
             SectionCard(title = "Sprachmodell") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Dot(if (modelReady) DriftAccent else DriftDanger, size = 10)
-                    Spacer(Modifier.height(0.dp))
                     Text(
                         if (modelReady) "  Modell bereit · Transkription lokal" else "  Modell fehlt · Transkription nicht verfügbar",
                         style = MaterialTheme.typography.titleLarge,
                         color = DriftText,
+                        modifier = Modifier.weight(1f),
                     )
+                    InfoDot("Whisper base (q5_1, ca. 60 MB), Deutsch zuerst, nur auf Sprach-Clips. Unsichere Transkripte heißen ehrlich „unklar“.")
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Whisper base (q5_1, ca. 60 MB), Deutsch zuerst, nur auf Sprach-Clips. Unsichere Transkripte heißen ehrlich „unklar“.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = DriftTextMuted,
-                )
             }
         }
 
         if (!batteryOk) {
             item {
                 SectionCard(title = "Akku-Optimierung") {
-                    Text(
-                        "Android kann DRIFT im Hintergrund drosseln. Für zuverlässige Aufnahmen und Wecker: Akku-Optimierung aussetzen – Knopf im Wecker-Screen.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
-                    )
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                        Text(
+                            "Akku-Optimierung aussetzen empfohlen",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = DriftTextMuted,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        InfoDot("Android kann DRIFT im Hintergrund drosseln. Für zuverlässige Aufnahmen und Wecker: Akku-Optimierung aussetzen – Knopf im Wecker-Screen.")
+                    }
                 }
             }
         }
 
         item {
             SectionCard(title = "Alle Daten löschen") {
-                Text(
-                    "Löscht alle Nächte, Clips, Notizen und Einstellungen – inklusive Wecker. Health Connect bleibt unberührt.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = DriftTextMuted,
-                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    Text(
+                        "Löscht alles außer Health Connect.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = DriftTextMuted,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    InfoDot("Löscht alle Nächte, Clips, Notizen und Einstellungen – inklusive Wecker. Health Connect bleibt unberührt.")
+                }
                 Spacer(Modifier.height(10.dp))
                 DriftSecondaryButton(
                     text = "Alle Daten löschen",

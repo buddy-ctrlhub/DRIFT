@@ -1,16 +1,11 @@
 package com.alaaalali.drift.ui.theme
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
-// Basis-Theme der App = 01 Spaltglut (Rotglut). Die Licht-Paletten liegen in SpaltPalettes.
-val DriftBg = Color(0xFF050202)
-val DriftSurface = Color(0xFF140A07)
-val DriftSurface2 = Color(0xFF22120D)
-val DriftAccent = Color(0xFFFF7A63)
-val DriftAccentDim = Color(0xFFC06A58)
-val DriftText = Color(0xFFFFF4EE)
-val DriftTextMuted = Color(0xFFD08B7A)
-val DriftDanger = Color(0xFFFF5A3C)
 
 val DriftSnore = Color(0xFFF0B25E)
 val DriftNoise = Color(0xFF5C6B7B)
@@ -83,4 +78,16 @@ val SpaltPalettes = listOf(
     ),
 )
 
-fun spaltPalette(id: String?): SpaltPalette = SpaltPalettes.firstOrNull { it.id == id } ?: SpaltPalettes[0]
+fun spaltPalette(id: String?): SpaltPalette = SpaltPalettes.firstOrNull { it.id == id } ?: SpaltPalettes[2]
+
+/** Aktive Lichtfarbe der ganzen App; Standard ist Mondblau, nicht Rotglut. */
+var ActiveSpaltPalette by mutableStateOf(SpaltPalettes[2])
+
+val DriftBg: Color get() = ActiveSpaltPalette.bg
+val DriftSurface: Color get() = ActiveSpaltPalette.ink
+val DriftSurface2: Color get() = lerp(ActiveSpaltPalette.ink, ActiveSpaltPalette.rgb, 0.12f)
+val DriftAccent: Color get() = ActiveSpaltPalette.rgb
+val DriftAccentDim: Color get() = ActiveSpaltPalette.muted
+val DriftText: Color get() = ActiveSpaltPalette.white
+val DriftTextMuted: Color get() = ActiveSpaltPalette.sub
+val DriftDanger = Color(0xFFEF8080)

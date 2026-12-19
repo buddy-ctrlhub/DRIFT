@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -251,32 +252,30 @@ fun AlarmScreen(
 
         item {
             SectionCard(title = "Smart wecken") {
-                Text(
-                    "Fenster 10/20/30 Min. Smart: weckt im Leichtschlaf, wenn Health Connect frische Daten hat – sonst zur Spätestens-Zeit.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = DriftTextMuted,
-                )
-                Spacer(Modifier.height(10.dp))
-                when {
-                    !hcAvailable -> Text(
-                        "Health Connect ist auf diesem Gerät nicht verfügbar. Schlafphasen können nicht gelesen werden – es wird nichts geschätzt, alle Wecker klingeln zur Spätestens-Zeit.",
+                val (stateLine, stateInfo) = when {
+                    !hcAvailable -> "Health Connect nicht verfügbar" to
+                        "Health Connect ist auf diesem Gerät nicht verfügbar. Schlafphasen können nicht gelesen werden – es wird nichts geschätzt, alle Wecker klingeln zur Spätestens-Zeit."
+                    !smartCapable -> "Health Connect: kein Lesezugriff" to
+                        "Health Connect ist installiert, aber DRIFT darf keine Schlafdaten lesen. Ohne Lesezugriff nutzen die Wecker den ehrlichen Fallback zur Spätestens-Zeit."
+                    else -> "Health Connect verbunden" to
+                        "Health Connect verbunden – nur lesen, bleibt lokal. Ohne Signal oder im Tiefschlaf: Spätestens-Zeit."
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stateLine,
                         style = MaterialTheme.typography.bodyMedium,
                         color = DriftTextMuted,
+                        modifier = Modifier.weight(1f),
                     )
-                    !smartCapable -> {
-                        Text(
-                            "Health Connect ist installiert, aber DRIFT darf keine Schlafdaten lesen. Ohne Lesezugriff nutzen die Wecker den ehrlichen Fallback zur Spätestens-Zeit.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DriftTextMuted,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        DriftSecondaryButton("Health Connect verbinden", onRequestHealth)
-                    }
-                    else -> Text(
-                        "Health Connect verbunden – nur lesen, bleibt lokal. Ohne Signal oder im Tiefschlaf: Spätestens-Zeit.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
+                    Spacer(Modifier.width(8.dp))
+                    InfoDot(
+                        "Fenster 10/20/30 Min. Smart: weckt im Leichtschlaf, wenn Health Connect frische Daten hat – sonst zur Spätestens-Zeit.\n\n" +
+                            stateInfo
                     )
+                }
+                if (hcAvailable && !smartCapable) {
+                    Spacer(Modifier.height(8.dp))
+                    DriftSecondaryButton("Health Connect verbinden", onRequestHealth)
                 }
             }
         }
@@ -286,13 +285,15 @@ fun AlarmScreen(
                 val enabled = alarms.filter { it.enabled }
                 val now = System.currentTimeMillis()
                 if (enabled.isEmpty()) {
-                    Text("Kein Wecker aktiv.", style = MaterialTheme.typography.titleLarge, color = DriftText)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "Schalte einen Wecker ein, damit DRIFT den exakten Alarm stellt – auch bei geschlossenem Prozess und im Standby.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Kein Wecker aktiv.",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = DriftText,
+                            modifier = Modifier.weight(1f),
+                        )
+                        InfoDot("Schalte einen Wecker ein, damit DRIFT den exakten Alarm stellt – auch bei geschlossenem Prozess und im Standby.")
+                    }
                 } else {
                     val capable = smartCapable
                     val next = enabled.map { a ->
@@ -323,11 +324,15 @@ fun AlarmScreen(
         if (!exactOk) {
             item {
                 SectionCard(title = "Exakte Alarme") {
-                    Text(
-                        "Android erlaubt DRIFT derzeit keine exakten Alarme. Die Wecker könnten sich dadurch verzögern.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Nicht erlaubt – Wecker können sich verzögern.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = DriftTextMuted,
+                            modifier = Modifier.weight(1f),
+                        )
+                        InfoDot("Android erlaubt DRIFT derzeit keine exakten Alarme. Die Wecker könnten sich dadurch verzögern.")
+                    }
                     Spacer(Modifier.height(10.dp))
                     DriftSecondaryButton(
                         "Exakte Alarme erlauben",
@@ -348,11 +353,15 @@ fun AlarmScreen(
         if (!fullScreenOk) {
             item {
                 SectionCard(title = "Vollbild-Wecker") {
-                    Text(
-                        "Android erlaubt DRIFT derzeit keine Vollbild-Benachrichtigung. Kann der Wecker-Screen nicht starten, bliebe der Wecker sonst still.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Nicht erlaubt – Wecker könnte still bleiben.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = DriftTextMuted,
+                            modifier = Modifier.weight(1f),
+                        )
+                        InfoDot("Android erlaubt DRIFT derzeit keine Vollbild-Benachrichtigung. Kann der Wecker-Screen nicht starten, bliebe der Wecker sonst still.")
+                    }
                     Spacer(Modifier.height(10.dp))
                     DriftSecondaryButton(
                         "Vollbild-Wecker erlauben",
@@ -373,11 +382,15 @@ fun AlarmScreen(
         if (!batteryOk) {
             item {
                 SectionCard(title = "Akku-Optimierung") {
-                    Text(
-                        "Android kann DRIFT im Hintergrund einschränken (Doze). Für zuverlässige Wecker und Nachtaufnahmen sollte die Akku-Optimierung für DRIFT ausgesetzt sein.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Aktiv – Android kann DRIFT drosseln.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = DriftTextMuted,
+                            modifier = Modifier.weight(1f),
+                        )
+                        InfoDot("Android kann DRIFT im Hintergrund einschränken (Doze). Für zuverlässige Wecker und Nachtaufnahmen sollte die Akku-Optimierung für DRIFT ausgesetzt sein.")
+                    }
                     Spacer(Modifier.height(10.dp))
                     DriftSecondaryButton(
                         "Akku-Optimierung aussetzen",
@@ -397,11 +410,17 @@ fun AlarmScreen(
 
         item {
             SectionCard(title = "Klingelton & Ablauf") {
-                Text(
-                    "Klingelton: System-Wecker. Die Lautstärke steigt langsam an (Rampe über ca. 25 Sekunden), dazu Vibrieren im gleichen Rhythmus. „Schlummern“ verschiebt den Alarm um 10 Minuten, „Ich bin wach“ beendet ihn. Einmal-Wecker schalten sich nach dem Klingeln selbst aus. Der Weckbildschirm erscheint über dem Sperrbildschirm.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = DriftTextMuted,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "System-Wecker · Rampe 25 s · Schlummern 10 Min",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = DriftTextMuted,
+                        modifier = Modifier.weight(1f),
+                    )
+                    InfoDot(
+                        "Klingelton: System-Wecker. Die Lautstärke steigt langsam an (Rampe über ca. 25 Sekunden), dazu Vibrieren im gleichen Rhythmus. „Schlummern“ verschiebt den Alarm um 10 Minuten, „Ich bin wach“ beendet ihn. Einmal-Wecker schalten sich nach dem Klingeln selbst aus. Der Weckbildschirm erscheint über dem Sperrbildschirm."
+                    )
+                }
             }
         }
     }

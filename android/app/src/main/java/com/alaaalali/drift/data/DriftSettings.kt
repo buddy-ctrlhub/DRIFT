@@ -65,7 +65,7 @@ object DriftStore {
         set(context, KEY_RETENTION_DAYS, days.coerceIn(1, 365).toString())
     }
 
-    fun palette(context: Context): String = get(context, KEY_PALETTE) ?: "rot"
+    fun palette(context: Context): String = get(context, KEY_PALETTE) ?: "mond"
 
     fun setPalette(context: Context, id: String) {
         set(context, KEY_PALETTE, id)

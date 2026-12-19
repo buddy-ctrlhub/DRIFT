@@ -76,7 +76,7 @@ fun HomeScreen(
     onSettings: () -> Unit,
 ) {
     val ctx = LocalContext.current
-    val palette = remember { spaltPalette(DriftStore.palette(ctx)) }
+    val palette = com.alaaalali.drift.ui.theme.ActiveSpaltPalette
     val alarm = remember { DriftStore.alarmsOrEmpty(ctx).let { list -> list.firstOrNull { it.enabled } ?: list.firstOrNull() } }
 
     var now by remember { mutableStateOf(LocalTime.now()) }
