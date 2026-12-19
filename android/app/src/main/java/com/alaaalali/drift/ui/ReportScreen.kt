@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.alaaalali.drift.data.Alarm
 import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.UiEvent
@@ -179,8 +180,12 @@ fun ReportScreen(
         val endMs = if (n.endedAtMs > n.startedAtMs) n.endedAtMs else System.currentTimeMillis()
         val dur = (endMs - n.startedAtMs).coerceAtLeast(1L)
         val running = n.status == "recording"
-        val alarmCfg = remember { DriftStore.alarmsOrEmpty(ctx).firstOrNull { it.enabled } }
-        val alarmLabel = if (alarmCfg != null) fmtMinuteOfDay(alarmCfg.latestMinute) else "aus"
+        var alarmCfg by remember { mutableStateOf<Alarm?>(null) }
+        LaunchedEffect(Unit) {
+            // Store reads can wait on the :whisper write lock: keep them off the main thread.
+            alarmCfg = withContext(Dispatchers.IO) { DriftStore.alarmsOrEmpty(ctx).firstOrNull { it.enabled } }
+        }
+        val alarmLabel = alarmCfg?.let { fmtMinuteOfDay(it.latestMinute) } ?: "aus"
         val phases = if (health?.available == true && health?.granted == true) health?.phases.orEmpty() else emptyList()
 
         LazyColumn(
@@ -276,9 +281,9 @@ fun ReportScreen(
                     Spacer(Modifier.height(10.dp))
                     if (events.isEmpty()) {
                         Text(
-                            "Keine Ereignisse erkannt.",
+                            loadError ?: "Keine Ereignisse erkannt.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = DriftTextMuted,
+                            color = if (loadError != null) DriftDanger else DriftTextMuted,
                         )
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -328,7 +333,11 @@ fun ReportScreen(
             if (events.isEmpty()) {
                 item(key = "no-events") {
                     SectionCard(title = "Ereignisse") {
-                        Text("Keine Clips für diese Nacht.", style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
+                        Text(
+                            loadError ?: "Keine Clips für diese Nacht.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (loadError != null) DriftDanger else DriftTextMuted,
+                        )
                     }
                 }
             }
@@ -424,7 +433,7 @@ fun ReportScreen(
                     DriftPrimaryButton(
                         text = "Bericht teilen",
                         onClick = {
-                            val text = buildReportText(n, events, health, alarmLabel)
+                            val text = buildReportText(n, events, health, alarmLabel, loadError)
                             val send = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_SUBJECT, "DRIFT – Nacht vom ${fmtDate(n.startedAtMs)}")
@@ -672,7 +681,7 @@ private fun EventCard(
 }
 
 /** Plain-text report for the Android share sheet; nothing is sent without the user choosing a target. */
-fun buildReportText(night: UiNight, events: List<UiEvent>, health: HealthNight?, alarmLabel: String): String {
+fun buildReportText(night: UiNight, events: List<UiEvent>, health: HealthNight?, alarmLabel: String, eventsError: String? = null): String {
     val sb = StringBuilder()
     val endMs = if (night.endedAtMs > night.startedAtMs) night.endedAtMs else System.currentTimeMillis()
     sb.appendLine("DRIFT – Nacht vom ${fmtDate(night.startedAtMs)}")
@@ -685,7 +694,9 @@ fun buildReportText(night: UiNight, events: List<UiEvent>, health: HealthNight?,
     if (night.notes.isNotBlank()) sb.appendLine("Notiz: ${night.notes.trim()}")
     sb.appendLine()
     sb.appendLine("Ereignisse:")
-    if (events.isEmpty()) sb.appendLine("- keine Ereignisse erkannt")
+    if (events.isEmpty()) {
+        sb.appendLine(if (eventsError != null) "- Ereignisse konnten nicht geladen werden: $eventsError" else "- keine Ereignisse erkannt")
+    }
     for (ev in events) {
         sb.appendLine("- +${fmtOffset(ev.tStartMs - night.startedAtMs)} ${ev.label} · ${fmtSeconds(ev.tEndMs - ev.tStartMs)} · Konfidenz ${fmtPercent(ev.confidence)}")
         if (ev.type == "speech") {

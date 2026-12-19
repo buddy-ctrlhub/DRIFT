@@ -53,9 +53,8 @@ object AlarmScheduler {
     private fun lastRing(context: Context, alarmId: String): Long =
         lastRingMs[alarmId] ?: DriftStore.get(context, ringKey(alarmId))?.toLongOrNull() ?: 0L
 
-    /** Whether [alarmId] already rang inside the window starting at [windowStartMs]. */
-    fun hasRung(context: Context, alarmId: String, windowStartMs: Long): Boolean =
-        lastRing(context, alarmId) >= windowStartMs
+    /** Last ring time of [alarmId] in epoch ms (0 = never), for callers that preload it off-main. */
+    fun lastRingOf(context: Context, alarmId: String): Long = lastRing(context, alarmId)
 
     // App-level scope: a re-arm must survive the screen or service that triggered it.
     private val schedulerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

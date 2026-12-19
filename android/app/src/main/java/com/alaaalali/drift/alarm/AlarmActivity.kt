@@ -80,9 +80,16 @@ class AlarmActivity : ComponentActivity() {
         )
         reasonState.value = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: "Wecker"
         alarmIdState.value = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
-        // A cold-started alarm process has no palette in memory; restore the saved light colour.
-        com.alaaalali.drift.ui.theme.ActiveSpaltPalette = com.alaaalali.drift.ui.theme.spaltPalette(DriftStore.palette(this))
-        startSound(DriftStore.alarmsOrEmpty(this).firstOrNull { it.id == alarmIdState.value }?.tone)
+        // A cold-started alarm process has no palette in memory; restore the saved
+        // light colour. Store reads can wait on the :whisper lock, so off the main thread.
+        scope.launch {
+            val tone = withContext(Dispatchers.IO) {
+                com.alaaalali.drift.ui.theme.ActiveSpaltPalette =
+                    com.alaaalali.drift.ui.theme.spaltPalette(DriftStore.palette(this@AlarmActivity))
+                DriftStore.alarmsOrEmpty(this@AlarmActivity).firstOrNull { it.id == alarmIdState.value }?.tone
+            }
+            startSound(tone)
+        }
         setContent {
             DriftTheme {
                 val reason = reasonState.value
@@ -112,9 +119,13 @@ class AlarmActivity : ComponentActivity() {
         reasonState.value = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: "Wecker"
         alarmIdState.value = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
         // A second alarm while this screen is open keeps ringing, but with its own tone.
-        val tone = DriftStore.alarmsOrEmpty(this).firstOrNull { it.id == alarmIdState.value }?.tone
         stopSound()
-        startSound(tone)
+        scope.launch {
+            val tone = withContext(Dispatchers.IO) {
+                DriftStore.alarmsOrEmpty(this@AlarmActivity).firstOrNull { it.id == alarmIdState.value }?.tone
+            }
+            startSound(tone)
+        }
     }
 
     /** Maps the stored tone key to a system ringtone, falling back to the alarm tone. */

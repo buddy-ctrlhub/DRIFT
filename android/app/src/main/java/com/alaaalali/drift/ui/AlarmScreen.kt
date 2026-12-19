@@ -113,6 +113,13 @@ fun AlarmScreen(
         if (loaded != null) alarms = loaded
         if (alarms.any { it.enabled }) ensureNotifPermission()
     }
+    var lastRings by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
+    LaunchedEffect(resumeTick, alarms) {
+        // Ring markers also come from SQLite: preload them off the main thread.
+        lastRings = withContext(Dispatchers.IO) {
+            alarms.associate { it.id to AlarmScheduler.lastRingOf(ctx, it.id) }
+        }
+    }
     var draft by remember { mutableStateOf<Alarm?>(null) }
     var pendingDelete by remember { mutableStateOf<Alarm?>(null) }
     var saveError by remember { mutableStateOf<String?>(null) }
@@ -299,7 +306,7 @@ fun AlarmScreen(
                     val next = enabled.map { a ->
                         var w = Alarms.nextWindow(a, now)
                         // Same rule as the scheduler: a window that already rang is done.
-                        if (AlarmScheduler.hasRung(ctx, a.id, w.startMs)) w = Alarms.nextWindow(a, now, skipCurrent = true)
+                        if ((lastRings[a.id] ?: 0L) >= w.startMs) w = Alarms.nextWindow(a, now, skipCurrent = true)
                         Triple(a, w, if (a.smart && capable) w.startMs else w.latestMs)
                     }.minByOrNull { it.third }!!
                     Text(

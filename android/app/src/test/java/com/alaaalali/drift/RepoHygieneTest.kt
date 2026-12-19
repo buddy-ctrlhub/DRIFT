@@ -45,4 +45,22 @@ class RepoHygieneTest {
             ignoreRules(File(root, "android/.gitignore")).groupingBy { it }.eachCount().filter { it.value > 1 }.keys.toList(),
         )
     }
+
+    @Test
+    fun backupAndTransferExcludeAppData() {
+        val root = repoRoot()
+        val manifest = File(root, "android/app/src/main/AndroidManifest.xml").readText()
+        assertTrue(
+            "manifest must point at the extraction rules",
+            manifest.contains("android:dataExtractionRules=\"@xml/data_extraction_rules\""),
+        )
+        val rules = File(root, "android/app/src/main/res/xml/data_extraction_rules.xml").readText()
+        assertTrue("cloud backup must be handled", rules.contains("<cloud-backup>"))
+        assertTrue("device transfer must be handled", rules.contains("<device-transfer>"))
+        assertEquals(
+            "both backup and transfer must exclude the app data",
+            2,
+            Regex("""<exclude domain="root" path="\." />""").findAll(rules).count(),
+        )
+    }
 }

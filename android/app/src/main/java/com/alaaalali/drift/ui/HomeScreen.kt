@@ -56,13 +56,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.alaaalali.drift.R
+import com.alaaalali.drift.data.Alarm
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.UiNight
 import com.alaaalali.drift.ui.theme.DriftDisplay
 import com.alaaalali.drift.ui.theme.SpaltPalette
 import com.alaaalali.drift.ui.theme.spaltPalette
 import java.time.LocalTime
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 // 1em = 16 (CSS-Karte nutzt 10.2px, hier Handy-Maßstab; alle em-Werte unverändert übernommen).
 private const val EM = 16f
@@ -80,7 +83,13 @@ fun HomeScreen(
     val ctx = LocalContext.current
     val palette = com.alaaalali.drift.ui.theme.ActiveSpaltPalette
     val ambient = remember { ambientFxEnabled(ctx) }
-    val alarm = remember { DriftStore.alarmsOrEmpty(ctx).let { list -> list.firstOrNull { it.enabled } ?: list.firstOrNull() } }
+    var alarm by remember { mutableStateOf<Alarm?>(null) }
+    LaunchedEffect(Unit) {
+        // Store reads can wait on the :whisper write lock: keep them off the main thread.
+        alarm = withContext(Dispatchers.IO) {
+            DriftStore.alarmsOrEmpty(ctx).let { list -> list.firstOrNull { it.enabled } ?: list.firstOrNull() }
+        }
+    }
 
     var now by remember { mutableStateOf(LocalTime.now()) }
     LaunchedEffect(Unit) {
@@ -144,7 +153,7 @@ fun HomeScreen(
                 )
                 VoiceWave(palette = palette)
                 Text(
-                    (if (alarm?.enabled == true) "Weckerfenster · ${alarm.windowMinutes} Min" else "Kein Wecker").uppercase(),
+                    (alarm?.let { "Weckerfenster · ${it.windowMinutes} Min" } ?: "Kein Wecker").uppercase(),
                     fontFamily = mono,
                     fontSize = (0.5f * EM).sp,
                     fontWeight = FontWeight.Medium,
@@ -178,7 +187,7 @@ fun HomeScreen(
                     palette = palette,
                     mono = mono,
                     sans = sans,
-                    alarmValue = if (alarm?.enabled == true) fmtMinuteOfDay(alarm.latestMinute) else "aus",
+                    alarmValue = alarm?.takeIf { it.enabled }?.let { fmtMinuteOfDay(it.latestMinute) } ?: "aus",
                     nightValue = lastNight?.let { fmtDurationShort(it.endedAtMs - it.startedAtMs) } ?: "–",
                     onAlarm = onAlarm,
                     onLastReport = onLastReport,
@@ -352,14 +361,15 @@ private fun NavItem(label: String, palette: SpaltPalette, mono: FontFamily, on: 
             letterSpacing = (0.14f * EM * 0.54f).sp,
             color = if (on) palette.clock else palette.nav,
             modifier = Modifier
-                .padding(horizontal = 8.dp, vertical = 14.dp)
                 .pressScale(interaction)
                 .clickable(
                     interactionSource = interaction,
                     indication = LocalIndication.current,
                     role = Role.Button,
                     onClick = onClick,
-                ),
+                )
+                // Padding inside the clickable node: the whole 48dp-ish target reacts.
+                .padding(horizontal = 8.dp, vertical = 14.dp),
         )
         Box(
             Modifier
