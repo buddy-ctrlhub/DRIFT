@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DRIFT · 10 Design-Richtungen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+html,body{background:transparent}
+body{font-family:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--foreground,#eef3fa);line-height:1.5;-webkit-font-smoothing:antialiased}
+.solo body{background:radial-gradient(90% 46% at 50% 0%,#121c2d 0%,#0a0e15 55%) #0a0e15;color:#eef3fa}
+.page{max-width:1240px;margin:0 auto;padding:18px 20px 24px}
+.hero{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:16px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-foreground,#94a3b8)}
+.kicker .dot{width:7px;height:7px;border-radius:50%;background:#5eead4}
+.hero-title{font-size:clamp(26px,4vw,40px);line-height:1.04;letter-spacing:-.035em;font-weight:800;color:var(--foreground,#f4f7fb)}
+.hero-lead{max-width:62ch;font-size:14px;line-height:1.5;color:var(--muted-foreground,#97a5b8)}
+.hero-hint{display:flex;flex-wrap:wrap;gap:8px;margin-top:0}
+.hero-hint span{font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--muted-foreground,#97a5b8);border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px 14px;align-items:start}
+.card{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pick{display:block;width:100%;border:0;padding:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:2em;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.pick:hover{transform:translateY(-3px)}}
+.pick:active{transform:scale(.988)}
+.pick:focus-visible{outline:2px solid #7dd3fc;outline-offset:5px}
+.meta{display:flex;gap:8px;align-items:flex-start;padding:0 2px}
+.num{font-size:10.5px;font-weight:800;line-height:1.5;padding:1px 6px;border-radius:6px;background:var(--foreground,#eef3fa);color:var(--background,#0b0f16);flex-shrink:0;font-variant-numeric:tabular-nums}
+.meta strong{display:block;font-size:13.5px;line-height:1.3;font-weight:800;color:var(--foreground,#eef3fa);letter-spacing:-.01em}
+.meta p{font-size:11.5px;line-height:1.4;color:var(--muted-foreground,#97a5b8);margin-top:2px}
+.foot{margin-top:20px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--foreground,#eef3fa) 12%,transparent);display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.5;color:var(--muted-foreground,#97a5b8);max-width:78ch}
+.foot strong{color:var(--foreground,#eef3fa)}
+.foot .tiny{font-size:11.5px;opacity:.85}
+@media (max-width:520px){
+  .grid{grid-template-columns:1fr}
+  .grid .screen{font-size:13px}
+}
+@media (min-width:1000px){
+  .page{padding:32px 20px 56px}
+  .hero{gap:12px;margin-bottom:26px}
+  .hero-lead{font-size:15.5px}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:28px 22px}
+  .card{gap:11px}
+  .grid .screen{font-size:13px}
+  .meta{gap:10px;padding:0 4px}
+  .num{font-size:11px;padding:2px 7px;border-radius:7px}
+  .meta strong{font-size:14.5px}
+  .meta p{font-size:12.5px;line-height:1.45}
+  .foot{margin-top:34px;padding-top:18px;gap:8px;font-size:13.5px}
+  .foot .tiny{font-size:12px}
+}
+
+/* Telefon-Mocks: alles in em, damit die Karten und die große Ansicht identisch skalieren */
+.screen{height:35em;border-radius:2em;padding:1.35em 1.25em 1.1em;display:flex;flex-direction:column;position:relative;overflow:hidden;font-size:10.2px;line-height:1.4;isolation:isolate;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;flex-shrink:0;position:relative;z-index:2}
+.main{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;z-index:2}
+.clock{font-variant-numeric:tabular-nums}
+.cta{flex-shrink:0;display:flex;align-items:center;transition:transform .15s cubic-bezier(.23,1,.32,1)}
+.pick:active .cta{transform:scale(.96)}
+.stat b{display:block;font-variant-numeric:tabular-nums}
+.stat span{display:block}
+.nav{display:flex;flex-shrink:0;position:relative;z-index:2}
+.nav span{white-space:nowrap}
+
+/* 01 Nachtwache */
+.s1{background:radial-gradient(120% 80% at 50% 0%,#183153 0%,#0d1b30 55%,#081221 100%);color:#e9f1fb;font-family:'Manrope',sans-serif}
+.s1 .top{color:#9fb6d1;font-size:.72em;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.s1 .top span:last-child{color:#5eead4}
+.s1 .main{align-items:center;text-align:center;justify-content:center}
+.s1 .eyebrow{font-size:.7em;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#8fd8d0}
+.s1 .clock{font-size:4.7em;font-weight:800;letter-spacing:-.04em;line-height:1;color:#f4f8fd;margin:.18em 0 .12em}
+.s1 .sub{font-size:.9em;line-height:1.5;color:#a9bdd6;max-width:20em;margin-bottom:1.5em}
+.s1 .cta{width:100%;height:3.5em;border-radius:999px;background:#5eead4;color:#06211d;font-weight:800;justify-content:center;gap:.6em;box-shadow:0 .7em 1.8em rgba(94,234,212,.22)}
+.s1 .cta svg{width:1.15em;height:1.15em}
+.s1 .stats{display:flex;width:100%;margin-top:1.15em;border-top:1px solid rgba(255,255,255,.1);padding-top:1em}
+.s1 .stat{flex:1;text-align:center}
+.s1 .stat+.stat{border-left:1px solid rgba(255,255,255,.1)}
+.s1 .stat b{font-size:1.15em;font-weight:700;color:#f1f6fc}
+.s1 .stat span{font-size:.68em;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8ea6c2;margin-top:.25em}
+.s1 .nav{justify-content:space-around;font-size:.7em;font-weight:700;color:#7e97b5;border-top:1px solid rgba(255,255,255,.08);margin-top:1em;padding-top:.85em}
+.s1 .nav .on{color:#5eead4;position:relative}
+.s1 .nav .on::after{content:"";position:absolute;left:50%;bottom:-.55em;width:.3em;height:.3em;border-radius:50%;background:#5eead4;transform:translateX(-50%)}
+
+/* 02 Papier */
+.s2{background:#f3ede2;color:#1c1915;font-family:'Instrument Serif',Georgia,serif;border-radius:.7em}
+.s2 .top{font-family:'IBM Plex Mono',monospace;font-size:.6em;font-weight:500;letter-spacing:.1em;text-transform:uppercase;border-top:2px solid #1c1915;border-bottom:1px solid #1c1915;padding:.45em 0;color:#1c1915}
+.s2 .main{padding-top:1.1em}
+.s2 .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.6em;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#5d5548;margin-bottom:.45em}
+.s2 .clock{font-size:5.2em;font-weight:400;line-height:.95;letter-spacing:-.02em;margin-left:-.03em}
+.s2 .sub{font-size:.98em;line-height:1.38;color:#4a4338;font-style:italic;margin-top:.45em;max-width:19em}
+.s2 .rule{height:1px;background:#1c1915;margin:1.05em 0 .9em;flex-shrink:0}
+.s2 .cta{height:3.1em;background:#1c1915;color:#f3ede2;font-family:'IBM Plex Mono',monospace;font-size:.74em;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:0 1.1em;justify-content:space-between}
+.s2 .cta::after{content:"\2192";font-size:1.25em;letter-spacing:0}
+.s2 .stats{display:flex;margin-top:1em;border-top:1px solid #1c1915;padding-top:.75em;gap:1em}
+.s2 .stat{flex:1}
+.s2 .stat b{font-size:1.5em;font-weight:400;line-height:1.1}
+.s2 .stat span{font-family:'IBM Plex Mono',monospace;font-size:.56em;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#5d5548;margin-top:.35em}
+.s2 .nav{font-family:'IBM Plex Mono',monospace;font-size:.58em;font-weight:500;letter-spacing:.1em;text-transform:uppercase;justify-content:space-between;border-top:2px solid #1c1915;margin-top:auto;padding-top:.7em;color:#5d5548}
+.s2 .nav .on{color:#1c1915;text-decoration:underline;text-underline-offset:.35em}
+
+/* 03 Neon Noir */
+.s3{background:radial-gradient(90% 60% at 100% 0%,rgba(255,46,136,.22),transparent 60%),radial-gradient(80% 55% at 0% 100%,rgba(34,230,255,.16),transparent 60%),#06060b;color:#f4f2ff;font-family:'Space Grotesk',sans-serif;border-radius:.9em}
+.s3::before{content:"";position:absolute;inset:0;z-index:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);pointer-events:none}
+.s3 .top{font-size:.72em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#22e6ff}
+.s3 .top span:last-child{color:#ff2e88}
+.s3 .main{justify-content:center}
+.s3 .eyebrow{font-size:.72em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#22e6ff}
+.s3 .clock{font-size:4.7em;font-weight:700;line-height:1;letter-spacing:-.03em;color:#fff;text-shadow:.06em 0 0 rgba(255,46,136,.65),-.06em 0 0 rgba(34,230,255,.6),0 0 .55em rgba(255,46,136,.35);margin:.2em 0 .16em}
+.s3 .sub{font-size:.86em;line-height:1.5;color:#b7b3d6;margin-bottom:1.3em;max-width:20em}
+.s3 .cta{height:3.3em;background:#ff2e88;color:#09090f;font-weight:700;font-size:.95em;letter-spacing:.1em;text-transform:uppercase;padding:0 1.25em;justify-content:space-between;clip-path:polygon(0 0,100% 0,calc(100% - .95em) 100%,0 100%);box-shadow:0 0 1.6em rgba(255,46,136,.35)}
+.s3 .cta::after{content:"\2192";font-size:1.15em;letter-spacing:0}
+.s3 .stats{display:flex;gap:.7em;margin-top:1em}
+.s3 .stat{flex:1;border:1px solid rgba(34,230,255,.32);padding:.6em .7em;background:rgba(10,10,20,.5)}
+.s3 .stat b{font-size:1.08em;font-weight:700;color:#22e6ff}
+.s3 .stat+.stat b{color:#ff5ca2}
+.s3 .stat span{font-size:.62em;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#a9a6c8;margin-top:.2em}
+.s3 .nav{justify-content:space-between;font-size:.68em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9491b8;border-top:1px solid rgba(255,255,255,.12);margin-top:1em;padding-top:.8em}
+.s3 .nav .on{color:#22e6ff;text-shadow:0 0 .6em rgba(34,230,255,.6)}
+
+/* 04 Mondlicht */
+.s4{background:linear-gradient(175deg,#2b1d5e 0%,#40298a 42%,#1b1240 100%);color:#f2edff;font-family:'Sora',sans-serif}
+.s4 .moon{position:absolute;top:3.4em;right:1.5em;width:5.2em;height:5.2em;border-radius:50%;background:radial-gradient(circle at 34% 32%,#fffbe8 0%,#e4d5ff 48%,#a486ff 100%);box-shadow:0 0 2.4em rgba(220,204,255,.7),0 0 6em rgba(150,120,255,.45);z-index:1}
+.s4 .top{font-size:.72em;font-weight:600;letter-spacing:.06em;color:#d9cffa}
+.s4 .main{justify-content:flex-end;padding-bottom:.2em}
+.s4 .eyebrow{font-size:.7em;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#c9baf7;margin-bottom:.35em}
+.s4 .clock{font-size:4.5em;font-weight:600;line-height:1;letter-spacing:-.04em;color:#fbf8ff;margin-bottom:.22em}
+.s4 .sub{font-size:.86em;line-height:1.5;color:#cfc4ef;max-width:19em;margin-bottom:1.1em}
+.s4 .cta{height:3.3em;border-radius:1.15em;background:linear-gradient(180deg,#f4efff,#cdbcff);color:#22164a;font-weight:700;justify-content:center;box-shadow:0 .8em 1.6em rgba(20,10,60,.45),inset 0 1px 0 rgba(255,255,255,.8)}
+.s4 .stats{display:flex;margin-top:1em;border-radius:1.2em;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:.8em 1em}
+.s4 .stat{flex:1}
+.s4 .stat+.stat{border-left:1px solid rgba(255,255,255,.16);padding-left:1em}
+.s4 .stat b{font-size:1.08em;font-weight:600;color:#fff}
+.s4 .stat span{font-size:.64em;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:#d4c9f5;margin-top:.2em}
+.s4 .nav{justify-content:space-around;align-items:center;font-size:.7em;font-weight:600;color:#cfc3f2;margin-top:.95em;padding:.55em .4em;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.s4 .nav .on{color:#fff;background:rgba(255,255,255,.2);padding:.25em .8em;border-radius:999px}
+
+/* 05 Mono */
+.s5{background-color:#f5f4f0;background-image:linear-gradient(to right,rgba(11,11,11,.08) 1px,transparent 1px);background-size:25% 100%;color:#0b0b0b;font-family:'Manrope',sans-serif;border-radius:.4em}
+.s5 .top{font-family:'IBM Plex Mono',monospace;font-size:.6em;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #0b0b0b;padding-bottom:.5em}
+.s5 .main{padding-top:1.2em}
+.s5 .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.62em;font-weight:600;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:.6em;margin-bottom:.5em}
+.s5 .eyebrow::before{content:"";width:.6em;height:.6em;background:#d7261e;flex-shrink:0}
+.s5 .clock{font-size:6em;font-weight:800;line-height:.85;letter-spacing:-.06em;margin-left:-.04em}
+.s5 .sub{font-size:.85em;line-height:1.45;color:#3b3b38;max-width:20em;margin-top:.7em}
+.s5 .cta{height:3em;background:#0b0b0b;color:#fff;font-family:'IBM Plex Mono',monospace;font-size:.72em;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding-left:1em;justify-content:space-between;margin-top:1.1em;overflow:hidden}
+.s5 .cta i{width:3.2em;align-self:stretch;background:#d7261e;flex-shrink:0}
+.s5 .stats{display:flex;margin-top:1em;border-top:1px solid #0b0b0b;padding-top:.7em;gap:1em}
+.s5 .stat{flex:1}
+.s5 .stat b{font-family:'IBM Plex Mono',monospace;font-size:1.35em;font-weight:600;line-height:1.1}
+.s5 .stat span{font-family:'IBM Plex Mono',monospace;font-size:.56em;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#55554f;margin-top:.3em}
+.s5 .nav{font-family:'IBM Plex Mono',monospace;font-size:.58em;font-weight:600;letter-spacing:.08em;text-transform:uppercase;justify-content:space-between;align-items:center;border-top:1px solid #0b0b0b;margin-top:auto;padding-top:.7em;color:#55554f}
+.s5 .nav .on{background:#d7261e;color:#fff;padding:.25em .55em;margin:-.25em 0}
+/* 06 Aurora */
+.s6{background:#071b15;color:#eef7f1;font-family:'Manrope',sans-serif;border-radius:2.2em}
+.s6 .art{position:absolute;inset:0;z-index:0;overflow:hidden}
+.s6 .art i{position:absolute;border-radius:50%;filter:blur(1.9em);opacity:.62}
+.s6 .art i:nth-child(1){width:11em;height:11em;background:#2fe0a0;top:-2.5em;right:-2em}
+.s6 .art i:nth-child(2){width:9.5em;height:9.5em;background:#1f9fd0;top:7em;left:-3.5em;opacity:.5}
+.s6 .art i:nth-child(3){width:8.5em;height:8.5em;background:#ffd166;bottom:4.5em;right:-1.5em;opacity:.45}
+.s6 .top{font-size:.72em;font-weight:700;letter-spacing:.06em;color:#c8ebe0}
+.s6 .main{justify-content:flex-end;padding-bottom:.3em}
+.s6 .eyebrow{font-size:.68em;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#9fe3cd;margin-bottom:.35em}
+.s6 .clock{font-size:4.8em;font-weight:800;line-height:1;letter-spacing:-.04em;color:#fff;margin-bottom:.2em}
+.s6 .sub{font-size:.86em;line-height:1.5;color:#bcd9cd;max-width:19em;margin-bottom:1.1em}
+.s6 .cta{height:3.4em;border-radius:999px;background:#ffd166;color:#1c1403;font-weight:800;justify-content:center;gap:.55em;box-shadow:0 .7em 1.6em rgba(0,0,0,.35)}
+.s6 .stats{display:flex;margin-top:1.05em;border-top:1px solid rgba(255,255,255,.14);padding-top:.85em}
+.s6 .stat{flex:1}
+.s6 .stat+.stat{padding-left:1em;border-left:1px solid rgba(255,255,255,.12)}
+.s6 .stat b{font-size:1.08em;font-weight:700;color:#f4fbf7}
+.s6 .stat span{font-size:.64em;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#d3e9df;margin-top:.2em}
+.s6 .nav{justify-content:space-around;align-items:center;font-size:.7em;font-weight:700;color:#d3e6dc;margin-top:.75em}
+.s6 .nav .on{color:#fff;background:rgba(255,255,255,.14);padding:.35em .9em;border-radius:999px}
+
+/* 07 Terrarium */
+.s7{background:#e6e0cd;color:#22352c;font-family:'Manrope',sans-serif;border-radius:2.2em}
+.s7 .top{font-size:.72em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#3f574a}
+.s7 .main{padding-top:.9em;padding-bottom:0;gap:.85em}
+.s7 .hero{flex:1;align-items:stretch;gap:0;margin-bottom:0;background:linear-gradient(165deg,#264a39 0%,#1b372b 100%);color:#f6efdd;border-radius:1.5em;padding:1.15em 1.1em;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.s7 .hero::after{content:"";position:absolute;right:-2.6em;bottom:-2.6em;width:8em;height:8em;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(224,138,91,.55),rgba(224,138,91,0) 70%)}
+.s7 .eyebrow{font-family:'Fraunces',serif;font-style:italic;font-size:1.02em;font-weight:500;color:#f0b48f}
+.s7 .clock{font-family:'Fraunces',serif;font-size:4.3em;font-weight:600;line-height:1;letter-spacing:-.02em;color:#fbf6e9;margin:.1em 0 .08em}
+.s7 .sub{font-size:.83em;line-height:1.45;color:#c6d6c9;max-width:19em;margin-bottom:auto}
+.s7 .cta{height:3.1em;border-radius:999px;background:#e28a5b;color:#1d120a;font-weight:800;justify-content:center;gap:.5em;position:relative;z-index:1;margin-top:1em}
+.s7 .stats{display:flex;gap:.7em}
+.s7 .stat{flex:1;background:rgba(34,53,44,.06);border:1px solid rgba(34,53,44,.16);border-radius:1em;padding:.55em .75em}
+.s7 .stat b{font-size:1.02em;font-weight:800;color:#22352c}
+.s7 .stat span{font-size:.62em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#3c5045;margin-top:.15em}
+.s7 .nav{justify-content:space-around;align-items:center;font-size:.7em;font-weight:700;color:#3c5045;margin-top:.85em}
+.s7 .nav .on{background:#1f3d2f;color:#f2ead8;padding:.3em .85em;border-radius:999px}
+
+/* 08 Zen */
+.s8{background:#faf9f6;color:#191915;font-family:'Manrope',sans-serif;border-radius:1.6em;padding:1.6em 1.5em 1.25em}
+.s8 .top{font-size:.68em;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6e6c64}
+.s8 .main{justify-content:center}
+.s8 .eyebrow{font-size:.68em;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#6e6c64;margin-bottom:.8em}
+.s8 .clock{font-family:'Instrument Serif',Georgia,serif;font-size:6.1em;font-weight:400;line-height:.92;letter-spacing:-.02em;color:#141411;margin-left:-.035em}
+.s8 .sub{font-size:.86em;line-height:1.55;color:#66645c;max-width:19em;margin-top:.75em}
+.s8 .spacer{flex:1}
+.s8 .stats{display:flex;gap:1.4em;margin-top:1em}
+.s8 .stat{flex:1}
+.s8 .stat b{font-size:1em;font-weight:700;color:#1b1b17}
+.s8 .stat span{font-size:.62em;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#6f6d65;margin-top:.25em}
+.s8 .cta{height:3.1em;border-top:1px solid #191915;border-bottom:1px solid #191915;justify-content:space-between;font-family:'Instrument Serif',Georgia,serif;font-size:1.28em;color:#141411;margin-top:1em}
+.s8 .cta::after{content:"\2192";font-family:'Manrope',sans-serif;font-size:.9em}
+.s8 .nav{justify-content:space-between;font-size:.66em;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#64625a;border-top:1px solid rgba(25,25,21,.12);margin-top:1.1em;padding-top:.85em}
+.s8 .nav .on{color:#141411;font-weight:800}
+
+/* 09 Terminal */
+.s9{background:radial-gradient(120% 90% at 50% 50%,#062015 0%,#03110a 70%);color:#8cffa8;font-family:'IBM Plex Mono',monospace;border-radius:.6em}
+.s9::before{content:"";position:absolute;inset:0;z-index:0;background:repeating-linear-gradient(0deg,rgba(140,255,168,.055) 0 1px,transparent 1px 3px);pointer-events:none}
+.s9 .top{font-size:.74em;font-weight:600;color:#5fd67f;letter-spacing:.04em}
+.s9 .main{justify-content:center}
+.s9 .eyebrow{font-size:.82em;color:#5fd67f;letter-spacing:.02em}
+.s9 .clock{font-size:4.5em;font-weight:600;line-height:1;letter-spacing:-.04em;color:#d2ffdf;text-shadow:0 0 .28em rgba(140,255,168,.55);margin:.15em 0 .18em}
+.s9 .clock::after{content:"_";color:#8cffa8;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.s9 .sub{font-size:.86em;line-height:1.5;color:#7fe39a;margin-bottom:1.05em}
+.s9 .cta{height:3.6em;border-radius:0;background:#8cffa8;color:#03110a;font-weight:600;font-size:1.02em;letter-spacing:.02em;text-transform:uppercase;justify-content:space-between;padding:0 1em}
+.s9 .cta::before{content:"["}
+.s9 .cta::after{content:"] >>"}
+.s9 .stats{display:flex;gap:1.05em;margin-top:.9em;border:1px solid #1f5a32;background:rgba(140,255,168,.045);padding:.75em .8em}
+.s9 .stat{flex:1}
+.s9 .stat b{font-size:1em;font-weight:600;color:#c9ffd8}
+.s9 .stat span{font-size:.72em;color:#5fd67f;text-transform:uppercase;letter-spacing:.04em}
+.s9 .nav{justify-content:space-between;border-top:1px dashed #1f5a32;margin-top:.8em;padding-top:.65em;font-size:.72em;color:#5fd67f;text-transform:uppercase}
+.s9 .nav .on{background:#8cffa8;color:#03110a;padding:.08em .4em;font-weight:600}
+
+/* 10 Bonbon */
+.s10{background:radial-gradient(circle at 88% 10%,#cde7ff 0 5.1em,transparent 5.2em),radial-gradient(circle at 8% 90%,#ffd0e4 0 5.8em,transparent 5.9em),#fff2e2;color:#1e1b2e;font-family:'Manrope',sans-serif}
+.s10 .top{font-size:1em}
+.s10 .top span{background:#fff;border:.16em solid #1e1b2e;border-radius:999px;padding:.2em .7em;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:.72em;box-shadow:.2em .2em 0 #1e1b2e}
+.s10 .moon{position:absolute;top:3.6em;right:1.25em;width:5.2em;height:5.2em;border-radius:50%;background:#ffd447;border:.19em solid #1e1b2e;box-shadow:.22em .22em 0 #1e1b2e;z-index:1;transform:rotate(8deg)}
+.s10 .moon i{position:absolute;top:1.85em;width:.55em;height:.7em;border-radius:50%;background:#1e1b2e}
+.s10 .moon i:first-child{left:1.45em}
+.s10 .moon i:last-child{right:1.45em}
+.s10 .moon::after{content:"";position:absolute;left:1.8em;top:2.9em;width:1.55em;height:.8em;border:.19em solid #1e1b2e;border-top:0;border-radius:0 0 1.6em 1.6em}
+.s10 .main{justify-content:center;align-items:flex-start}
+.s10 .eyebrow{display:inline-block;background:#cde7ff;border:.15em solid #1e1b2e;border-radius:.75em;padding:.2em .65em;font-size:.8em;font-weight:800;text-transform:uppercase;letter-spacing:.08em;transform:rotate(-2deg);box-shadow:.15em .15em 0 #1e1b2e;margin-bottom:1em}
+.s10 .clock{font-family:'Bricolage Grotesque',sans-serif;font-size:4.9em;font-weight:800;line-height:.95;letter-spacing:-.03em}
+.s10 .sub{font-size:.96em;line-height:1.45;color:#3d3852;max-width:82%;margin:.45em 0 1.25em;font-weight:600}
+.s10 .cta{width:100%;height:3.9em;border-radius:1.4em;background:#ffd447;border:.19em solid #1e1b2e;box-shadow:.3em .3em 0 #1e1b2e;color:#1e1b2e;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.18em;justify-content:center;gap:.65em}
+.s10 .cta::before{content:"";width:.9em;height:.9em;border-radius:50%;box-shadow:inset -.3em -.15em 0 0 #1e1b2e;flex-shrink:0}
+.s10 .stats{display:flex;gap:.75em;margin-top:1.1em}
+.s10 .stat{flex:1;background:#fff;border:.15em solid #1e1b2e;border-radius:1.05em;padding:.6em .75em;box-shadow:.22em .22em 0 #1e1b2e}
+.s10 .stat b{font-family:'Bricolage Grotesque',sans-serif;font-size:1.15em;font-weight:800}
+.s10 .stat span{font-size:.74em;font-weight:700;color:#5a5470}
+.s10 .nav{justify-content:space-around;align-items:center;font-size:.78em;font-weight:800;color:#5a5470;margin-top:.95em}
+.s10 .nav .on{background:#1e1b2e;color:#fff2e2;padding:.3em .8em;border-radius:.8em}
+
+/* Große Slide-Ansicht */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;gap:10px;padding:16px 20px 18px;background:#070b12;color:#f2f6fb}
+.overlay[hidden]{display:none!important}
+.lock,.lock body{overflow:hidden}
+.ov-top{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.ov-count{font-size:12.5px;font-weight:700;letter-spacing:.08em;color:#9fb0c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov-bar{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.ov-bar i{display:block;height:100%;width:10%;background:#5eead4;transition:width .25s ease-out}
+.ov-close{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#e8eef7;font:inherit;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s cubic-bezier(.23,1,.32,1)}
+.ov-close kbd{font-family:'IBM Plex Mono',monospace;font-size:11px;background:rgba(255,255,255,.12);border-radius:5px;padding:1px 5px}
+.ov-close:active{transform:scale(.95)}
+.ov-close:focus-visible,.ov-arrow:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;gap:26px;min-height:0;position:relative}
+.ov-arrow{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#f2f6fb;font:inherit;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;-webkit-tap-highlight-color:transparent;transition:transform .15s cubic-bezier(.23,1,.32,1),background .15s ease}
+@media (hover:hover) and (pointer:fine){.ov-arrow:hover,.ov-close:hover{background:rgba(255,255,255,.14)}}
+.ov-arrow:active{transform:scale(.92)}
+.ov-view .screen{font-size:16px;width:22em;height:35em;box-shadow:0 26px 70px rgba(0,0,0,.6)}
+.ov-foot{justify-content:center;flex-shrink:0;padding-bottom:2px}
+.ov-foot.meta strong{color:#f4f7fb;font-size:15px}
+.ov-foot.meta p{color:#9fb0c4;font-size:13px}
+.ov-foot.meta .ov-tip{color:#8296ad;font-size:11px;font-weight:600;margin-top:3px}
+.ov-foot .num{background:#f4f7fb;color:#0a0e15}
+.ov-toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:#f4f7fb;color:#0a0e15;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.5);z-index:6;white-space:nowrap}
+.ov-toast[hidden]{display:none}
+/* Im Inline-Frame (Chat-Vorschau) steht der Frame nicht fest: Inhalt nahe der angeklickten Karte platzieren */
+html:not(.solo) .overlay{justify-content:flex-start}
+html:not(.solo) .stage{flex:0 0 auto;padding:4px 0}
+html:not(.solo) .ov-toast{bottom:auto;top:70px}
+.ov-view .cta{cursor:pointer}
+.ov-view .cta:active{transform:scale(.97)}
+.ov-view .nav span{cursor:pointer}
+.ov-view .nav span:active{opacity:.65}
+@media (max-height:780px){.ov-view .screen{font-size:14px}}
+@media (max-height:660px){.ov-view .screen{font-size:12.5px}}
+@media (max-width:600px){
+  .overlay{padding:12px 12px 14px}
+  .stage{gap:0}
+  .ov-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:36px;height:36px;font-size:16px}
+  .ov-arrow:active{transform:translateY(-50%) scale(.92)}
+  #ovPrev{left:4px}
+  #ovNext{right:4px}
+  .ov-view .screen{font-size:12.5px;width:20.5em}
+  .ov-close kbd{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <p class="kicker"><span class="dot"></span>DRIFT · Android · Design-Vorschau</p>
+    <h1 class="hero-title">Zehn Richtungen. Eine Nacht.</h1>
+    <p class="hero-lead">Gleicher Inhalt, zehn Welten. Antippen für groß – oder sag mir einfach die Nummer.</p>
+    <p class="hero-hint"><span>01–10 antippen</span><span>Im großen Bild: Buttons tippbar</span><span>← → blättern</span><span>Esc schließt</span></p>
+  </header>
+
+  <main class="grid" id="grid">
+<article class="card">
+  <button class="pick" type="button" aria-label="Design 01 Nachtwache groß öffnen">
+    <div class="screen s1">
+      <div class="top"><span>23:40</span><span>DRIFT</span></div>
+      <div class="main">
+        <p class="eyebrow">Gute Nacht</p>
+        <div class="clock">23:40</div>
+        <p class="sub">Handy ans Kabel. Den Rest übernimmt DRIFT.</p>
+        <span class="cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="currentColor"/></svg>Schlafen</span>
+        <div class="stats">
+          <div class="stat"><b>06:30</b><span>Wecker</span></div>
+          <div class="stat"><b>7 h 12</b><span>Letzte Nacht</span></div>
+        </div>
+      </div>
+      <div class="nav"><span class="on">Home</span><span>Schlaf</span><span>Trends</span><span>Mehr</span></div>
+    </div>
+  </button>
+  <div class="meta"><span class="num">01</span><div><strong>Nachtwache</strong><p>Navy, Teal, große Uhr. Ruhig und fokussiert.</p></div></div>
+</article>
+
+<article class="card">
+  <button class="pick" type="button" aria-label="Design 02 Papier groß öffnen">
+    <div class="screen s2">
+      <div class="top"><span>Drift · Nachtausgabe</span><span>23:40</span></div>
+      <div class="main">
+        <p class="eyebrow">Gute Nacht,</p>
+        <div class="clock">23:40</div>
+        <p class="sub">Handy ans Kabel, Schlafen drücken, liegen lassen. Den Rest übernimmt die Nacht.</p>
+        <div class="rule"></div>
+        <span class="cta">Schlafen</span>
+        <div class="stats">
+          <div class="stat"><b>06:30</b><span>Wecker</span></div>
+          <div class="stat"><b>7 h 12</b><span>Letzte Nacht</span></div>
+        </div>
+      </div>
+      <div class="nav"><span class="on">Home</span><span>Schlaf</span><span>Trends</span><span>Mehr</span></div>
+    </div>
+  </button>
+  <div class="meta"><span class="num">02</span><div><strong>Papier</strong><p>Creme, Serif, Zeitungsraster. Wie gedruckt.</p></div></div>
+</article>
+
+<article class="card">
+  <button class="pick" type="button" aria-label="Design 03 Neon Noir groß öffnen">
+    <div class="screen s3">
+      <div class="top"><span>23:40</span><span>DRIFT</span></div>
+      <div class="main">
+        <p class="eyebrow">// Gute Nacht</p>
+        <div class="clock">23:40</div>
+        <p class="sub">Lokal. Leise. Ohne Cloud. Deine Nacht bleibt auf deinem Gerät.</p>
+        <span class="cta">Schlafen</span>
+        <div class="stats">
+          <div class="stat"><b>06:30</b><span>Wecker</span></div>
+          <div class="stat"><b>7 h 12</b><span>Letzte Nacht</span></div>
+        </div>
+      </div>
+      <div class="nav"><span class="on">Home</span><span>Schlaf</span><span>Trends</span><span>Mehr</span></div>
+    </div>
+  </button>
+  <div class="meta"><span class="num">03</span><div><strong>Neon Noir</strong><p>Schwarz, Magenta, Cyan. Glow und harte Kanten.</p></div></div>
+</article>
+
+<article class="card">
+  <button class="pick" type="button" aria-label="Design 04 Mondlicht groß öffnen">
+    <div class="screen s4">
+      <div class="moon" aria-hidden="true"></div>
+      <div class="top"><span>23:40</span><span>DRIFT</span></div>
+      <div class="main">
+        <p class="eyebrow">Gute Nacht</p>
+        <div class="clock">23:40</div>
+        <p class="sub">Handy hinlegen, Kabel rein. Der Mond bleibt die ganze Nacht.</p>
+        <span class="cta">Schlafen</span>
+        <div class="stats">
+          <div class="stat"><b>06:30</b><span>Wecker</span></div>
+          <div class="stat"><b>7 h 12</b><span>Letzte Nacht</span></div>
+        </div>
+      </div>
+      <div class="nav"><span class="on">Home</span><span>Schlaf</span><span>Trends</span><span>Mehr</span></div>
+    </div>
+  </button>
+  <div class="meta"><span class="num">04</span><div><strong>Mondlicht</strong><p>Violett, Glas, leuchtender Mond. Sanft und verträumt.</p></div></div>
+</article>
+
+<article class="card">
+  <button class="pick" type="button" aria-label="Design 05 Mono groß öffnen">
+    <div class="screen s5">
+      <div class="top"><span>Drift — 05</span><span>23:40</span></div>
+      <div class="main">
+        <p class="eyebrow">Gute Nacht</p>
+        <div class="clock">23:40</div>
+        <p class="sub">Handy hinlegen. Kabel rein. Schlaf starten.</p>
+        <span class="cta"><span>Schlafen</span><i></i></span>
+        <div class="stats">
+          <div class="stat"><b>06:30</b><span>Wecker</span></div>
+          <div class="stat"><b>7 h 12</b><span>Letzte Nacht</span></div>
+        </div>
+      </div>
+      <div class="nav"><span class="on">Home</span><span>Schlaf</span><span>Trends</span><span>Mehr</span></div>
+    </div>
+  </button>
+  <div class="meta"><span class="num">05</span><div><strong>Mono</strong><p>Swiss Grid, riesige Zahl, ein roter Akzent. Reduziert.</p></div></div>
+</article>
+<article class="card">
+  <button class="pick" type="button" aria-label="Design 06 Aurora groß öffnen">
+    <div class="screen s6">
+      <div class="art" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="top"><span>23:40</span><span>DRIFT</span></div>
+      <div class="main">
+        <p class="eyebrow">Gute Nacht</p>
+        <div class="clock">23:40</div>
+        <p class="sub">Farben dürfen. Sorgen nicht. Handy ans Kabel und schlafen.</p>
+        <span class="cta">Schlafen</span>
+        <div class="stats">
+          <div class="stat"><b>06:30</b><span>Wecker</span></div>
+          <div class="stat"><b>7 h 12</b><span>Letzte Nacht</span></div>
+        </div>
+      </div>
+      <div class="nav"><span class="on">Home</span><span>Schlaf</span><span>Trends</span><span>Mehr</span></div>
+    </div>
+  </button>
+  <div class="meta"><span class="num">06</span><div><strong>Aurora</strong><p>Dunkelgrün, Farbwolken, warmes Gelb. Organisch.</p></div></div>
+</article>
+
+<article class="card">
+  <button class="pick" type="button" aria-label="Design 07 Terrarium groß öffnen">
+    <div class="screen s7">
+      <div class="top"><span>23:40</span><span>DRIFT</span></div>
+      <div class="main">
+        <div class="hero">
+          <p class="eyebrow">Gute Nacht</p>
+          <div class="clock">23:40</div>
+          <p class="sub">Handy hinlegen, Kabel rein. DRIFT wacht leise mit.</p>
+          <span class="cta">Schlafen</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>06:30</b><span>Wecker</span></div>
+          <div class="stat"><b>7 h 12</b><span>Letzte Nacht</span></div>
+        </div>
+      </div>
+      <div class="nav"><span class="on">Home</span><span>Schlaf</span><span>Trends</span><span>Mehr</span></div>
+    </div>
+  </button>
+  <div class="meta"><span class="num">07</span><div><strong>Terrarium</strong><p>Creme, Salbei, Terrakotta. Warm und gemütlich.</p></div></div>
+</article>
+
+<article class="card">
+  <button class="pick" type="button" aria-label="Design 08 Zen groß öffnen">
+    <div class="screen s8">
+      <div class="top"><span>23:40</span><span>DRIFT</span></div>
+      <div class="main">
+        <p class="eyebrow">Gute Nacht</p>
+        <div class="clock">23:40</div>
+        <p class="sub">Handy hinlegen, Kabel rein, Schlaf starten.</p>
+        <div class="spacer"></div>
+        <div class="stats">
+          <div class="stat"><b>06:30</b><span>Wecker</span></div>
+          <div class="stat"><b>7 h 12</b><span>Letzte Nacht</span></div>
+        </div>
+        <span class="cta">Schlafen</span>
+      </div>
+      <div class="nav"><span class="on">Home</span><span>Schlaf</span><span>Trends</span><span>Mehr</span></div>
+    </div>
+  </button>
+  <div class="meta"><span class="num">08</span><div><strong>Zen</strong><p>Fast weiß, viel Luft, Serif. Leise und edel.</p></div></div>
+</article>
+
+<article class="card">
+  <button class="pick" type="button" aria-label="Design 09 Terminal groß öffnen">
+    <div class="screen s9">
+      <div class="top"><span>[23:40]</span><span>DRIFT://IDLE</span></div>
+      <div class="main">
+        <p class="eyebrow">&gt; gute nacht</p>
+        <div class="clock">23:40</div>
+        <p class="sub">mikrofon: lokal // cloud: aus</p>
+        <span class="cta">Schlaf starten</span>
+        <div class="stats">
+          <div class="stat"><b>06:30</b><span>wecker</span></div>
+          <div class="stat"><b>7h12</b><span>letzte nacht</span></div>
+        </div>
+      </div>
+      <div class="nav"><span class="on">home</span><span>schlaf</span><span>trends</span><span>mehr</span></div>
+    </div>
+  </button>
+  <div class="meta"><span class="num">09</span><div><strong>Terminal</strong><p>Phosphorgrün, Scanlines, Monospace. Old-school.</p></div></div>
+</article>
+
+<article class="card">
+  <button class="pick" type="button" aria-label="Design 10 Bonbon groß öffnen">
+    <div class="screen s10">
+      <div class="top"><span>23:40</span><span>Drift</span></div>
+      <div class="moon" aria-hidden="true"><i></i><i></i></div>
+      <div class="main">
+        <p class="eyebrow">Gute Nacht</p>
+        <div class="clock">23:40</div>
+        <p class="sub">Handy hinlegen, Kabel rein, Schlaf-Button drücken.</p>
+        <span class="cta">Schlafen</span>
+        <div class="stats">
+          <div class="stat"><b>06:30</b><span>Wecker</span></div>
+          <div class="stat"><b>7 h 12</b><span>Letzte Nacht</span></div>
+        </div>
+      </div>
+      <div class="nav"><span class="on">Home</span><span>Schlaf</span><span>Trends</span><span>Mehr</span></div>
+    </div>
+  </button>
+  <div class="meta"><span class="num">10</span><div><strong>Bonbon</strong><p>Pastell, dicke Outlines, harte Schatten. Verspielt.</p></div></div>
+</article>
+  </main>
+
+  <footer class="foot">
+    <p><strong>Nächster Schritt:</strong> Sag mir die Nummer (z. B. „07“) – ich baue genau diese Richtung in die App ein, danach folgt die Sprachauswahl.</p>
+    <p class="tiny">Beispielinhalte, keine echten Messwerte. Alles bleibt lokal.</p>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ovName">
+  <div class="ov-top">
+    <span class="ov-count" id="ovCount">01 / 10</span>
+    <div class="ov-bar" aria-hidden="true"><i id="ovBar"></i></div>
+    <button class="ov-close" id="ovClose" type="button">Schließen <kbd>Esc</kbd></button>
+  </div>
+  <div class="stage">
+    <button class="ov-arrow" id="ovPrev" type="button" aria-label="Vorheriges Design">←</button>
+    <div class="ov-view" id="ovView"></div>
+    <button class="ov-arrow" id="ovNext" type="button" aria-label="Nächstes Design">→</button>
+  </div>
+  <div class="ov-foot meta">
+    <span class="num" id="ovNum">01</span>
+    <div><strong id="ovName">Nachtwache</strong><p id="ovDesc"></p><p class="ov-tip">Im Bild tippbar: Navigation &amp; Buttons</p></div>
+  </div>
+  <div class="ov-toast" id="ovToast" hidden role="status"></div>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const hostVar = getComputedStyle(root).getPropertyValue('--foreground').trim() || getComputedStyle(document.body).getPropertyValue('--foreground').trim();
+  if (window.self === window.top && !hostVar) root.classList.add('solo');
+
+  const cards = Array.from(document.querySelectorAll('.card'));
+  const overlay = document.getElementById('overlay');
+  const stage = overlay.querySelector('.stage');
+  const view = document.getElementById('ovView');
+  const bar = document.getElementById('ovBar');
+  const toastEl = document.getElementById('ovToast');
+  const states = cards.map(() => 'home');
+  let cur = 0, recSec = 0, timer = null, toastT = null;
+
+  const VIEWS = {
+    schlaf: { eyebrow: 'Nacht vorbereiten', clock: '23:41', sub: 'Handy flach ans Kabel. Mikrofon bleibt an.', cta: 'Aufnahme starten', stats: [['Mikrofon', 'Lokal'], ['Cloud', 'Aus']], nav: 1 },
+    rec: { eyebrow: 'Aufnahme läuft', clock: '00:00', sub: 'Handy flach hinlegen. Nichts weiter tun.', cta: 'Stopp', stats: [['Mikrofon', 'An'], ['Cloud', 'Aus']], nav: 1 },
+    report: { eyebrow: 'Bericht', clock: '7 h 12', sub: 'Beispielbericht – keine echten Messwerte.', cta: 'Fertig', stats: [['Wecker', '06:30'], ['Sprache', 'Lokal']], nav: 0 },
+    trends: { eyebrow: 'Letzte 7 Nächte', clock: '7 h 12', sub: 'Noch keine echten Nächte. So sieht der Verlauf aus.', cta: 'Nacht starten', stats: [['Ø Schlaf', '7 h 12'], ['Nächte', '0']], nav: 2 },
+    mehr: { eyebrow: 'Einstellungen', clock: 'Drift', sub: 'Sprache, Wecker, Health Connect, Daten löschen.', cta: 'Sprache wählen', stats: [['Health Connect', 'Nur lesen'], ['Cloud', 'Aus']], nav: 3 }
+  };
+  const NAV = ['home', 'schlaf', 'trends', 'mehr'];
+  const fmt = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+  function startTimer() {
+    stopTimer();
+    timer = setInterval(() => {
+      recSec++;
+      const c = view.querySelector('.clock');
+      if (c) c.textContent = fmt(recSec);
+    }, 1000);
+  }
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(() => { toastEl.hidden = true; }, 1800);
+  }
+  function setCta(scr, text) {
+    const sp = scr.querySelector('.cta span');
+    if (sp) { sp.textContent = text; return; }
+    const cta = scr.querySelector('.cta');
+    const tn = Array.from(cta.childNodes).filter(n => n.nodeType === 3);
+    if (tn.length) tn[tn.length - 1].nodeValue = text; else cta.append(text);
+  }
+  function paint(scr, state) {
+    if (state === 'home') return;
+    const v = VIEWS[state];
+    const eb = scr.querySelector('.eyebrow'); if (eb) eb.textContent = v.eyebrow;
+    const ck = scr.querySelector('.clock'); if (ck) ck.textContent = state === 'rec' ? fmt(recSec) : v.clock;
+    const sb = scr.querySelector('.sub'); if (sb) sb.textContent = v.sub;
+    setCta(scr, v.cta);
+    scr.querySelectorAll('.stat').forEach((st, i) => {
+      const b = st.querySelector('b'), s = st.querySelector('span');
+      if (v.stats[i]) { if (b) b.textContent = v.stats[i][0]; if (s) s.textContent = v.stats[i][1]; }
+    });
+    scr.querySelectorAll('.nav span').forEach((n, i) => n.classList.toggle('on', i === v.nav));
+  }
+  function setState(next) {
+    stopTimer();
+    states[cur] = next;
+    if (next === 'rec') recSec = 0;
+    render();
+    if (next === 'rec') startTimer();
+  }
+  function render() {
+    const card = cards[cur];
+    const state = states[cur];
+    const scr = card.querySelector('.screen').cloneNode(true);
+    paint(scr, state);
+    const cta = scr.querySelector('.cta');
+    if (cta) cta.addEventListener('click', () => {
+      if (state === 'home') setState('schlaf');
+      else if (state === 'schlaf') setState('rec');
+      else if (state === 'rec') setState('report');
+      else if (state === 'report') setState('home');
+      else if (state === 'trends') setState('schlaf');
+      else toast('Sprachauswahl kommt als Nächstes.');
+    });
+    scr.querySelectorAll('.nav span').forEach((n, i) => n.addEventListener('click', () => {
+      if (NAV[i] === states[cur]) return;
+      stopTimer();
+      states[cur] = NAV[i];
+      render();
+      if (NAV[i] === 'rec') startTimer();
+    }));
+    view.replaceChildren(scr);
+    document.getElementById('ovNum').textContent = card.querySelector('.num').textContent;
+    document.getElementById('ovName').textContent = card.querySelector('.meta strong').textContent;
+    document.getElementById('ovDesc').textContent = card.querySelector('.meta p').textContent;
+    document.getElementById('ovCount').textContent = String(cur + 1).padStart(2, '0') + ' / ' + cards.length;
+    bar.style.width = ((cur + 1) / cards.length * 100) + '%';
+  }
+  function positionOverlay() {
+    if (root.classList.contains('solo')) { overlay.style.paddingTop = ''; toastEl.style.top = ''; return; }
+    const topEl = overlay.querySelector('.ov-top'), st = stage, footEl = overlay.querySelector('.ov-foot');
+    const contentH = topEl.offsetHeight + st.offsetHeight + footEl.offsetHeight + 20 + 16 + 18;
+    const r = cards[cur].getBoundingClientRect();
+    const frameH = Math.max(root.clientHeight, document.body.scrollHeight);
+    const y = Math.min(Math.max(8, r.top + r.height / 2 - contentH / 2), Math.max(8, frameH - contentH - 8));
+    overlay.style.paddingTop = Math.round(y) + 'px';
+    toastEl.style.top = Math.round(y + 62) + 'px';
+  }
+  function show(i) {
+    stopTimer();
+    cur = (i + cards.length) % cards.length;
+    render();
+    if (!overlay.hidden) positionOverlay();
+    if (states[cur] === 'rec') startTimer();
+  }
+  function open(i) {
+    stopTimer();
+    cur = i;
+    overlay.hidden = false;
+    root.classList.add('lock');
+    render();
+    positionOverlay();
+    if (states[cur] === 'rec') startTimer();
+    document.getElementById('ovClose').focus();
+  }
+  function close() {
+    stopTimer();
+    toastEl.hidden = true;
+    overlay.hidden = true;
+    root.classList.remove('lock');
+    const btn = cards[cur].querySelector('.pick');
+    if (btn) btn.focus();
+  }
+  window.addEventListener('resize', () => { if (!overlay.hidden) positionOverlay(); });
+
+  cards.forEach((card, i) => card.querySelector('.pick').addEventListener('click', () => open(i)));
+  document.getElementById('ovClose').addEventListener('click', close);
+  document.getElementById('ovPrev').addEventListener('click', () => show(cur - 1));
+  document.getElementById('ovNext').addEventListener('click', () => show(cur + 1));
+
+  let tx = 0, ty = 0, tt = 0;
+  stage.addEventListener('pointerdown', (e) => { tx = e.clientX; ty = e.clientY; tt = Date.now(); });
+  stage.addEventListener('pointerup', (e) => {
+    const dx = e.clientX - tx, dy = e.clientY - ty;
+    if (Date.now() - tt < 600 && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) show(cur + (dx < 0 ? 1 : -1));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (overlay.hidden) return;
+    if (e.key === 'Escape') return close();
+    if (e.key === 'ArrowRight') return show(cur + 1);
+    if (e.key === 'ArrowLeft') return show(cur - 1);
+    if (e.key === 'Tab') {
+      const f = Array.from(overlay.querySelectorAll('button'));
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
