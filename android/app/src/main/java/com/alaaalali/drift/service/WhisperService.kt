@@ -25,6 +25,8 @@ import java.io.File
 class WhisperService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val mutex = Mutex()
+    // Queued batches can finish out of order; stop only when all are done.
+    private val inFlight = java.util.concurrent.atomic.AtomicInteger(0)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -37,13 +39,14 @@ class WhisperService : Service() {
             stopSelf(startId)
             return START_NOT_STICKY
         }
+        inFlight.incrementAndGet()
         scope.launch {
             try {
                 // One native run at a time: ggml is not safe to use from two threads.
                 mutex.withLock { transcribeAll(eventIds) }
             } finally {
-                // Only stops the service once the last queued start request is done.
-                stopSelf(startId)
+                // stopSelf(startId) would let a newer batch stop an older one mid-run.
+                if (inFlight.decrementAndGet() == 0) stopSelf()
             }
         }
         // Never let the system restart this service after a native crash: that would be a crash loop.

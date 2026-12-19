@@ -148,6 +148,22 @@ class AlarmsTest {
     }
 
     @Test
+    fun springDstKeepsTheAlarmTime() {
+        val original = java.util.TimeZone.getDefault()
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/Berlin"))
+            // 2026-03-29 02:00 -> 03:00 in Europe/Berlin; 2026-03-30 is after the change.
+            val w = Alarms.nextWindow(alarm(start = 2 * 60 + 30), at(2026, 3, 30, 10, 0))
+            val c = cal(w.startMs)
+            assertEquals(31, c.get(Calendar.DAY_OF_MONTH))
+            assertEquals(2, c.get(Calendar.HOUR_OF_DAY))
+            assertEquals(30, c.get(Calendar.MINUTE))
+        } finally {
+            java.util.TimeZone.setDefault(original)
+        }
+    }
+
+    @Test
     fun latestMinuteWrapsAroundMidnight() {
         assertEquals(10, Alarm(id = "x", startMinute = 1430, windowMinutes = 20).latestMinute)
     }

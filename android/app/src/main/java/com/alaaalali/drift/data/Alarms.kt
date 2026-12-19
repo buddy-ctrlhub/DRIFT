@@ -55,15 +55,15 @@ object Alarms {
     /** Next window for one alarm, honouring its day mask. [skipCurrent] is used right after ringing. */
     fun nextWindow(alarm: Alarm, nowMs: Long, skipCurrent: Boolean = false): Window {
         val windowMs = normalizeWindow(alarm.windowMinutes) * 60_000L
+        val hour = (alarm.startMinute / 60).coerceIn(0, 23)
+        val minute = (alarm.startMinute % 60).coerceIn(0, 59)
         val cal = Calendar.getInstance().apply {
             timeInMillis = nowMs
-            set(Calendar.HOUR_OF_DAY, (alarm.startMinute / 60).coerceIn(0, 23))
-            set(Calendar.MINUTE, (alarm.startMinute % 60).coerceIn(0, 59))
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
+            setAlarmTime(this, hour, minute)
         }
         // Start yesterday so a window that crosses midnight is still found just after 00:00.
         cal.add(Calendar.DAY_OF_YEAR, -1)
+        setAlarmTime(cal, hour, minute)
         repeat(9) {
             val start = cal.timeInMillis
             val latest = start + windowMs
@@ -71,8 +71,18 @@ object Alarms {
             val timeOk = if (skipCurrent) nowMs < start else nowMs < latest
             if (dayOk && timeOk) return Window(start, latest)
             cal.add(Calendar.DAY_OF_YEAR, 1)
+            // DST: add() keeps the normalized time (02:30 becomes 03:30 on the
+            // spring-forward day and would stay 03:30 for every later day).
+            setAlarmTime(cal, hour, minute)
         }
         return Window(cal.timeInMillis, cal.timeInMillis + windowMs)
+    }
+
+    private fun setAlarmTime(cal: Calendar, hour: Int, minute: Int) {
+        cal.set(Calendar.HOUR_OF_DAY, hour)
+        cal.set(Calendar.MINUTE, minute)
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
     }
 
     /**
