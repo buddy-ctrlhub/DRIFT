@@ -167,7 +167,7 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Aufgenommen wird nur, solange du „Schlafen“ aktiv hast. Statt stundenlanger Rohaufnahmen speichert DRIFT nur kurze Event-Clips (Schnarchen, Sprache, Geräusche), Transkripte und Zusammenfassungen. Teilen findet nur statt, wenn du im Bericht auf „Bericht teilen“ tippst.",
+                    "DRIFT nimmt nur während „Schlafen“ auf – und speichert kurze Event-Clips statt Rohaufnahmen. Geteilt wird nur, wenn du es antippst.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftTextMuted,
                 )
@@ -181,7 +181,7 @@ fun SettingsScreen(
                         Text("Nicht verfügbar auf diesem Gerät", style = MaterialTheme.typography.titleLarge, color = DriftText)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "Health Connect ist nicht installiert. Schlafphasen, Puls, SpO₂ und Atemrate können nicht gelesen werden; der Smart-Wecker nutzt dann ehrlich die Spätestens-Zeit.",
+                            "Health Connect fehlt auf diesem Gerät – keine Schlafphasen, kein Puls. Der Smart-Wecker nimmt ehrlich die Spätestens-Zeit.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
                         )
@@ -190,7 +190,7 @@ fun SettingsScreen(
                         Text("Verbunden – nur Lesen", style = MaterialTheme.typography.titleLarge, color = DriftText)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "DRIFT liest Schlafphasen, Herzfrequenz, Sauerstoffsättigung und Atemfrequenz für den Bericht und die letzte Schlafphase für den Smart-Wecker. Es werden keine Daten in Health Connect geschrieben und nichts hochgeladen.",
+                            "DRIFT liest Schlafphasen, Puls, SpO₂ und Atemrate – und schreibt nichts zurück. Nichts wird hochgeladen.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
                         )
@@ -201,7 +201,7 @@ fun SettingsScreen(
                         Text("Lesezugriff nicht erteilt", style = MaterialTheme.typography.titleLarge, color = DriftText)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "Health Connect ist installiert. Erlaube DRIFT den Lesezugriff, damit Schlafphasen und Vitalwerte im Bericht erscheinen und der Smart-Wecker den Leichtschlaf nutzen kann. Es wird nur gelesen.",
+                            "Erlaube DRIFT den Lesezugriff: Schlafphasen und Vitalwerte im Bericht, Leichtschlaf für den Smart-Wecker. Nur lesen.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
                         )
@@ -294,7 +294,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Whisper base (q5_1, ca. 60 MB), Deutsch zuerst, läuft nur auf Sprach-Clips direkt auf dem Gerät. Das Modell ist austauschbar (${DriftRepository.MODEL_FILE}); Transkripte sind Best-Effort und werden bei Unsicherheit als „unklar“ angezeigt.",
+                    "Whisper base (q5_1, ca. 60 MB), Deutsch zuerst, nur auf Sprach-Clips. Unsichere Transkripte heißen ehrlich „unklar“.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftTextMuted,
                 )
@@ -305,7 +305,7 @@ fun SettingsScreen(
             item {
                 SectionCard(title = "Akku-Optimierung") {
                     Text(
-                        "Android kann DRIFT im Hintergrund einschränken. Für zuverlässige Nachtaufnahmen und Wecker kannst du die Akku-Optimierung für DRIFT aussetzen – im Wecker-Bildschirm findest du dafür den passenden Knopf.",
+                        "Android kann DRIFT im Hintergrund drosseln. Für zuverlässige Aufnahmen und Wecker: Akku-Optimierung aussetzen – Knopf im Wecker-Screen.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = DriftTextMuted,
                     )
@@ -316,7 +316,7 @@ fun SettingsScreen(
         item {
             SectionCard(title = "Alle Daten löschen") {
                 Text(
-                    "Löscht alle Nächte, Clips, Transkripte, Notizen und Einstellungen (inklusive Wecker) von diesem Gerät. Health-Connect-Daten bleiben unberührt, weil DRIFT sie nie verändert.",
+                    "Löscht alle Nächte, Clips, Notizen und Einstellungen – inklusive Wecker. Health Connect bleibt unberührt.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftTextMuted,
                 )
@@ -358,7 +358,7 @@ fun SettingsScreen(
     if (showDeleteAll) {
         ConfirmDialog(
             title = "Alle Daten löschen?",
-            text = "Alle Aufnahmen, Clips, Transkripte, Notizen und Einstellungen auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",
+            text = "Alles auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",
             confirmLabel = "Alle löschen",
             onConfirm = {
                 showDeleteAll = false

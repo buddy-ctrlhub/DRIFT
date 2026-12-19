@@ -183,7 +183,7 @@ fun AlarmScreen(
         item {
             SectionCard(title = "Smart wecken") {
                 Text(
-                    "Jeder Wecker hat ein Fenster von 10, 20 oder 30 Minuten und kann einzeln smart wecken: mit frischem Health-Connect-Signal im Leichtschlaf, sonst ehrlich zur Spätestens-Zeit.",
+                    "Fenster 10/20/30 Min. Smart: weckt im Leichtschlaf, wenn Health Connect frische Daten hat – sonst zur Spätestens-Zeit.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftTextMuted,
                 )
@@ -204,7 +204,7 @@ fun AlarmScreen(
                         DriftSecondaryButton("Health Connect verbinden", onRequestHealth)
                     }
                     else -> Text(
-                        "Health Connect verbunden: DRIFT liest die letzte Schlafphase (nur lesen, bleibt lokal). Ohne frisches Signal oder bei Tiefschlaf gilt der Fallback zur Spätestens-Zeit.",
+                        "Health Connect verbunden – nur lesen, bleibt lokal. Ohne Signal oder im Tiefschlaf: Spätestens-Zeit.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = DriftTextMuted,
                     )
