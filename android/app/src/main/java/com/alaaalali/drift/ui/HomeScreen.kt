@@ -88,7 +88,7 @@ fun HomeScreen(
     onSettings: () -> Unit,
 ) {
     val ctx = LocalContext.current
-    val palette = spaltPalette(DriftStore.palette(ctx))
+    val palette = remember { spaltPalette(DriftStore.palette(ctx)) }
     val alarm = remember { DriftStore.alarmConfig(ctx) }
 
     var now by remember { mutableStateOf(LocalTime.now()) }
