@@ -68,14 +68,17 @@ object DriftStore {
         set(context, KEY_PALETTE, id)
     }
 
-    /** All alarms, never null. Migrates the old single alarm on first read. */
+    /**
+     * All alarms, or null when the store could not be read – a failed read must
+     * never look like "no alarms", or the next save erases them. Migrates the old
+     * single alarm on first read.
+     */
     @Synchronized
-    fun alarms(context: Context): List<Alarm> {
+    fun alarms(context: Context): List<Alarm>? {
         val raw = try {
             getStrict(context, KEY_ALARMS)
         } catch (_: Throwable) {
-            // A failed read must not look like "no alarms": migration would overwrite the real list.
-            return emptyList()
+            return null
         }
         if (raw != null) {
             val decoded = Alarms.decodeOrNull(raw)
@@ -89,13 +92,16 @@ object DriftStore {
         val migrated = try {
             readLegacyAlarm(context)
         } catch (_: Throwable) {
-            return emptyList()
+            return null
         }
         set(context, KEY_ALARMS, Alarms.encode(migrated))
         // Clear the old keys only after the new list is stored, so nothing is lost.
         LEGACY_ALARM_KEYS.forEach { set(context, it, "") }
         return migrated
     }
+
+    /** For read-only callers that only display alarms. */
+    fun alarmsOrEmpty(context: Context): List<Alarm> = alarms(context).orEmpty()
 
     fun saveAlarms(context: Context, alarms: List<Alarm>) {
         set(context, KEY_ALARMS, Alarms.encode(alarms))

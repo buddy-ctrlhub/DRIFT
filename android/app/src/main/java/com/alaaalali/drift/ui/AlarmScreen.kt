@@ -2,6 +2,7 @@ package com.alaaalali.drift.ui
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -104,14 +105,20 @@ fun AlarmScreen(
     }
 
     var alarms by remember { mutableStateOf<List<Alarm>>(emptyList()) }
+    var loadFailed by remember { mutableStateOf(false) }
     LaunchedEffect(resumeTick) {
-        alarms = withContext(Dispatchers.IO) { DriftStore.alarms(ctx) }
+        val loaded = withContext(Dispatchers.IO) { DriftStore.alarms(ctx) }
+        loadFailed = loaded == null
+        // Keep the last known list on a failed read instead of showing "none".
+        if (loaded != null) alarms = loaded
         if (alarms.any { it.enabled }) ensureNotifPermission()
     }
     var draft by remember { mutableStateOf<Alarm?>(null) }
     var pendingDelete by remember { mutableStateOf<Alarm?>(null) }
 
     fun apply(next: List<Alarm>) {
+        // Saving an edit built on an unread list would erase the stored alarms.
+        if (loadFailed) return
         alarms = next
         DriftStore.saveAlarms(ctx, next)
         if (next.any { it.enabled }) ensureNotifPermission()
@@ -141,6 +148,17 @@ fun AlarmScreen(
             true
         }
     }
+    val fullScreenOk = remember(resumeTick) {
+        try {
+            // Android 14+: separate from POST_NOTIFICATIONS; without it the alarm
+            // can only be a silent notification when the activity cannot start.
+            if (Build.VERSION.SDK_INT >= 34) {
+                (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).canUseFullScreenIntent()
+            } else true
+        } catch (_: Throwable) {
+            true
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(DriftBg),
@@ -158,7 +176,14 @@ fun AlarmScreen(
         item {
             SectionCard(title = "Deine Wecker") {
                 val list = alarms
-                if (list.isEmpty()) {
+                if (loadFailed) {
+                    Text(
+                        "Wecker konnten nicht geladen werden. Bitte den Screen neu öffnen.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = DriftTextMuted,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                } else if (list.isEmpty()) {
                     Text(
                         "Noch kein Wecker. Lege unten den ersten an.",
                         style = MaterialTheme.typography.bodyMedium,
@@ -180,9 +205,11 @@ fun AlarmScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                DriftPrimaryButton("+ Neuer Wecker", onClick = {
-                    draft = Alarm(id = UUID.randomUUID().toString(), startMinute = 390, windowMinutes = 20)
-                })
+                if (!loadFailed) {
+                    DriftPrimaryButton("+ Neuer Wecker", onClick = {
+                        draft = Alarm(id = UUID.randomUUID().toString(), startMinute = 390, windowMinutes = 20)
+                    })
+                }
             }
         }
 
@@ -294,6 +321,31 @@ fun AlarmScreen(
                             try {
                                 ctx.startActivity(
                                     Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}"))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            } catch (_: Throwable) {
+                            }
+                        },
+                    )
+                }
+            }
+        }
+
+        if (!fullScreenOk) {
+            item {
+                SectionCard(title = "Vollbild-Wecker") {
+                    Text(
+                        "Android erlaubt DRIFT derzeit keine Vollbild-Benachrichtigung. Kann der Wecker-Screen nicht starten, bliebe der Wecker sonst still.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = DriftTextMuted,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    DriftSecondaryButton(
+                        "Vollbild-Wecker erlauben",
+                        onClick = {
+                            try {
+                                ctx.startActivity(
+                                    Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}"))
                                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 )
                             } catch (_: Throwable) {

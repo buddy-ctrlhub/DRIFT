@@ -36,7 +36,7 @@ object AlarmScheduler {
     /** Re-arms every enabled alarm; [skipAlarmId] is used after that alarm rang. */
     suspend fun scheduleNext(context: Context, skipAlarmId: String? = null) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val all = DriftStore.alarms(context)
+        val all = DriftStore.alarms(context) ?: return
         for (a in all) {
             am.cancel(checkIntent(context, a.id))
             am.cancel(ringIntent(context, a.id, ""))
@@ -45,7 +45,10 @@ object AlarmScheduler {
         val smartCapable = smartCapable(context)
         for (a in all) {
             if (!a.enabled) continue
-            val w = Alarms.nextWindow(a, now, skipCurrent = a.id == skipAlarmId)
+            var w = Alarms.nextWindow(a, now, skipCurrent = a.id == skipAlarmId)
+            // A window that already started is done: re-arming on an edit must not
+            // ring a dismissed alarm a second time.
+            if (w.startMs <= now) w = Alarms.nextWindow(a, now, skipCurrent = true)
             if (a.smart && smartCapable) {
                 setExact(context, w.startMs, checkIntent(context, a.id))
             } else {
@@ -75,7 +78,8 @@ object AlarmScheduler {
 
     fun cancel(context: Context) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        for (a in DriftStore.alarms(context)) {
+        val all = DriftStore.alarms(context) ?: return
+        for (a in all) {
             am.cancel(checkIntent(context, a.id))
             am.cancel(ringIntent(context, a.id, ""))
             am.cancel(snoozeIntent(context, a.id))

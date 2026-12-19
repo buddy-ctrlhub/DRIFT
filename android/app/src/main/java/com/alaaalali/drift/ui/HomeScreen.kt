@@ -93,7 +93,7 @@ fun HomeScreen(
 ) {
     val ctx = LocalContext.current
     val palette = remember { spaltPalette(DriftStore.palette(ctx)) }
-    val alarm = remember { DriftStore.alarms(ctx).let { list -> list.firstOrNull { it.enabled } ?: list.firstOrNull() } }
+    val alarm = remember { DriftStore.alarmsOrEmpty(ctx).let { list -> list.firstOrNull { it.enabled } ?: list.firstOrNull() } }
 
     var now by remember { mutableStateOf(LocalTime.now()) }
     LaunchedEffect(Unit) {

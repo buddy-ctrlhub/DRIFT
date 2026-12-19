@@ -80,7 +80,7 @@ class AlarmActivity : ComponentActivity() {
         )
         reasonState.value = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: "Wecker"
         alarmIdState.value = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
-        startSound(DriftStore.alarms(this).firstOrNull { it.id == alarmIdState.value }?.tone)
+        startSound(DriftStore.alarmsOrEmpty(this).firstOrNull { it.id == alarmIdState.value }?.tone)
         setContent {
             DriftTheme {
                 val reason = reasonState.value
@@ -88,7 +88,7 @@ class AlarmActivity : ComponentActivity() {
                 BackHandler { snooze(alarmId); finish() }
                 AlarmRingScreen(
                     reason = reason,
-                    latestLabel = DriftStore.alarms(this).firstOrNull { it.id == alarmId }?.let { fmtMinuteOfDay(it.latestMinute) } ?: "–",
+                    latestLabel = DriftStore.alarmsOrEmpty(this).firstOrNull { it.id == alarmId }?.let { fmtMinuteOfDay(it.latestMinute) } ?: "–",
                     onSnooze = { snooze(alarmId); finish() },
                     onWake = {
                         stopAll()
@@ -110,7 +110,7 @@ class AlarmActivity : ComponentActivity() {
         reasonState.value = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: "Wecker"
         alarmIdState.value = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
         // A second alarm while this screen is open keeps ringing, but with its own tone.
-        val tone = DriftStore.alarms(this).firstOrNull { it.id == alarmIdState.value }?.tone
+        val tone = DriftStore.alarmsOrEmpty(this).firstOrNull { it.id == alarmIdState.value }?.tone
         stopSound()
         startSound(tone)
     }

@@ -180,7 +180,7 @@ fun ReportScreen(
         val endMs = if (n.endedAtMs > n.startedAtMs) n.endedAtMs else System.currentTimeMillis()
         val dur = (endMs - n.startedAtMs).coerceAtLeast(1L)
         val running = n.status == "recording"
-        val alarmCfg = remember { DriftStore.alarms(ctx).firstOrNull { it.enabled } }
+        val alarmCfg = remember { DriftStore.alarmsOrEmpty(ctx).firstOrNull { it.enabled } }
         val alarmLabel = if (alarmCfg != null) fmtMinuteOfDay(alarmCfg.latestMinute) else "aus"
         val phases = if (health?.available == true && health?.granted == true) health?.phases.orEmpty() else emptyList()
 

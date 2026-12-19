@@ -174,10 +174,13 @@ pub fn delete_session(conn: &Connection, clips_dir: &Path, session_id: &str) -> 
 }
 
 pub fn delete_all(conn: &Connection, clips_dir: &Path) -> Result<(), rusqlite::Error> {
-    conn.execute("DELETE FROM transcript", [])?;
-    conn.execute("DELETE FROM event", [])?;
-    conn.execute("DELETE FROM session", [])?;
-    conn.execute("DELETE FROM settings", [])?;
+    // One transaction: a killed delete must not leave half the store behind.
+    let tx = conn.unchecked_transaction()?;
+    tx.execute("DELETE FROM transcript", [])?;
+    tx.execute("DELETE FROM event", [])?;
+    tx.execute("DELETE FROM session", [])?;
+    tx.execute("DELETE FROM settings", [])?;
+    tx.commit()?;
     if clips_dir.exists() {
         let _ = std::fs::remove_dir_all(clips_dir);
         let _ = std::fs::create_dir_all(clips_dir);
@@ -229,6 +232,21 @@ mod tests {
         let clips = tempfile::tempdir().unwrap();
         assert_eq!(enforce_retention(&conn, clips.path(), 1).unwrap(), 1);
         for table in ["session", "event", "transcript"] {
+            let n: i64 = conn.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0)).unwrap();
+            assert_eq!(n, 0, "{table} not empty");
+        }
+    }
+
+    #[test]
+    fn delete_all_clears_every_table() {
+        let conn = open(Path::new(":memory:")).unwrap();
+        conn.execute("INSERT INTO session (id, started_at_ms, status) VALUES ('s', 1, 'done')", []).unwrap();
+        conn.execute("INSERT INTO event (id, session_id, type, t_start_ms, t_end_ms) VALUES ('e', 's', 'snore', 0, 1)", []).unwrap();
+        conn.execute("INSERT INTO transcript (event_id, text, lang, confidence, status) VALUES ('e', 'x', 'de', 0.5, 'ok')", []).unwrap();
+        conn.execute("INSERT INTO settings (key, value) VALUES ('k', 'v')", []).unwrap();
+        let clips = tempfile::tempdir().unwrap();
+        delete_all(&conn, clips.path()).unwrap();
+        for table in ["session", "event", "transcript", "settings"] {
             let n: i64 = conn.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0)).unwrap();
             assert_eq!(n, 0, "{table} not empty");
         }
