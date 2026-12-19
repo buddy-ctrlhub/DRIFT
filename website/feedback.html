@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050202">
+<meta name="theme-color" content="#03050A">
 <title>DRIFT-Feedback: sag mir, was war</title>
 <meta name="description" content="Du testest DRIFT? Hier steht, welches Feedback hilft: was die App erkannt hat, wo sie abstürzt, was unklar war. Ehrlich statt schöngeredet, kein Formular.">
 <link rel="canonical" href="https://getdrift.surge.sh/feedback.html">
@@ -19,9 +19,12 @@
 <body>
 <div class="slit" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><span><a href="index.html">DRIFT</a></span><b>TESTVERSION 1.0.0</b></div>
+  <div class="top">
+    <a class="brand" href="index.html">DRIFT</a>
+    <span class="ver">Testversion 1.0.0</span>
+  </div>
 
-  <nav class="menu">
+  <nav class="menu" aria-label="Navigation">
     <a href="index.html">Start</a>
     <a href="vorschau.html">Vorschau</a>
     <a href="installieren.html">Installieren</a>
@@ -30,28 +33,39 @@
     <a href="datenschutz.html">Datenschutz</a>
   </nav>
 
-  <p class="eyebrow">Was ich brauche</p>
-  <h1 class="small">Sag mir, was war</h1>
-  <p class="lead">Du bist Tester. Kein Formular, keine Cloud – schreib mir, was dir aufgefallen ist.</p>
+  <main>
+    <header class="intro">
+      <div>
+        <p class="eyebrow reveal">Was ich brauche</p>
+        <h1 class="small reveal d1">Sag mir, was war</h1>
+      </div>
+      <p class="lead reveal d2">Du bist Tester. Kein Formular, keine Cloud – schreib mir, was dir aufgefallen ist.</p>
+    </header>
 
-  <section>
-    <h2><span class="n">01</span>Hilfreiche Antworten</h2>
-    <ul>
-      <li><b>Nach ein paar Nächten:</b> Hat die App das Richtige erkannt? Was war zu viel, was fehlte?</li>
-      <li><b>Wenn etwas abstürzt:</b> Was hast du davor gemacht? Welcher Bildschirm?</li>
-      <li><b>Wenn etwas unklar war:</b> Wo hast du gezweifelt, was ein Knopf macht?</li>
-      <li><b>Wenn es hakt:</b> Wo fühlte es sich langsam oder zäh an?</li>
-    </ul>
-  </section>
+    <section class="sect">
+      <h2><span class="n">01</span>Hilfreiche Antworten</h2>
+      <div class="sect-body">
+        <ul>
+          <li><b>Nach ein paar Nächten:</b> Hat die App das Richtige erkannt? Was war zu viel, was fehlte?</li>
+          <li><b>Wenn etwas abstürzt:</b> Was hast du davor gemacht? Welcher Bildschirm?</li>
+          <li><b>Wenn etwas unklar war:</b> Wo hast du gezweifelt, was ein Knopf macht?</li>
+          <li><b>Wenn es hakt:</b> Wo fühlte es sich langsam oder zäh an?</li>
+        </ul>
+      </div>
+    </section>
 
-  <section>
-    <h2><span class="n">02</span>Ehrlich gilt</h2>
-    <p class="text">Bitte nicht schönreden. <b>Nervig, unklar, kaputt</b> – das sind die besten Worte.</p>
-    <p class="text">Die App zeigt nur, was sie wirklich gefunden hat. Fehlen Daten, fehlt die Quelle (z. B. Health Connect) – kein Bug.</p>
-  </section>
+    <section class="sect">
+      <h2><span class="n">02</span>Ehrlich gilt</h2>
+      <div class="sect-body">
+        <p class="text">Bitte nicht schönreden. <b>Nervig, unklar, kaputt</b> – das sind die besten Worte.</p>
+        <p class="text">Die App zeigt nur, was sie wirklich gefunden hat. Fehlen Daten, fehlt die Quelle (z. B. Health Connect) – kein Bug.</p>
+      </div>
+    </section>
+  </main>
 
-  <footer>
+  <footer class="foot">
     <a href="index.html">← Zurück zur Startseite</a>
+    <span>Kein Konto. Keine Cloud.</span>
   </footer>
 </div>
 </body>

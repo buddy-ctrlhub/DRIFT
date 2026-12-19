@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050202">
+<meta name="theme-color" content="#03050A">
 <title>DRIFT-Vorschau: Home, Wecker &amp; Lichtspalt</title>
 <meta name="description" content="Ein Blick in DRIFT: die ruhige Home mit Uhr, Weckerfenster und Lichtspalt – plus stummes App-Video. So sieht die Schlaf-App für Android aus, ohne Kram.">
 <link rel="canonical" href="https://getdrift.surge.sh/vorschau.html">
@@ -19,9 +19,12 @@
 <body>
 <div class="slit" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><span><a href="index.html">DRIFT</a></span><b>TESTVERSION 1.0.0</b></div>
+  <div class="top">
+    <a class="brand" href="index.html">DRIFT</a>
+    <span class="ver">Testversion 1.0.0</span>
+  </div>
 
-  <nav class="menu">
+  <nav class="menu" aria-label="Navigation">
     <a href="index.html">Start</a>
     <a href="vorschau.html" class="on">Vorschau</a>
     <a href="installieren.html">Installieren</a>
@@ -30,46 +33,67 @@
     <a href="datenschutz.html">Datenschutz</a>
   </nav>
 
-  <p class="eyebrow reveal">So sieht es aus</p>
-  <h1 class="small reveal d1">Ein Spalt Licht</h1>
-  <p class="lead reveal d2">Die Home der App: ruhig, warm, ohne Kram.</p>
-  <div class="preview reveal d3">
-    <div class="phone" aria-hidden="true">
-      <div class="scr">
-        <div class="pslit"></div>
-        <div class="ptop"><span>DRIFT</span><span>AKKU 86%</span></div>
-        <div class="pmain">
-          <div class="peye">Gute Nacht</div>
-          <div class="pclock">23:40</div>
-          <div class="pwave">
-            <i style="height:8%"></i><i style="height:14%"></i><i style="height:10%"></i><i style="height:22%"></i><i style="height:34%"></i><i style="height:26%"></i><i style="height:18%"></i><i style="height:30%"></i><i style="height:44%"></i><i style="height:36%"></i><i style="height:24%"></i><i style="height:38%"></i><i style="height:52%"></i><i style="height:42%"></i><i style="height:30%"></i><i style="height:46%"></i><i style="height:60%"></i><i style="height:48%"></i><i style="height:36%"></i><i style="height:56%"></i><i style="height:68%"></i><i style="height:54%"></i><i style="height:40%"></i><i style="height:62%"></i><i style="height:74%"></i>
-          </div>
-          <div class="plabel">Weckerfenster · 30 Min</div>
-          <div class="psub">Nur ein Spalt Licht. Der Tag ist vorbei.</div>
-          <div class="pcta">Schlafen</div>
-          <div class="pstats">
-            <div class="pstat"><b>06:30</b><span>Wecker</span></div>
-            <div class="pstat"><b>7 h 12</b><span>Letzte Nacht</span></div>
+  <main>
+    <header class="intro">
+      <div>
+        <p class="eyebrow reveal">So sieht es aus</p>
+        <h1 class="small reveal d1">Ein Spalt Licht</h1>
+      </div>
+      <p class="lead reveal d2">Die Home der App: ruhig, warm, ohne Kram.</p>
+    </header>
+
+    <section class="preview-grid">
+      <div class="preview-copy">
+        <h2><span class="n">01</span>Was du siehst</h2>
+        <ul>
+          <li><b>Uhr &amp; Wecker:</b> die nächste Weckzeit steht direkt auf der Home.</li>
+          <li><b>Lichtstrich:</b> rechts die Spalte – die Farbe wählst du in den Einstellungen.</li>
+          <li><b>Nachtstimme:</b> die Welle atmet ruhig im Hintergrund.</li>
+          <li><b>Ein Tipp:</b> „Schlafen" startet, „Stopp" beendet – sonst nichts.</li>
+        </ul>
+        <ul class="swatches" aria-label="Die sechs Lichtfarben">
+          <li class="swatch" style="--c:#8FB8FF"><i></i><b>Mondblau</b><span>Standard</span></li>
+          <li class="swatch" style="--c:#FF7A63"><i></i><b>Rotglut</b><span>warm</span></li>
+          <li class="swatch" style="--c:#FFB25E"><i></i><b>Bernstein</b><span>weich</span></li>
+          <li class="swatch" style="--c:#8FD6A8"><i></i><b>Salbei</b><span>grün</span></li>
+          <li class="swatch" style="--c:#C59BFF"><i></i><b>Amethyst</b><span>violett</span></li>
+          <li class="swatch" style="--c:#FFD6A4"><i></i><b>Kerze</b><span>gelb</span></li>
+        </ul>
+      </div>
+
+      <div class="preview-stage">
+        <div class="preview">
+          <div class="phone" aria-hidden="true">
+            <div class="scr">
+              <div class="pslit"></div>
+              <div class="ptop"><span>DRIFT</span><span>Akku 86%</span></div>
+              <div class="pmain">
+                <div class="peye">Gute Nacht</div>
+                <div class="pclock">23:40</div>
+                <div class="pwave">
+                  <i style="height:8%"></i><i style="height:14%"></i><i style="height:10%"></i><i style="height:22%"></i><i style="height:34%"></i><i style="height:26%"></i><i style="height:18%"></i><i style="height:30%"></i><i style="height:44%"></i><i style="height:36%"></i><i style="height:24%"></i><i style="height:38%"></i><i style="height:52%"></i><i style="height:42%"></i><i style="height:30%"></i><i style="height:46%"></i><i style="height:60%"></i><i style="height:48%"></i><i style="height:36%"></i><i style="height:56%"></i><i style="height:68%"></i><i style="height:54%"></i><i style="height:40%"></i><i style="height:62%"></i><i style="height:74%"></i>
+                </div>
+                <div class="plabel">Weckerfenster · 30 Min</div>
+                <div class="psub">Nur ein Spalt Licht. Der Tag ist vorbei.</div>
+                <div class="pcta">Schlafen</div>
+                <div class="pstats">
+                  <div class="pstat"><b>06:30</b><span>Wecker</span></div>
+                  <div class="pstat"><b>7 h 12</b><span>Letzte Nacht</span></div>
+                </div>
+              </div>
+              <div class="pnav"><span class="on">Home</span><span>Wecker</span><span>Trends</span><span>Mehr</span></div>
+              <div class="phome"></div>
+            </div>
           </div>
         </div>
-        <div class="pnav"><span class="on">Home</span><span>Wecker</span><span>Trends</span><span>Mehr</span></div>
+        <p class="pcap">Echtes Layout · Mondblau</p>
       </div>
-    </div>
-  </div>
-  <p class="pcap reveal d3">Echtes Layout · Spaltglut</p>
+    </section>
+  </main>
 
-  <section class="reveal d4">
-    <h2><span class="n">01</span>Was du siehst</h2>
-    <ul>
-      <li><b>Uhr &amp; Wecker:</b> die nächste Weckzeit steht direkt auf der Home.</li>
-      <li><b>Lichtstrich:</b> rechts die Spalte – die Farbe wählst du in den Einstellungen.</li>
-      <li><b>Nachtstimme:</b> die Welle atmet ruhig im Hintergrund.</li>
-      <li><b>Ein Tipp:</b> „Schlafen" startet, „Stopp" beendet – sonst nichts.</li>
-    </ul>
-  </section>
-
-  <footer>
+  <footer class="foot">
     <a href="index.html">← Zurück zur Startseite</a>
+    <span>Kein Konto. Keine Cloud.</span>
   </footer>
 </div>
 </body>

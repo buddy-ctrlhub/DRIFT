@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050202">
+<meta name="theme-color" content="#03050A">
 <title>Datenschutz · DRIFT: alles bleibt lokal</title>
 <meta name="description" content="Datenschutz bei DRIFT: kein Konto, keine Cloud, kein Upload. Aufnahmen und Gesundheitsdaten bleiben lokal auf deinem Handy – und du kannst alles selbst löschen.">
 <link rel="canonical" href="https://getdrift.surge.sh/datenschutz.html">
@@ -19,9 +19,12 @@
 <body>
 <div class="slit" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><span><a href="index.html">DRIFT</a></span><b>TESTVERSION 1.0.0</b></div>
+  <div class="top">
+    <a class="brand" href="index.html">DRIFT</a>
+    <span class="ver">Testversion 1.0.0</span>
+  </div>
 
-  <nav class="menu">
+  <nav class="menu" aria-label="Navigation">
     <a href="index.html">Start</a>
     <a href="vorschau.html">Vorschau</a>
     <a href="installieren.html">Installieren</a>
@@ -30,36 +33,49 @@
     <a href="datenschutz.html" class="on">Datenschutz</a>
   </nav>
 
-  <p class="eyebrow">Kurz gesagt</p>
-  <h1 class="small">Alles bleibt bei dir</h1>
-  <p class="lead">Kein Konto, keine Cloud, kein Upload: Audio und Gesundheitsdaten bleiben auf deinem Handy.</p>
+  <main>
+    <header class="intro">
+      <div>
+        <p class="eyebrow reveal">Kurz gesagt</p>
+        <h1 class="small reveal d1">Alles bleibt bei dir</h1>
+      </div>
+      <p class="lead reveal d2">Kein Konto, keine Cloud, kein Upload: Audio und Gesundheitsdaten bleiben auf deinem Handy.</p>
+    </header>
 
-  <section>
-    <h2><span class="n">01</span>Was die App mit Daten macht</h2>
-    <ul>
-      <li><b>Aufnahmen:</b> Nur solange du „Schlafen" aktiv hast. Gespeichert werden kurze Event-Clips (Schnarchen, Sprache, Geräusche), keine stundenlangen Rohaufnahmen.</li>
-      <li><b>Alles liegt lokal:</b> in DRIFTs eigenem Ordner auf deinem Gerät.</li>
-      <li><b>Health Connect:</b> DRIFT liest nur (Schlafphasen, Puls, SpO₂, Atemrate), wenn du es erlaubst – es schreibt nichts zurück.</li>
-      <li><b>Kein Netzwerk:</b> DRIFT lädt nichts hoch und braucht kein Konto.</li>
-    </ul>
-  </section>
+    <section class="sect">
+      <h2><span class="n">01</span>Was die App mit Daten macht</h2>
+      <div class="sect-body">
+        <ul>
+          <li><b>Aufnahmen:</b> Nur solange du „Schlafen" aktiv hast. Gespeichert werden kurze Event-Clips (Schnarchen, Sprache, Geräusche), keine stundenlangen Rohaufnahmen.</li>
+          <li><b>Alles liegt lokal:</b> in DRIFTs eigenem Ordner auf deinem Gerät.</li>
+          <li><b>Health Connect:</b> DRIFT liest nur (Schlafphasen, Puls, SpO₂, Atemrate), wenn du es erlaubst – es schreibt nichts zurück.</li>
+          <li><b>Kein Netzwerk:</b> DRIFT lädt nichts hoch und braucht kein Konto.</li>
+        </ul>
+      </div>
+    </section>
 
-  <section>
-    <h2><span class="n">02</span>Deine Kontrolle</h2>
-    <ul>
-      <li>Aufbewahrung einstellbar – alte Nächte löschen sich automatisch.</li>
-      <li>„Alle Daten löschen" in den Einstellungen entfernt Nächte, Clips, Transkripte, Notizen und Einstellungen.</li>
-      <li>Deine Daten gehen nur raus, wenn du selbst im Bericht auf „Teilen" tippst oder mir Feedback schreibst.</li>
-    </ul>
-  </section>
+    <section class="sect">
+      <h2><span class="n">02</span>Deine Kontrolle</h2>
+      <div class="sect-body">
+        <ul>
+          <li>Aufbewahrung einstellbar – alte Nächte löschen sich automatisch.</li>
+          <li>„Alle Daten löschen" in den Einstellungen entfernt Nächte, Clips, Transkripte, Notizen und Einstellungen.</li>
+          <li>Deine Daten gehen nur raus, wenn du selbst im Bericht auf „Teilen" tippst oder mir Feedback schreibst.</li>
+        </ul>
+      </div>
+    </section>
 
-  <section>
-    <h2><span class="n">03</span>Diese Website</h2>
-    <p class="text">Keine Cookies, kein Tracking, keine Analytics. Schriften liegen lokal, nichts wird von fremden Servern geladen.</p>
-  </section>
+    <section class="sect">
+      <h2><span class="n">03</span>Diese Website</h2>
+      <div class="sect-body">
+        <p class="text">Keine Cookies, kein Tracking, keine Analytics. Schriften liegen lokal, nichts wird von fremden Servern geladen.</p>
+      </div>
+    </section>
+  </main>
 
-  <footer>
+  <footer class="foot">
     <a href="index.html">← Zurück zur Startseite</a>
+    <span>Kein Konto. Keine Cloud.</span>
   </footer>
 </div>
 </body>

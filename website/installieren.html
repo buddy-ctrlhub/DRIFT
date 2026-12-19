@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050202">
+<meta name="theme-color" content="#03050A">
 <title>DRIFT installieren: APK aufs Android-Handy</title>
 <meta name="description" content="DRIFT als APK installieren: in drei Schritten herunterladen, Unbekannte Apps erlauben, installieren. So kommt die Schlaf-App aufs Android-Handy – ohne Store.">
 <link rel="canonical" href="https://getdrift.surge.sh/installieren.html">
@@ -19,9 +19,12 @@
 <body>
 <div class="slit" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><span><a href="index.html">DRIFT</a></span><b>TESTVERSION 1.0.0</b></div>
+  <div class="top">
+    <a class="brand" href="index.html">DRIFT</a>
+    <span class="ver">Testversion 1.0.0</span>
+  </div>
 
-  <nav class="menu">
+  <nav class="menu" aria-label="Navigation">
     <a href="index.html">Start</a>
     <a href="vorschau.html">Vorschau</a>
     <a href="installieren.html" class="on">Installieren</a>
@@ -30,28 +33,51 @@
     <a href="datenschutz.html">Datenschutz</a>
   </nav>
 
-  <p class="eyebrow">Drei Schritte</p>
-  <h1 class="small">Aufs Handy</h1>
-  <p class="lead">Noch kein Store-Release: Android fragt einmal, ob du die Datei installieren darfst.</p>
+  <main>
+    <header class="intro">
+      <div>
+        <p class="eyebrow reveal">Drei Schritte</p>
+        <h1 class="small reveal d1">Aufs Handy</h1>
+      </div>
+      <p class="lead reveal d2">Noch kein Store-Release: Android fragt einmal, ob du die Datei installieren darfst.</p>
+    </header>
 
-  <section>
-    <h2><span class="n">01</span>So geht es</h2>
-    <ul>
-      <li><b>1 · Herunterladen:</b> <a href="drift-1.0.0-test.apk">APK antippen</a> und warten, bis sie fertig ist.</li>
-      <li><b>2 · Erlauben:</b> Beim Öffnen fragt Android nach „Unbekannte Apps installieren" – erlaube es für deinen Browser.</li>
-      <li><b>3 · Installieren:</b> Tippe auf „Installieren". DRIFT erscheint als App.</li>
-    </ul>
-  </section>
+    <section class="sect">
+      <h2><span class="n">01</span>So geht es</h2>
+      <div class="sect-body">
+        <ol class="steps">
+          <li>
+            <span class="num">01</span>
+            <h3>Herunterladen</h3>
+            <p><a href="drift-1.0.0-test.apk">APK antippen</a> und warten, bis sie fertig ist.</p>
+          </li>
+          <li>
+            <span class="num">02</span>
+            <h3>Erlauben</h3>
+            <p>Beim Öffnen fragt Android nach „Unbekannte Apps installieren" – erlaube es für deinen Browser.</p>
+          </li>
+          <li>
+            <span class="num">03</span>
+            <h3>Installieren</h3>
+            <p>Tippe auf „Installieren". DRIFT erscheint als App.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
 
-  <section>
-    <h2><span class="n">02</span>Wenn etwas klemmt</h2>
-    <p class="text"><b>„App wurde nicht installiert":</b> Vielleicht ist eine ältere DRIFT-Version drauf. Deinstalliere sie einmal und versuche es erneut.</p>
-    <p class="text"><b>Datei lässt sich nicht öffnen:</b> Lade sie direkt im Browser herunter und tippe dort in den Downloads auf die Datei.</p>
-    <p class="text">Sonst schreib mir, was Android anzeigt.</p>
-  </section>
+    <section class="sect">
+      <h2><span class="n">02</span>Wenn etwas klemmt</h2>
+      <div class="sect-body">
+        <p class="text"><b>„App wurde nicht installiert":</b> Vielleicht ist eine ältere DRIFT-Version drauf. Deinstalliere sie einmal und versuche es erneut.</p>
+        <p class="text"><b>Datei lässt sich nicht öffnen:</b> Lade sie direkt im Browser herunter und tippe dort in den Downloads auf die Datei.</p>
+        <p class="text">Sonst schreib mir, was Android anzeigt.</p>
+      </div>
+    </section>
+  </main>
 
-  <footer>
+  <footer class="foot">
     <a href="index.html">← Zurück zur Startseite</a>
+    <span>Kein Konto. Keine Cloud.</span>
   </footer>
 </div>
 </body>

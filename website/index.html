@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050202">
+<meta name="theme-color" content="#03050A">
 <title>DRIFT · Schlaf-App für Android – lokal &amp; ehrlich</title>
 <meta name="description" content="DRIFT hört nachts über dein Handy zu und zeigt dir morgens, was war: Schnarchen, Sprechen, Geräusche. Kein Konto, keine Cloud – alles bleibt auf deinem Handy.">
 <link rel="canonical" href="https://getdrift.surge.sh/">
@@ -31,9 +31,12 @@
 <body>
 <div class="slit" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><span>DRIFT</span><b>TESTVERSION 1.0.0</b></div>
+  <div class="top">
+    <a class="brand" href="index.html">DRIFT</a>
+    <span class="ver">Testversion 1.0.0</span>
+  </div>
 
-  <nav class="menu">
+  <nav class="menu" aria-label="Navigation">
     <a href="index.html" class="on">Start</a>
     <a href="vorschau.html">Vorschau</a>
     <a href="installieren.html">Installieren</a>
@@ -42,32 +45,49 @@
     <a href="datenschutz.html">Datenschutz</a>
   </nav>
 
-  <p class="eyebrow reveal">Gute Nacht</p>
-  <h1 class="reveal d1">DRIFT</h1>
-  <p class="lead reveal d2">Hört nachts zu und zeigt dir morgens, was war: Schnarchen, Sprechen, Geräusche. Alles bleibt auf deinem Handy.</p>
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow reveal">Gute Nacht</p>
+        <h1 class="reveal d1">DRIFT</h1>
+        <p class="lead reveal d2">Hört nachts zu und zeigt dir morgens, was war: Schnarchen, Sprechen, Geräusche. Alles bleibt auf deinem Handy.</p>
+        <div class="actions reveal d3">
+          <a class="cta" href="drift-1.0.0-test.apk">App herunterladen</a>
+          <span class="note">Android · ca. 91 MB · Installation erlauben</span>
+        </div>
+      </div>
+      <div class="lamp reveal d2" aria-hidden="true">
+        <div class="lamp-top"><span>DRIFT</span><span>Akku 86%</span></div>
+        <div class="lamp-clock">23:40</div>
+        <div class="lamp-slit"></div>
+        <span class="lamp-cap">Mondblau · deine Lichtfarbe</span>
+      </div>
+    </section>
 
-  <a class="cta reveal d3" href="drift-1.0.0-test.apk">App herunterladen</a>
-  <p class="note reveal d3">Android · ca. 91 MB · Installation erlauben</p>
+    <div class="facts reveal d4">
+      <div class="fact"><b>Lokal</b><span>kein Konto, keine Cloud</span></div>
+      <div class="fact"><b>Ruhig</b><span>ein Spalt Licht</span></div>
+      <div class="fact"><b>Ehrlich</b><span>nichts erfunden</span></div>
+      <div class="fact"><b>Android</b><span>APK · ca. 91 MB</span></div>
+    </div>
 
-  <div class="facts reveal d4">
-    <div class="fact"><b>Lokal</b><span>kein Konto</span></div>
-    <div class="fact"><b>Ruhig</b><span>ein Spalt Licht</span></div>
-    <div class="fact"><b>Ehrlich</b><span>nichts erfunden</span></div>
-  </div>
+    <section class="sect">
+      <h2><span class="n">01</span>Seiten</h2>
+      <div class="sect-body">
+        <ul class="pagelist">
+          <li><a href="vorschau.html"><b>Vorschau</b><span>so sieht es aus</span></a></li>
+          <li><a href="installieren.html"><b>Installieren</b><span>3 Schritte</span></a></li>
+          <li><a href="doku.html"><b>Doku</b><span>alles im Detail</span></a></li>
+          <li><a href="feedback.html"><b>Feedback</b><span>was ich brauche</span></a></li>
+          <li><a href="datenschutz.html"><b>Datenschutz</b><span>bleibt bei dir</span></a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
 
-  <section class="reveal d5">
-    <h2><span class="n">01</span>Seiten</h2>
-    <ul>
-      <li class="oneline"><a href="vorschau.html">Vorschau</a><span>so sieht es aus</span></li>
-      <li class="oneline"><a href="installieren.html">Installieren</a><span>3 Schritte</span></li>
-      <li class="oneline"><a href="doku.html">Doku</a><span>alles im Detail</span></li>
-      <li class="oneline"><a href="feedback.html">Feedback</a><span>was ich brauche</span></li>
-      <li class="oneline"><a href="datenschutz.html">Datenschutz</a><span>bleibt bei dir</span></li>
-    </ul>
-  </section>
-
-  <footer>
-    Kein Konto. Keine Cloud. <span class="on">Deine Nächte bleiben bei dir.</span>
+  <footer class="foot">
+    <p>Kein Konto. Keine Cloud. <span class="on">Deine Nächte bleiben bei dir.</span></p>
+    <p class="foot-meta"><span>DRIFT · Testversion 1.0.0</span><a href="datenschutz.html">Datenschutz</a></p>
   </footer>
 </div>
 </body>

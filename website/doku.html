@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050202">
+<meta name="theme-color" content="#03050A">
 <title>DRIFT-Doku: Funktionen, Daten, Grenzen</title>
 <meta name="description" content="Die DRIFT-Doku: was die Schlaf-App kann, wie Aufnahme, Wecker und Trends funktionieren, was mit deinen Daten passiert und wo die Grenzen der Testversion liegen.">
 <link rel="canonical" href="https://getdrift.surge.sh/doku.html">
@@ -19,9 +19,12 @@
 <body>
 <div class="slit" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top"><span><a href="index.html">DRIFT</a></span><b>TESTVERSION 1.0.0</b></div>
+  <div class="top">
+    <a class="brand" href="index.html">DRIFT</a>
+    <span class="ver">Testversion 1.0.0</span>
+  </div>
 
-  <nav class="menu">
+  <nav class="menu" aria-label="Navigation">
     <a href="index.html">Start</a>
     <a href="vorschau.html">Vorschau</a>
     <a href="installieren.html">Installieren</a>
@@ -30,93 +33,116 @@
     <a href="datenschutz.html">Datenschutz</a>
   </nav>
 
-  <p class="eyebrow">Kurz erklärt</p>
-  <h1 class="small">Doku</h1>
-  <p class="lead">Was DRIFT ist, was es kann, was es bewusst nicht tut – und wo die Grenzen der Testversion liegen.</p>
+  <main>
+    <header class="intro">
+      <div>
+        <p class="eyebrow reveal">Kurz erklärt</p>
+        <h1 class="small reveal d1">Doku</h1>
+      </div>
+      <p class="lead reveal d2">Was DRIFT ist, was es kann, was es bewusst nicht tut – und wo die Grenzen der Testversion liegen.</p>
+    </header>
 
-  <section>
-    <h2><span class="n">01</span>Was DRIFT ist</h2>
-    <p class="text">DRIFT ist eine Schlaf-App für Android. Sie hört nachts über das Mikrofon zu, erkennt Schnarchen, Sprache und Geräusche und zeigt dir morgens eine ehrliche Zusammenfassung.</p>
-    <p class="text">Sie ist kein Medizinprodukt und stellt keine Diagnosen. Sie zeigt nur, was sie wirklich gefunden hat – lieber nichts als erfundene Schlafdaten.</p>
-  </section>
+    <section class="sect">
+      <h2><span class="n">01</span>Was DRIFT ist</h2>
+      <div class="sect-body">
+        <p class="text">DRIFT ist eine Schlaf-App für Android. Sie hört nachts über das Mikrofon zu, erkennt Schnarchen, Sprache und Geräusche und zeigt dir morgens eine ehrliche Zusammenfassung.</p>
+        <p class="text">Sie ist kein Medizinprodukt und stellt keine Diagnosen. Sie zeigt nur, was sie wirklich gefunden hat – lieber nichts als erfundene Schlafdaten.</p>
+      </div>
+    </section>
 
-  <section>
-    <h2><span class="n">02</span>Funktionen</h2>
-    <ul>
-      <li><b>Aufnehmen:</b> Ein Tipp auf „Schlafen" startet, „Stopp" beendet. DRIFT speichert keine stundenlangen Rohaufnahmen, sondern kurze Event-Clips.</li>
-      <li><b>Erkennen:</b> Jedes Ereignis wird eingeordnet – Schnarchen, Sprechen oder Geräusch – mit Confidence und Lautstärke.</li>
-      <li><b>Mehrere Wecker:</b> beliebig viele pro Tag. Jeder mit Zeit, Tagen (Mo–Fr, Sa–So, täglich, einmal), Fenster 10/20/30 Minuten, Ton, An/Aus und Löschen.</li>
-      <li><b>Smart wecken:</b> Wenn Health Connect frische Schlafphasen liefert, weckt DRIFT im Leichtschlaf innerhalb des Fensters. Ohne Signal oder bei Tiefschlaf: ehrlich zur Spätestens-Zeit.</li>
-      <li><b>Trends:</b> Verlauf der Nächte über Wochen – dauern, Ereignisse, Muster.</li>
-      <li><b>Licht:</b> Der Lichtspalt rechts in sechs Farben: Rotglut, Bernstein, Mondblau, Salbei, Amethyst, Kerze. Deine Wahl bleibt gespeichert.</li>
-    </ul>
-  </section>
+    <section class="sect">
+      <h2><span class="n">02</span>Funktionen</h2>
+      <div class="sect-body">
+        <ul>
+          <li><b>Aufnehmen:</b> Ein Tipp auf „Schlafen" startet, „Stopp" beendet. DRIFT speichert keine stundenlangen Rohaufnahmen, sondern kurze Event-Clips.</li>
+          <li><b>Erkennen:</b> Jedes Ereignis wird eingeordnet – Schnarchen, Sprechen oder Geräusch – mit Confidence und Lautstärke.</li>
+          <li><b>Mehrere Wecker:</b> beliebig viele pro Tag. Jeder mit Zeit, Tagen (Mo–Fr, Sa–So, täglich, einmal), Fenster 10/20/30 Minuten, Ton, An/Aus und Löschen.</li>
+          <li><b>Smart wecken:</b> Wenn Health Connect frische Schlafphasen liefert, weckt DRIFT im Leichtschlaf innerhalb des Fensters. Ohne Signal oder bei Tiefschlaf: ehrlich zur Spätestens-Zeit.</li>
+          <li><b>Trends:</b> Verlauf der Nächte über Wochen – dauern, Ereignisse, Muster.</li>
+          <li><b>Licht:</b> Der Lichtspalt rechts in sechs Farben: Rotglut, Bernstein, Mondblau, Salbei, Amethyst, Kerze. Deine Wahl bleibt gespeichert.</li>
+        </ul>
+      </div>
+    </section>
 
-  <section>
-    <h2><span class="n">03</span>Deine Daten</h2>
-    <ul>
-      <li>Alles bleibt auf deinem Handy. Kein Konto, keine Cloud, kein Upload.</li>
-      <li>Health Connect wird nur gelesen (Schlafphasen, Puls, SpO₂, Atemrate), nie geschrieben.</li>
-      <li>Aufbewahrung ist einstellbar – ältere Nächte löschen sich automatisch.</li>
-      <li>„Alle Daten löschen" in den Einstellungen entfernt Nächte, Clips, Transkripte, Notizen und Einstellungen.</li>
-      <li>Teilen passiert nur, wenn du im Bericht selbst auf „Teilen" tippst.</li>
-    </ul>
-  </section>
+    <section class="sect">
+      <h2><span class="n">03</span>Deine Daten</h2>
+      <div class="sect-body">
+        <ul>
+          <li>Alles bleibt auf deinem Handy. Kein Konto, keine Cloud, kein Upload.</li>
+          <li>Health Connect wird nur gelesen (Schlafphasen, Puls, SpO₂, Atemrate), nie geschrieben.</li>
+          <li>Aufbewahrung ist einstellbar – ältere Nächte löschen sich automatisch.</li>
+          <li>„Alle Daten löschen" in den Einstellungen entfernt Nächte, Clips, Transkripte, Notizen und Einstellungen.</li>
+          <li>Teilen passiert nur, wenn du im Bericht selbst auf „Teilen" tippst.</li>
+        </ul>
+      </div>
+    </section>
 
-  <section>
-    <h2><span class="n">04</span>Installieren &amp; Starten</h2>
-    <ul>
-      <li>APK über <a href="installieren.html">Installieren</a> holen, „Unbekannte Apps" erlauben, installieren.</li>
-      <li>Beim ersten Start: Mikrofon-Erlaubnis (Pflicht für die Aufnahme) und Benachrichtigungen (für Wecker und Aufnahme-Hinweis).</li>
-      <li>Optional: Health Connect verbinden, dann kann der Smart-Wecker Schlafphasen lesen.</li>
-      <li>Wecker im Wecker-Screen anlegen und einschalten.</li>
-    </ul>
-  </section>
+    <section class="sect">
+      <h2><span class="n">04</span>Installieren &amp; Starten</h2>
+      <div class="sect-body">
+        <ul>
+          <li>APK über <a href="installieren.html">Installieren</a> holen, „Unbekannte Apps" erlauben, installieren.</li>
+          <li>Beim ersten Start: Mikrofon-Erlaubnis (Pflicht für die Aufnahme) und Benachrichtigungen (für Wecker und Aufnahme-Hinweis).</li>
+          <li>Optional: Health Connect verbinden, dann kann der Smart-Wecker Schlafphasen lesen.</li>
+          <li>Wecker im Wecker-Screen anlegen und einschalten.</li>
+        </ul>
+      </div>
+    </section>
 
-  <section>
-    <h2><span class="n">05</span>Grenzen der Testversion</h2>
-    <ul>
-      <li>Sprache-zu-Text läuft lokal in einem eigenen, isolierten Prozess – ein Absturz der Transkription reißt die App samt Aufnahme nicht mit.</li>
-      <li>Während einer Aufnahme bleibt die App bedienbar; eine Leiste oben zeigt Laufzeit und Stopp.</li>
-      <li>Der Smart-Wecker ist so gut wie deine Health-Connect-Daten – ohne Quelle fällt er ehrlich auf die Spätestens-Zeit zurück.</li>
-      <li>Kein iOS, keine Cloud-Synchronisation.</li>
-    </ul>
-  </section>
+    <section class="sect">
+      <h2><span class="n">05</span>Grenzen der Testversion</h2>
+      <div class="sect-body">
+        <ul>
+          <li>Sprache-zu-Text läuft lokal in einem eigenen, isolierten Prozess – ein Absturz der Transkription reißt die App samt Aufnahme nicht mit.</li>
+          <li>Während einer Aufnahme bleibt die App bedienbar; eine Leiste oben zeigt Laufzeit und Stopp.</li>
+          <li>Der Smart-Wecker ist so gut wie deine Health-Connect-Daten – ohne Quelle fällt er ehrlich auf die Spätestens-Zeit zurück.</li>
+          <li>Kein iOS, keine Cloud-Synchronisation.</li>
+        </ul>
+      </div>
+    </section>
 
-  <section>
-    <h2><span class="n">06</span>Sicherheit</h2>
-    <ul>
-      <li><b>Kein Netz nach außen:</b> Die App hat nicht einmal die INTERNET-Berechtigung – ein Upload ist technisch unmöglich, nicht nur versprochen.</li>
-      <li><b>Health Connect nur lesen:</b> Schlafphasen, Puls, SpO₂, Atemrate – nie geschrieben.</li>
-      <li><b>Isolierte Spracherkennung:</b> Whisper läuft in einem eigenen Prozess. Stirbt er, lebt die App weiter.</li>
-      <li><b>Mehrprozess-sichere Datenbank:</b> SQLite mit WAL und Busy-Timeout; kein Write geht verloren.</li>
-      <li><b>Deine Kontrolle:</b> Aufbewahrungsfrist, „Alle Daten löschen", Teilen nur auf deinen Tipp.</li>
-      <li><b>Geprüft vor Veröffentlichung:</b> mehrere unabhängige Review-Runden mit Fixes, Build- und Testschranken.</li>
-    </ul>
-  </section>
+    <section class="sect">
+      <h2><span class="n">06</span>Sicherheit</h2>
+      <div class="sect-body">
+        <ul>
+          <li><b>Kein Netz nach außen:</b> Die App hat nicht einmal die INTERNET-Berechtigung – ein Upload ist technisch unmöglich, nicht nur versprochen.</li>
+          <li><b>Health Connect nur lesen:</b> Schlafphasen, Puls, SpO₂, Atemrate – nie geschrieben.</li>
+          <li><b>Isolierte Spracherkennung:</b> Whisper läuft in einem eigenen Prozess. Stirbt er, lebt die App weiter.</li>
+          <li><b>Mehrprozess-sichere Datenbank:</b> SQLite mit WAL und Busy-Timeout; kein Write geht verloren.</li>
+          <li><b>Deine Kontrolle:</b> Aufbewahrungsfrist, „Alle Daten löschen", Teilen nur auf deinen Tipp.</li>
+          <li><b>Geprüft vor Veröffentlichung:</b> mehrere unabhängige Review-Runden mit Fixes, Build- und Testschranken.</li>
+        </ul>
+      </div>
+    </section>
 
-  <section>
-    <h2><span class="n">07</span>Aufbau</h2>
-    <p class="text">Grob, ohne Interna:</p>
-    <ul>
-      <li><b>App (Kotlin, Compose):</b> Screens, Wecker, Aufnahme-Service, Whisper-Brücke, Design-System.</li>
-      <li><b>Core (Rust):</b> Engine, SQLite, Stille-/Ereignis-Erkennung, Klassifikation, Clips, Transkription.</li>
-      <li><b>Native (C):</b> schmale Brücke zu whisper.cpp/ggml für Android arm64.</li>
-      <li><b>Skripte:</b> Android-Build, Whisper-Build, Modell-Download (SHA-256 geprüft), Toolchain.</li>
-      <li><b>Website:</b> statische Seiten, keine Cookies, kein Tracking.</li>
-    </ul>
-  </section>
+    <section class="sect">
+      <h2><span class="n">07</span>Aufbau</h2>
+      <div class="sect-body">
+        <p class="text">Grob, ohne Interna:</p>
+        <ul>
+          <li><b>App (Kotlin, Compose):</b> Screens, Wecker, Aufnahme-Service, Whisper-Brücke, Design-System.</li>
+          <li><b>Core (Rust):</b> Engine, SQLite, Stille-/Ereignis-Erkennung, Klassifikation, Clips, Transkription.</li>
+          <li><b>Native (C):</b> schmale Brücke zu whisper.cpp/ggml für Android arm64.</li>
+          <li><b>Skripte:</b> Android-Build, Whisper-Build, Modell-Download (SHA-256 geprüft), Toolchain.</li>
+          <li><b>Website:</b> statische Seiten, keine Cookies, kein Tracking.</li>
+        </ul>
+      </div>
+    </section>
 
-  <section>
-    <h2><span class="n">08</span>Wer es gebaut hat</h2>
-    <ul>
-      <li><b>Alaa</b> – Idee, Design, Richtung, alle Entscheidungen.</li>
-      <li><b>Buddy</b> – AI-Freund, Umsetzung: Code, Tests, Review-Runden, Doku.</li>
-    </ul>
-  </section>
+    <section class="sect">
+      <h2><span class="n">08</span>Wer es gebaut hat</h2>
+      <div class="sect-body">
+        <ul>
+          <li><b>Alaa</b> – Idee, Design, Richtung, alle Entscheidungen.</li>
+          <li><b>Buddy</b> – AI-Freund, Umsetzung: Code, Tests, Review-Runden, Doku.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
 
-  <footer>
+  <footer class="foot">
     <a href="index.html">← Zurück zur Startseite</a>
+    <span>Kein Konto. Keine Cloud.</span>
   </footer>
 </div>
 </body>
