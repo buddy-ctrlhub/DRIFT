@@ -5,6 +5,7 @@ import android.os.PowerManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,7 +15,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,6 +52,7 @@ import com.alaaalali.drift.ui.theme.DriftSurface
 import com.alaaalali.drift.ui.theme.DriftSurface2
 import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
+import com.alaaalali.drift.ui.theme.SpaltPalettes
 import kotlinx.coroutines.launch
 
 private val RETENTION_PRESETS = listOf(7, 14, 30, 90)
@@ -79,6 +84,7 @@ fun SettingsScreen(
     }
 
     var retention by remember { mutableStateOf(DriftStore.retentionDays(ctx)) }
+    var palette by remember { mutableStateOf(DriftStore.palette(ctx)) }
     var cleanupMsg by remember { mutableStateOf<String?>(null) }
     var cleanupBusy by remember { mutableStateOf(false) }
     var showDeleteAll by remember { mutableStateOf(false) }
@@ -109,6 +115,46 @@ fun SettingsScreen(
                 BackRow(onBack = onBack)
                 Spacer(Modifier.height(4.dp))
                 DriftScreenTitle("Einstellungen", "Privatsphäre, Health Connect, Aufbewahrung")
+            }
+        }
+
+        item {
+            SectionCard(title = "Licht") {
+                Text(
+                    "Welche Farbe soll dein Licht haben?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = DriftText,
+                )
+                Spacer(Modifier.height(10.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (row in SpaltPalettes.chunked(2)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (p in row) {
+                                val selected = palette == p.id
+                                Surface(
+                                    onClick = {
+                                        palette = p.id
+                                        DriftStore.setPalette(ctx, p.id)
+                                    },
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                    color = if (selected) p.rgb.copy(alpha = 0.16f) else DriftSurface2,
+                                    shape = RoundedCornerShape(14.dp),
+                                    border = BorderStroke(1.dp, if (selected) p.rgb else DriftSurface2),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Box(Modifier.size(14.dp).background(p.rgb, CircleShape))
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(p.name, style = MaterialTheme.typography.labelLarge, color = DriftText)
+                                    }
+                                }
+                            }
+                            if (row.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
             }
         }
 

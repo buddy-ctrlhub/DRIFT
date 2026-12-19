@@ -68,17 +68,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun alarmSummary(ctx: Context): String {
-    val cfg = DriftStore.alarmConfig(ctx)
-    if (!cfg.enabled) return "Wecker aus"
-    val now = System.currentTimeMillis()
-    val trigger = AlarmScheduler.nextTriggerMs(ctx, cfg, now)
-    val smart = cfg.smart && AlarmScheduler.smartCapable(ctx)
-    val mode = if (smart) "Smart · Leichtschlaf" else "Spätestens-Zeit"
-    return if (trigger <= now) "Fenster läuft · bis ${fmtMinuteOfDay(cfg.latestMinute)}"
-    else "${fmtDateTime(trigger)} · $mode"
-}
-
 @Composable
 private fun DriftApp(repo: DriftRepository) {
     val ctx = LocalContext.current
@@ -191,8 +180,6 @@ private fun DriftApp(repo: DriftRepository) {
                     } else {
                         HomeRoute(
                             state = s,
-                            alarmKey = alarmKey,
-                            ctx = ctx,
                             onSleepSetup = { route = "sleepSetup" },
                             onLastReport = {},
                             onTrends = { route = "trends" },
@@ -239,8 +226,6 @@ private fun DriftApp(repo: DriftRepository) {
                 )
                 else -> HomeRoute(
                     state = s,
-                    alarmKey = alarmKey,
-                    ctx = ctx,
                     onSleepSetup = { route = "sleepSetup" },
                     onLastReport = {
                         val last = (s as? HomeUiState.Ready)?.lastNight
@@ -261,8 +246,6 @@ private fun DriftApp(repo: DriftRepository) {
 @Composable
 private fun HomeRoute(
     state: HomeUiState,
-    alarmKey: Int,
-    ctx: Context,
     onSleepSetup: () -> Unit,
     onLastReport: () -> Unit,
     onTrends: () -> Unit,
@@ -270,11 +253,8 @@ private fun HomeRoute(
     onSettings: () -> Unit,
 ) {
     val ready = state as? HomeUiState.Ready
-    val summary = remember(alarmKey) { alarmSummary(ctx) }
     HomeScreen(
         lastNight = ready?.lastNight,
-        nightsCount = ready?.nights?.size ?: 0,
-        alarmSummary = summary,
         errorText = (state as? HomeUiState.Error)?.message,
         onSleepClick = onSleepSetup,
         onLastReport = onLastReport,

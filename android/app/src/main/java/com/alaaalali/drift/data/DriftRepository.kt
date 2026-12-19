@@ -48,8 +48,6 @@ class DriftRepository(private val appContext: Context) {
             } catch (_: Throwable) {
             }
             refresh()
-            // Pick up transcriptions interrupted by a killed process.
-            (listSessionOverviews().firstOrNull()?.id)?.let { transcribeMissing(it) }
         } catch (e: Throwable) {
             _state.value = HomeUiState.Error(e.message ?: "Init fehlgeschlagen")
         }
@@ -117,7 +115,6 @@ class DriftRepository(private val appContext: Context) {
         try {
             val summary = stopSession()
             refresh()
-            transcribeMissing(summary.sessionId)
             Result.success(Unit)
         } catch (e: Throwable) {
             _state.value = HomeUiState.Error(e.message ?: "Stopp fehlgeschlagen")
@@ -199,39 +196,12 @@ class DriftRepository(private val appContext: Context) {
      * "unclear" by the core, so nothing is retried implicitly in a loop.
      */
     fun transcribeMissing(sessionId: String) {
-        bg.launch {
-            val pending = try {
-                listEvents(sessionId).filter { it.eventType == "speech" && it.transcriptStatus.isEmpty() }
-            } catch (_: Throwable) {
-                return@launch
-            }
-            for (ev in pending) {
-                if (!inFlight.add(ev.id)) continue
-                try {
-                    transcribeEvent(ev.id)
-                } catch (e: Throwable) {
-                    Log.w("Drift", "transcribe ${ev.id}: ${e.message}")
-                } finally {
-                    inFlight.remove(ev.id)
-                    _revision.value++
-                }
-            }
-        }
+        // shortcut: Whisper (ggml) stürzt auf diesem Gerät nativ ab; deaktiviert,
+        // bis die Transkription in einem eigenen Prozess isoliert ist.
     }
 
     /** Explicit user retry for a speech clip whose transcript is missing or unclear. */
     fun retranscribe(eventId: String) {
-        if (!inFlight.add(eventId)) return
-        bg.launch {
-            try {
-                transcribeEvent(eventId)
-            } catch (e: Throwable) {
-                Log.w("Drift", "retranscribe $eventId: ${e.message}")
-            } finally {
-                inFlight.remove(eventId)
-                _revision.value++
-            }
-        }
     }
 
     private fun SessionOverview.toUi() = UiNight(

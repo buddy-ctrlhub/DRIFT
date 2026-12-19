@@ -26,6 +26,7 @@ object DriftStore {
     const val KEY_ALARM_START = "alarm_start_min"
     const val KEY_ALARM_LATEST = "alarm_latest_min"
     const val KEY_ALARM_SMART = "alarm_smart"
+    const val KEY_PALETTE = "palette"
     const val DEFAULT_RETENTION_DAYS = 14
 
     fun dataDir(context: Context) = java.io.File(context.filesDir, "drift").absolutePath
@@ -60,6 +61,12 @@ object DriftStore {
 
     fun setRetentionDays(context: Context, days: Int) {
         set(context, KEY_RETENTION_DAYS, days.coerceIn(1, 365).toString())
+    }
+
+    fun palette(context: Context): String = get(context, KEY_PALETTE) ?: "rot"
+
+    fun setPalette(context: Context, id: String) {
+        set(context, KEY_PALETTE, id)
     }
 
     fun alarmConfig(context: Context): AlarmConfig {
