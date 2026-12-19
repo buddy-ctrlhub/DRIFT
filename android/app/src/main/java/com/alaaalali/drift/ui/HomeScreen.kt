@@ -55,7 +55,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -363,6 +366,14 @@ private fun NavItem(label: String, palette: SpaltPalette, mono: FontFamily, on: 
             letterSpacing = (0.14f * EM * 0.54f).sp,
             color = if (on) palette.clock else palette.nav,
             modifier = Modifier
+                .padding(horizontal = 8.dp, vertical = 6.dp)
+                .semantics {
+                    role = Role.Button
+                    onClick(label = "öffnen") {
+                        onClick()
+                        true
+                    }
+                }
                 .pointerInput(onClick) {
                     awaitEachGesture {
                         awaitFirstDown().consume()
