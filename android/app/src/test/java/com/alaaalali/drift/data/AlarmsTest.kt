@@ -118,6 +118,36 @@ class AlarmsTest {
     }
 
     @Test
+    fun queuedEditsApplyToTheLatestList() {
+        val a = alarm().copy(id = "a", enabled = false)
+        val b = alarm().copy(id = "b", enabled = false)
+        // Two taps in flight both start from the same captured list.
+        var latest = listOf(a, b)
+        latest = Alarms.applyEdit(latest, AlarmEdit.Toggle("a", true))
+        latest = Alarms.applyEdit(latest, AlarmEdit.Toggle("b", true))
+        assertTrue(latest.first { it.id == "a" }.enabled)
+        assertTrue(latest.first { it.id == "b" }.enabled)
+    }
+
+    @Test
+    fun upsertReplacesByIdAndAppendsNew() {
+        val a = alarm().copy(id = "a", startMinute = 400)
+        val b = alarm().copy(id = "b")
+        val replaced = Alarms.applyEdit(listOf(a, b), AlarmEdit.Upsert(a.copy(startMinute = 500)))
+        assertEquals(2, replaced.size)
+        assertEquals(500, replaced.first { it.id == "a" }.startMinute)
+        val added = Alarms.applyEdit(listOf(a), AlarmEdit.Upsert(b))
+        assertEquals(listOf("a", "b"), added.map { it.id })
+    }
+
+    @Test
+    fun deleteRemovesOnlyThatAlarm() {
+        val a = alarm().copy(id = "a")
+        val b = alarm().copy(id = "b")
+        assertEquals(listOf("b"), Alarms.applyEdit(listOf(a, b), AlarmEdit.Delete("a")).map { it.id })
+    }
+
+    @Test
     fun latestMinuteWrapsAroundMidnight() {
         assertEquals(10, Alarm(id = "x", startMinute = 1430, windowMinutes = 20).latestMinute)
     }

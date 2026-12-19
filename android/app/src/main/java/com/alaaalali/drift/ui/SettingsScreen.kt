@@ -460,9 +460,10 @@ fun SettingsScreen(
                 showDeleteAll = false
                 deleteAllBusy = true
                 deleteError = null
-                // Cancel while the alarm ids still exist in the store; afterwards they are gone.
-                AlarmScheduler.cancel(ctx)
                 scope.launch {
+                    // Cancel while the alarm ids still exist in the store; afterwards they
+                    // are gone. Reads SQLite, so off the UI thread.
+                    withContext(Dispatchers.IO) { AlarmScheduler.cancel(ctx) }
                     repo.deleteAll()
                         .onSuccess {
                             deleteAllBusy = false

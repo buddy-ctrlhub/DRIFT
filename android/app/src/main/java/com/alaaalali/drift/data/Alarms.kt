@@ -25,6 +25,16 @@ data class Alarm(
 }
 
 /**
+ * One alarm edit. Saves are async, so an edit is applied to the newest list
+ * instead of the list captured when the row was composed.
+ */
+sealed interface AlarmEdit {
+    data class Toggle(val id: String, val enabled: Boolean) : AlarmEdit
+    data class Upsert(val alarm: Alarm) : AlarmEdit
+    data class Delete(val id: String) : AlarmEdit
+}
+
+/**
  * Pure alarm logic: JSON codec, legacy migration and the day-masked next
  * window. No Android imports, so it runs as a JVM unit test.
  */
@@ -72,6 +82,15 @@ object Alarms {
     fun justPassedWindow(alarm: Alarm, nowMs: Long, graceMs: Long): Window? {
         val w = nextWindow(alarm, nowMs - graceMs)
         return if (nowMs in w.latestMs..(w.latestMs + graceMs)) w else null
+    }
+
+    /** Applies [edit] to [list]; callers pass the current list, so queued saves compose. */
+    fun applyEdit(list: List<Alarm>, edit: AlarmEdit): List<Alarm> = when (edit) {
+        is AlarmEdit.Toggle -> list.map { if (it.id == edit.id) it.copy(enabled = edit.enabled) else it }
+        is AlarmEdit.Upsert ->
+            if (list.any { it.id == edit.alarm.id }) list.map { if (it.id == edit.alarm.id) edit.alarm else it }
+            else list + edit.alarm
+        is AlarmEdit.Delete -> list.filterNot { it.id == edit.id }
     }
 
     /** Maps the old single-alarm settings to one daily alarm. */

@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.alaaalali.drift.alarm.AlarmScheduler
 import com.alaaalali.drift.data.Alarm
 import com.alaaalali.drift.data.AlarmDays
+import com.alaaalali.drift.data.AlarmEdit
 import com.alaaalali.drift.data.Alarms
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.health.HealthReader
@@ -74,6 +75,8 @@ import java.util.UUID
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -143,6 +146,17 @@ fun AlarmScreen(
         // App-level scope: leaving the screen mid re-arm must not leave every alarm cancelled.
         AlarmScheduler.scheduleNextAsync(ctx)
         return true
+    }
+
+    val saveMutex = remember { Mutex() }
+    fun queueEdit(edit: AlarmEdit, afterSave: () -> Unit = {}) {
+        scope.launch {
+            // Serialised and applied to the list as it is now, not as it was composed:
+            // a second tap must build on the first save instead of overwriting it.
+            saveMutex.withLock {
+                if (apply(Alarms.applyEdit(alarms, edit))) afterSave()
+            }
+        }
     }
 
     val hcAvailable = remember(resumeTick) { HealthReader.available(ctx) }
@@ -226,7 +240,7 @@ fun AlarmScreen(
                     }
                     AlarmRow(
                         alarm = a,
-                        onToggle = { on -> scope.launch { apply(list.map { if (it.id == a.id) it.copy(enabled = on) else it }) } },
+                        onToggle = { on -> queueEdit(AlarmEdit.Toggle(a.id, on)) },
                         onEdit = { draft = a },
                         onDelete = { pendingDelete = a },
                     )
@@ -248,13 +262,8 @@ fun AlarmScreen(
                         draft = editing,
                         onChange = { draft = it },
                         onSave = {
-                            val next = if (alarms.any { it.id == editing.id }) {
-                                alarms.map { if (it.id == editing.id) editing else it }
-                            } else {
-                                alarms + editing
-                            }
                             // Keep the editor open (and the input) when the save failed.
-                            scope.launch { if (apply(next)) draft = null }
+                            queueEdit(AlarmEdit.Upsert(editing)) { draft = null }
                         },
                         onCancel = { draft = null },
                     )
@@ -448,10 +457,8 @@ fun AlarmScreen(
             onConfirm = {
                 // Only cancel after the save succeeded: a failed save keeps the alarm
                 // in the store, and it must keep ringing.
-                scope.launch {
-                    if (apply(alarms.filterNot { it.id == toDelete.id })) {
-                        AlarmScheduler.cancelAlarm(ctx, toDelete.id)
-                    }
+                queueEdit(AlarmEdit.Delete(toDelete.id)) {
+                    AlarmScheduler.cancelAlarm(ctx, toDelete.id)
                 }
                 if (draft?.id == toDelete.id) draft = null
                 pendingDelete = null
