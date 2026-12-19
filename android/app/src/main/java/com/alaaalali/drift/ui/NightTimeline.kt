@@ -15,7 +15,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -66,7 +68,17 @@ fun NightTimeline(
         modifier = modifier
             .fillMaxWidth()
             .height(104.dp)
-            .semantics { contentDescription = desc }
+            .semantics {
+                contentDescription = desc
+                // The markers are touch-only otherwise: expose each event as an action
+                // so TalkBack users get the same shortcut as the list below.
+                customActions = events.map { ev ->
+                    CustomAccessibilityAction("${ev.label} +${fmtOffset(ev.tStartMs - startMs)} auswählen") {
+                        onEventTap(ev)
+                        true
+                    }
+                }
+            }
             .pointerInput(events, startMs, endMs) {
                 detectTapGestures { pos ->
                     if (events.isEmpty()) return@detectTapGestures

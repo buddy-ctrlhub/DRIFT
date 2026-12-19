@@ -81,7 +81,9 @@ fn init_impl(data_dir: String, recover: bool) -> Result<(), DriftError> {
 
 pub fn start_session() -> Result<String, DriftError> {
     with_state(|st| {
-        if matches!(st.status, EngineStatus::Recording { .. }) {
+        // Also refuse while Stopping: the old night is finalized in a second locked
+        // step, and a start in between would be reset to Idle by that stop.
+        if !matches!(st.status, EngineStatus::Idle) {
             return Err(DriftError::AlreadyRecording);
         }
         let id = uuid::Uuid::new_v4().to_string();
@@ -290,10 +292,9 @@ pub fn transcribe_event(event_id: String) -> Result<(), DriftError> {
 }
 
 /// Writes a transcript only while its event still exists. A night can be deleted
-/// between transcription start and finish; then no orphan row may be created.
+/// between transcription start and finish; the guarded upsert makes that atomic.
 fn store_transcript(event_id: &str, text: &str, lang: &str, confidence: f64, status: &str) -> Result<(), DriftError> {
     with_state(|st| {
-        if db::get_event_info(&st.conn, event_id)?.is_none() { return Ok(()); }
         db::upsert_transcript(&st.conn, event_id, text, lang, confidence, status)?;
         Ok(())
     })
@@ -571,6 +572,22 @@ mod tests {
         let events = list_events(id).unwrap();
         assert!(!events.is_empty());
         assert!(events.iter().all(|e| e.clip_path.is_empty()));
+    }
+
+    #[test]
+    fn start_is_refused_while_stopping() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _dir = fresh_state();
+        let id = start_session().unwrap();
+        // The gap inside stop_session: the engine is Stopping until the finalize returns.
+        with_state(|st| { st.status = EngineStatus::Stopping; Ok(()) }).unwrap();
+        let err = start_session().unwrap_err();
+        assert!(matches!(err, DriftError::AlreadyRecording));
+        with_state(|st| {
+            st.status = EngineStatus::Recording { session_id: id, started_at_ms: 0 };
+            Ok(())
+        }).unwrap();
+        let _ = stop_session();
     }
 
     #[test]

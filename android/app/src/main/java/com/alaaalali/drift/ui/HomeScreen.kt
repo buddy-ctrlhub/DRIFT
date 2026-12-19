@@ -89,7 +89,7 @@ fun HomeScreen(
         // Store reads can wait on the :whisper write lock: keep them off the main thread.
         withContext(Dispatchers.IO) {
             ambient = ambientFxEnabled(ctx)
-            alarm = DriftStore.alarmsOrEmpty(ctx).let { list -> list.firstOrNull { it.enabled } ?: list.firstOrNull() }
+            alarm = DriftStore.alarmsOrEmpty(ctx).firstOrNull { it.enabled }
         }
     }
 

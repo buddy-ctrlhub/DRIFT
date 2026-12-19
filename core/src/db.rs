@@ -148,8 +148,11 @@ pub fn get_event_info(conn: &Connection, event_id: &str) -> Result<Option<EventI
 }
 
 pub fn upsert_transcript(conn: &Connection, event_id: &str, text: &str, lang: &str, confidence: f64, status: &str) -> Result<(), rusqlite::Error> {
+    // One statement: the event check and the write cannot be split by a delete
+    // from another process, so no transcript outlives its event.
     conn.execute(
-        "INSERT INTO transcript (event_id, text, lang, confidence, status) VALUES (?1,?2,?3,?4,?5)
+        "INSERT INTO transcript (event_id, text, lang, confidence, status)
+         SELECT ?1,?2,?3,?4,?5 WHERE EXISTS (SELECT 1 FROM event WHERE id=?1)
          ON CONFLICT(event_id) DO UPDATE SET text=excluded.text, lang=excluded.lang, confidence=excluded.confidence, status=excluded.status",
         params![event_id, text, lang, confidence, status],
     )?;
@@ -167,9 +170,11 @@ pub fn delete_session(conn: &Connection, clips_dir: &Path, session_id: &str) -> 
     tx.execute("DELETE FROM transcript WHERE event_id IN (SELECT id FROM event WHERE session_id=?1)", params![session_id])?;
     tx.execute("DELETE FROM event WHERE session_id=?1", params![session_id])?;
     tx.execute("DELETE FROM session WHERE id=?1", params![session_id])?;
-    tx.commit()?;
+    // Remove the audio before the commit: a crash afterwards would leave clips no
+    // row points at, and a missing clip is already handled as "no clip stored".
     let dir = clips_dir.join(session_id);
     if dir.exists() { let _ = std::fs::remove_dir_all(dir); }
+    tx.commit()?;
     Ok(())
 }
 
@@ -221,6 +226,26 @@ mod tests {
         let conn = open(Path::new(":memory:")).unwrap();
         let timeout: i64 = conn.query_row("PRAGMA busy_timeout", [], |r| r.get(0)).unwrap();
         assert_eq!(timeout, 5000);
+    }
+
+    #[test]
+    fn upsert_transcript_ignores_a_missing_event() {
+        let conn = open(Path::new(":memory:")).unwrap();
+        upsert_transcript(&conn, "ghost", "hallo", "de", 0.9, "ok").unwrap();
+        let n: i64 = conn.query_row("SELECT COUNT(*) FROM transcript", [], |r| r.get(0)).unwrap();
+        assert_eq!(n, 0, "a transcript without its event would survive every delete");
+    }
+
+    #[test]
+    fn upsert_transcript_writes_and_updates_for_an_existing_event() {
+        let conn = open(Path::new(":memory:")).unwrap();
+        conn.execute("INSERT INTO event (id, session_id, type, t_start_ms, t_end_ms) VALUES ('e', 's', 'speech', 0, 1)", []).unwrap();
+        upsert_transcript(&conn, "e", "hallo", "de", 0.9, "ok").unwrap();
+        upsert_transcript(&conn, "e", "hallo2", "de", 0.8, "ok").unwrap();
+        let text: String = conn.query_row("SELECT text FROM transcript WHERE event_id='e'", [], |r| r.get(0)).unwrap();
+        let n: i64 = conn.query_row("SELECT COUNT(*) FROM transcript", [], |r| r.get(0)).unwrap();
+        assert_eq!("hallo2", text);
+        assert_eq!(1, n);
     }
 
     #[test]

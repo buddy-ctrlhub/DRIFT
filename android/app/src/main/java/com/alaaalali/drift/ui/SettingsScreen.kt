@@ -126,9 +126,16 @@ fun SettingsScreen(
     }
 
     fun chooseRetention(days: Int) {
+        val previous = retention
         retention = days
-        scope.launch(Dispatchers.IO) { DriftStore.setRetentionDays(ctx, days) }
         cleanupMsg = null
+        scope.launch(Dispatchers.IO) {
+            if (!DriftStore.setRetentionDays(ctx, days)) {
+                // Roll the chip back: the store still enforces the old value.
+                retention = previous
+                cleanupMsg = "Aufbewahrung konnte nicht gespeichert werden."
+            }
+        }
     }
 
     LazyColumn(

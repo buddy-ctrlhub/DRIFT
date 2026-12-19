@@ -61,9 +61,8 @@ object DriftStore {
     fun retentionDays(context: Context): Int =
         get(context, KEY_RETENTION_DAYS)?.toIntOrNull()?.coerceIn(1, 365) ?: DEFAULT_RETENTION_DAYS
 
-    fun setRetentionDays(context: Context, days: Int) {
+    fun setRetentionDays(context: Context, days: Int): Boolean =
         set(context, KEY_RETENTION_DAYS, days.coerceIn(1, 365).toString())
-    }
 
     fun palette(context: Context): String = get(context, KEY_PALETTE) ?: "mond"
 
