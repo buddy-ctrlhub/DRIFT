@@ -74,6 +74,7 @@ import com.alaaalali.drift.ui.theme.MonoMicro
 import java.util.UUID
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -98,7 +99,11 @@ fun AlarmScreen(
         val p = notifPerm ?: return
         if (notifAsked || ContextCompat.checkSelfPermission(ctx, p) == PackageManager.PERMISSION_GRANTED) return
         notifAsked = true
-        notifLauncher.launch(p)
+        try {
+            notifLauncher.launch(p)
+        } catch (_: Throwable) {
+            // The screen may already be gone when a queued save finishes.
+        }
     }
 
     var resumeTick by remember { mutableIntStateOf(0) }
@@ -150,11 +155,24 @@ fun AlarmScreen(
 
     val saveMutex = remember { Mutex() }
     fun queueEdit(edit: AlarmEdit, afterSave: () -> Unit = {}) {
+        // A snooze belongs to the old setting: disabling or editing drops it.
+        val snoozeId = when (edit) {
+            is AlarmEdit.Toggle -> edit.id.takeIf { !edit.enabled }
+            is AlarmEdit.Upsert -> edit.alarm.id
+            is AlarmEdit.Delete -> null // cancelAlarm() in afterSave drops it
+        }
         scope.launch {
             // Serialised and applied to the list as it is now, not as it was composed:
             // a second tap must build on the first save instead of overwriting it.
             saveMutex.withLock {
-                if (apply(Alarms.applyEdit(alarms, edit))) afterSave()
+                // Not cancellable: leaving the screen mid-save must not leave the new
+                // list stored but the alarms unarmed.
+                withContext(NonCancellable) {
+                    if (apply(Alarms.applyEdit(alarms, edit))) {
+                        if (snoozeId != null) AlarmScheduler.cancelSnooze(ctx, snoozeId)
+                        afterSave()
+                    }
+                }
             }
         }
     }

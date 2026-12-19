@@ -115,6 +115,12 @@ object AlarmScheduler {
         am.cancel(snoozeIntent(context, alarmId))
     }
 
+    /** Drops a pending snooze; the user disabled, edited or deleted that alarm. */
+    fun cancelSnooze(context: Context, alarmId: String) {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        am.cancel(snoozeIntent(context, alarmId))
+    }
+
     fun cancel(context: Context) {
         val all = DriftStore.alarms(context) ?: return
         for (a in all) cancelAlarm(context, a.id)
