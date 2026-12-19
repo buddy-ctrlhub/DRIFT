@@ -1,6 +1,7 @@
 package com.alaaalali.drift.ui
 
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -14,6 +15,25 @@ fun fmtTime(ms: Long): String = SimpleDateFormat("HH:mm", Locale.getDefault()).f
 fun fmtDate(ms: Long): String = SimpleDateFormat("dd.MM.", Locale.getDefault()).format(Date(ms))
 
 fun fmtDateTime(ms: Long): String = SimpleDateFormat("dd.MM., HH:mm", Locale.getDefault()).format(Date(ms))
+
+private val WeekdaysShort = arrayOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
+
+fun fmtWeekdayShort(ms: Long): String {
+    val day = Calendar.getInstance().apply { timeInMillis = ms }.get(Calendar.DAY_OF_WEEK)
+    return WeekdaysShort[(day + 5) % 7]
+}
+
+/**
+ * One axis label per day: the short date, replaced by weekday plus start time
+ * when the same date appears more than once, so labels stay distinguishable.
+ */
+fun chartDayLabels(daysMs: List<Long>): List<String> {
+    val dates = daysMs.map { fmtDate(it) }
+    val repeated = dates.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+    return daysMs.mapIndexed { i, ms ->
+        if (dates[i] in repeated) "${fmtWeekdayShort(ms)}\n${fmtTime(ms)}" else dates[i]
+    }
+}
 
 /** "1 Std 5 Min", "42 Min" or "< 1 Min". */
 fun fmtDurationMs(ms: Long): String {

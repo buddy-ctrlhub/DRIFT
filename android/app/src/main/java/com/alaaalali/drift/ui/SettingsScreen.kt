@@ -18,10 +18,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -35,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -98,6 +102,7 @@ fun SettingsScreen(
 
     var retention by remember { mutableStateOf(DriftStore.retentionDays(ctx)) }
     var palette by remember { mutableStateOf(DriftStore.palette(ctx)) }
+    var ambientFx by remember { mutableStateOf(ambientFxEnabled(ctx)) }
     var cleanupMsg by remember { mutableStateOf<String?>(null) }
     var cleanupBusy by remember { mutableStateOf(false) }
     var showDeleteAll by remember { mutableStateOf(false) }
@@ -172,6 +177,42 @@ fun SettingsScreen(
                             if (row.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
+                }
+            }
+        }
+
+        item {
+            SectionCard(title = "Darstellung") {
+                val setAmbient: (Boolean) -> Unit = { on ->
+                    ambientFx = on
+                    DriftStore.set(ctx, KEY_AMBIENT_FX, if (on) "1" else "0")
+                }
+                Row(
+                    Modifier.fillMaxWidth().toggleable(value = ambientFx, role = Role.Switch, onValueChange = setAmbient),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "Ruhige Effekte",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = DriftText,
+                        )
+                        Text(
+                            "Ambient-Licht auf der Startseite.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = DriftTextMuted,
+                        )
+                    }
+                    Switch(
+                        checked = ambientFx,
+                        onCheckedChange = null,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = DriftBg,
+                            checkedTrackColor = DriftAccent,
+                            uncheckedThumbColor = DriftTextMuted,
+                            uncheckedTrackColor = DriftSurface2,
+                        ),
+                    )
                 }
             }
         }

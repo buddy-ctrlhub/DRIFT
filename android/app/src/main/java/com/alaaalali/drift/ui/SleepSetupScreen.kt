@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftDanger
@@ -61,9 +60,11 @@ fun SleepSetupScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(40.dp))
+        DriftWordmark()
+        Spacer(Modifier.height(6.dp))
         Text(
             text = "Nacht vorbereiten",
-            style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = (-0.04f).em),
+            style = MaterialTheme.typography.headlineMedium,
             color = DriftText,
         )
         Spacer(Modifier.height(8.dp))

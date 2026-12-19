@@ -1,7 +1,10 @@
 package com.alaaalali.drift.ui
 
+import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
@@ -9,6 +12,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,15 +44,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.alaaalali.drift.data.DriftStore
+import com.alaaalali.drift.ui.theme.ActiveSpaltPalette
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftDanger
 import com.alaaalali.drift.ui.theme.DriftMono
@@ -68,6 +79,40 @@ fun eventTypeColor(type: String): Color = when (type) {
 private const val HairlineAlpha = 0.24f
 private const val SurfaceAlpha = 0.05f
 private val PillShape = RoundedCornerShape(percent = 50)
+
+/** Shared settings key for the optional ambient light; default is on. */
+const val KEY_AMBIENT_FX = "ambient_fx"
+
+fun ambientFxEnabled(context: Context): Boolean = DriftStore.get(context, KEY_AMBIENT_FX) != "0"
+
+/**
+ * Press feedback for tappable surfaces: .97 scale in 120ms ease-out.
+ * Compose shortens the duration itself when animations are turned off (MotionDurationScale).
+ */
+@Composable
+fun Modifier.pressScale(interaction: MutableInteractionSource): Modifier {
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = tween(durationMillis = 120, easing = EaseOut),
+        label = "pressScale",
+    )
+    return graphicsLayer { scaleX = scale; scaleY = scale }
+}
+
+/** Type-only brand mark: mono, uppercase, wide tracking. No logo image. */
+@Composable
+fun DriftWordmark(modifier: Modifier = Modifier, color: Color = ActiveSpaltPalette.clock) {
+    Text(
+        "DRIFT",
+        modifier = modifier,
+        fontFamily = DriftMono,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        letterSpacing = 0.2f.em,
+        color = color,
+    )
+}
 
 @Composable
 fun BackRow(onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
@@ -116,13 +161,23 @@ fun DriftPrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
+        interactionSource = interaction,
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).pressScale(interaction),
         shape = PillShape,
         color = DriftAccent.copy(alpha = SurfaceAlpha),
-        border = BorderStroke(1.dp, DriftAccent.copy(alpha = if (enabled) 0.42f else HairlineAlpha)),
+        border = BorderStroke(
+            1.dp,
+            DriftAccent.copy(alpha = when {
+                !enabled -> HairlineAlpha
+                focused -> 0.85f
+                else -> 0.42f
+            }),
+        ),
     ) {
         Box(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
@@ -147,13 +202,16 @@ fun DriftSecondaryButton(
     danger: Boolean = false,
 ) {
     val tint = if (danger) DriftDanger else DriftTextMuted
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
+        interactionSource = interaction,
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).pressScale(interaction),
         shape = PillShape,
         color = Color.Transparent,
-        border = BorderStroke(1.dp, tint.copy(alpha = HairlineAlpha)),
+        border = BorderStroke(1.dp, tint.copy(alpha = if (focused) 0.75f else HairlineAlpha)),
     ) {
         Box(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
@@ -210,10 +268,12 @@ fun StepperRow(
 
 @Composable
 private fun StepButton(sign: String, enabled: Boolean, description: String, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.size(48.dp).semantics { contentDescription = description },
+        interactionSource = interaction,
+        modifier = Modifier.size(48.dp).pressScale(interaction).semantics { contentDescription = description },
         shape = CircleShape,
         color = Color.Transparent,
         border = BorderStroke(1.dp, DriftAccent.copy(alpha = if (enabled) HairlineAlpha else 0.12f)),
@@ -287,7 +347,7 @@ fun InfoDot(text: String, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(16.dp).border(1.dp, DriftTextMuted, CircleShape),
+            Modifier.size(14.dp).border(1.dp, DriftTextMuted.copy(alpha = 0.55f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -328,27 +388,47 @@ fun InfoDot(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun StatTile(label: String, value: String, sub: String? = null, modifier: Modifier = Modifier) {
     Column(modifier.heightIn(min = 56.dp), verticalArrangement = Arrangement.Center) {
-        Text(label.uppercase(), style = MonoMicro, color = DriftTextMuted)
+        Text(
+            label.uppercase(),
+            style = MonoMicro,
+            color = DriftTextMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         Spacer(Modifier.height(2.dp))
-        Text(value, style = MaterialTheme.typography.bodyLarge, color = DriftText)
+        Text(
+            value,
+            style = MaterialTheme.typography.titleLarge,
+            color = DriftText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         if (sub != null) {
-            Text(sub, style = MonoMicro, color = DriftTextMuted)
+            Text(
+                sub,
+                style = MonoMicro,
+                color = DriftTextMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
 
-/** Consistent screen scaffold: dark background, horizontal padding, scrollable body. */
+/** Consistent screen title: DRIFT wordmark, title, optional subtitle. */
 @Composable
 fun DriftScreenTitle(title: String, subtitle: String? = null) {
     Column(Modifier.fillMaxWidth()) {
+        DriftWordmark()
+        Spacer(Modifier.height(6.dp))
         Text(
             title,
-            style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = (-0.04f).em),
+            style = MaterialTheme.typography.headlineMedium,
             color = DriftText,
         )
         if (subtitle != null) {
             Spacer(Modifier.height(4.dp))
-            Text(subtitle, style = MonoMicro, color = DriftTextMuted)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
         }
     }
 }

@@ -14,6 +14,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -563,12 +565,15 @@ private fun AlarmEditor(
 
 @Composable
 private fun DayChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     Surface(
         onClick = onClick,
+        interactionSource = interaction,
         shape = RoundedCornerShape(50),
         color = if (selected) DriftAccent else DriftSurface2,
-        border = if (selected) null else BorderStroke(1.dp, DriftAccentDim),
-        modifier = Modifier.heightIn(min = 48.dp),
+        border = if (selected) null else BorderStroke(1.dp, if (focused) DriftAccent else DriftAccentDim),
+        modifier = Modifier.heightIn(min = 48.dp).pressScale(interaction),
     ) {
         Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
             Text(

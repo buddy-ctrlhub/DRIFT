@@ -216,7 +216,7 @@ fun ReportScreen(
                 SectionCard(title = "Zusammenfassung") {
                     Text(
                         fmtDurationMs(dur),
-                        style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = (-0.04f).em),
+                        style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = (-0.03f).em),
                         color = DriftText,
                     )
                     Text("AUFNAHMEDAUER", style = MonoLabel, color = DriftTextMuted)
@@ -295,7 +295,7 @@ fun ReportScreen(
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "Marker antippen zum Abspielen · Zeiten relativ zum Aufnahmebeginn",
-                            style = MonoMicro,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
                         )
                     }
@@ -314,7 +314,7 @@ fun ReportScreen(
                         Spacer(Modifier.height(4.dp))
                         Text(
                             "Schlafphasen von Health Connect (gelesen, nicht geschätzt)",
-                            style = MonoMicro,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
                         )
                     }
@@ -536,12 +536,12 @@ private fun HealthSection(health: HealthNight?, loading: Boolean, onRequestHealt
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Hinweis: Health-Connect-Daten sind keine medizinische Diagnose.",
-                    style = MonoMicro,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = DriftTextMuted,
                 )
                 if (loading) {
                     Spacer(Modifier.height(6.dp))
-                    Text("Wird aktualisiert …", style = MonoMicro, color = DriftTextMuted)
+                    Text("Wird aktualisiert …", style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
                 }
             }
         }

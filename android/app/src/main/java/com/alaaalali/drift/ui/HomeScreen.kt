@@ -10,8 +10,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +49,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import com.alaaalali.drift.R
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.UiNight
+import com.alaaalali.drift.ui.theme.DriftDisplay
 import com.alaaalali.drift.ui.theme.SpaltPalette
 import com.alaaalali.drift.ui.theme.spaltPalette
 import java.time.LocalTime
@@ -77,6 +79,7 @@ fun HomeScreen(
 ) {
     val ctx = LocalContext.current
     val palette = com.alaaalali.drift.ui.theme.ActiveSpaltPalette
+    val ambient = remember { ambientFxEnabled(ctx) }
     val alarm = remember { DriftStore.alarmsOrEmpty(ctx).let { list -> list.firstOrNull { it.enabled } ?: list.firstOrNull() } }
 
     var now by remember { mutableStateOf(LocalTime.now()) }
@@ -99,16 +102,18 @@ fun HomeScreen(
     val mono = FontFamily(Font(R.font.ibm_plex_mono))
 
     // Ruhiges Atmen: CSS slitPulse 5.4s / glowPulse 6.4s, alternate, ease-in-out.
+    // Bei „Ruhige Effekte“ aus bleibt das Licht statisch, ohne Glow-Radials.
     val breath by rememberInfiniteTransition(label = "breath").animateFloat(
         initialValue = 0.74f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(5400, easing = EaseInOut), RepeatMode.Reverse),
         label = "slitPulse",
     )
+    val lightBreath = if (ambient) breath else 0.8f
 
     Box(Modifier.fillMaxSize().background(palette.bg)) {
-        SpaltAmbient(palette = palette, breath = breath)
-        SpaltLight(palette = palette, breath = breath)
+        if (ambient) SpaltAmbient(palette = palette, breath = breath)
+        SpaltLight(palette = palette, breath = lightBreath)
 
         Column(
             modifier = Modifier
@@ -118,8 +123,8 @@ fun HomeScreen(
         ) {
             // .top
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TopLabel("DRIFT", sans, palette.dim)
-                TopLabel(batteryPct?.let { "AKKU $it%" } ?: "AKKU", sans, palette.kick)
+                DriftWordmark(color = palette.clock)
+                TopLabel(batteryPct?.let { "AKKU $it%" } ?: "AKKU", mono, palette.kick)
             }
 
             // .main
@@ -131,12 +136,11 @@ fun HomeScreen(
                 Text("Gute Nacht", fontFamily = sans, fontSize = EM.sp, color = palette.kick)
                 Text(
                     clockText,
-                    fontFamily = sans,
-                    fontSize = (4f * EM).sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = (-0.04f * 4f * EM).sp,
+                    style = DriftDisplay.copy(
+                        fontSize = (4f * EM).sp,
+                        shadow = Shadow(palette.rgb2.copy(alpha = 0.3f), Offset(0f, 0f), 1.1f * EM),
+                    ),
                     color = palette.clock,
-                    style = TextStyle(shadow = Shadow(palette.rgb2.copy(alpha = 0.3f), Offset(0f, 0f), 1.1f * EM)),
                 )
                 VoiceWave(palette = palette)
                 Text(
@@ -198,8 +202,8 @@ private fun TopLabel(text: String, font: FontFamily, color: Color) {
         text,
         fontFamily = font,
         fontSize = (0.54f * EM).sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = (0.22f * EM * 0.54f).sp,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = (0.14f * EM * 0.54f).sp,
         color = color,
     )
 }
@@ -256,9 +260,11 @@ private fun VoiceWave(palette: SpaltPalette) {
 
 @Composable
 private fun TorchCta(palette: SpaltPalette, mono: FontFamily, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height((3f * EM).dp),
+        interactionSource = interaction,
+        modifier = Modifier.fillMaxWidth().height((3f * EM).dp).pressScale(interaction),
         shape = RoundedCornerShape(percent = 50),
         color = palette.rgb.copy(alpha = 0.05f),
         border = BorderStroke(1.dp, palette.rgb.copy(alpha = 0.42f)),
@@ -336,6 +342,7 @@ private fun Stat(
 
 @Composable
 private fun NavItem(label: String, palette: SpaltPalette, mono: FontFamily, on: Boolean = false, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             label,
@@ -345,8 +352,14 @@ private fun NavItem(label: String, palette: SpaltPalette, mono: FontFamily, on: 
             letterSpacing = (0.14f * EM * 0.54f).sp,
             color = if (on) palette.clock else palette.nav,
             modifier = Modifier
-                .padding(horizontal = 8.dp, vertical = 6.dp)
-                .clickable(role = Role.Button, onClick = onClick),
+                .padding(horizontal = 8.dp, vertical = 14.dp)
+                .pressScale(interaction)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = LocalIndication.current,
+                    role = Role.Button,
+                    onClick = onClick,
+                ),
         )
         Box(
             Modifier
