@@ -57,6 +57,9 @@ import com.alaaalali.drift.ui.theme.DriftSurface2
 import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
 import java.util.UUID
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun AlarmScreen(
@@ -75,7 +78,10 @@ fun AlarmScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
 
-    var alarms by remember(resumeTick) { mutableStateOf(DriftStore.alarms(ctx)) }
+    var alarms by remember { mutableStateOf<List<Alarm>>(emptyList()) }
+    LaunchedEffect(resumeTick) {
+        alarms = withContext(Dispatchers.IO) { DriftStore.alarms(ctx) }
+    }
     var draft by remember { mutableStateOf<Alarm?>(null) }
     var pendingDelete by remember { mutableStateOf<Alarm?>(null) }
 
@@ -86,7 +92,11 @@ fun AlarmScreen(
     }
 
     val hcAvailable = remember(resumeTick) { HealthReader.available(ctx) }
-    val smartCapable = remember(resumeTick, healthRefreshKey) { AlarmScheduler.smartCapable(ctx) }
+    // Health-Connect-IPC darf nie den Main-Thread blockieren (ANR), darum auf IO.
+    var smartCapable by remember(resumeTick, healthRefreshKey) { mutableStateOf(false) }
+    LaunchedEffect(resumeTick, healthRefreshKey) {
+        smartCapable = withContext(Dispatchers.IO) { AlarmScheduler.smartCapable(ctx) }
+    }
     val exactOk = remember(resumeTick) {
         try {
             val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager

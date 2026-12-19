@@ -1,24 +1,33 @@
 # DRIFT
 
-Lokale Android-Schlaf-App (Privacy-first): Nachtaufnahme (Foreground-Service), Event-Erkennung (Schnarchen/Sprechen/Geräusch), lokale Whisper-Transkription (DE, on-device), Health-Connect-Lesepfad (ehrlicher Fallback wenn nicht verfügbar), Smart-Wecker (Fenster + Spätestens-Zeit), Trends/Notizen/Export/Löschen/Retention.
+Schlaf ruhig aufnehmen. Alles bleibt auf deinem Gerät.
 
-## Build (Windows, Git Bash)
+DRIFT ist eine Android-App, die in der Nacht zuhört und am Morgen zeigt, was war: Schnarchen, Sprechen, Geräusche – eingeordnet, nicht bewertet. Kein Konto, keine Cloud, kein Upload.
 
-Voraussetzungen: Android SDK + NDK 26.3.11579264, JDK 17, Rust (arch64-linux-android), CMake/Ninja (SDK), cargo-ndk.
+## Was die App macht
 
-``bash
-export ANDROID_HOME="C:\Users\Alaa/android-sdk"
-export ANDROID_NDK_HOME="/ndk/26.3.11579264"
-export JAVA_HOME="C:\Users\Alaa/.drift-tc/jdk17"
-export PATH="/bin:C:\Users\Alaa/.cargo/bin:"
-bash scripts/build-android.sh
-``
+- **Aufnehmen** – ein Tipp auf „Schlafen", ein Tipp auf „Stopp". Statt stundenlanger Rohaufnahmen speichert DRIFT nur kurze Event-Clips.
+- **Mehrere Wecker** – pro Tag, mit Tagen (Mo–Fr, Sa–So, täglich, einmal), Fenster 10/20/30 Min, An/Aus, Löschen.
+- **Smart wecken** – wenn Health Connect frische Schlafphasen liefert: wecken im Leichtschlaf. Ohne Signal: ehrlich zur Spätestens-Zeit.
+- **Trends** – wie sich die Nächte über Wochen verhalten.
+- **Licht** – ein Spalt Licht in sechs Farben; die Wahl bleibt gespeichert.
 
-uild-android.sh baut bei Bedarf den whisper.cpp-Android-Shim (scripts/build-whisper.sh) und lädt das lokale Whisper-Modell (scripts/fetch-whisper-model.sh, ggml-base-q5_1.bin, nicht committed) nach ndroid/app/src/main/assets/models/.
+## Privat by design
 
-## Hinweise
+Alles liegt lokal auf dem Gerät. Health Connect wird nur gelesen, nie geschrieben. Aufbewahrung ist einstellbar, „Alle Daten löschen" entfernt alles auf Knopfdruck.
 
-- Alles lokal, kein Konto/Cloud/Upload. Health Connect wird nur gelesen.
-- Health Connect muss auf dem Gerät installiert/verfügbar sein; sonst zeigt DRIFT „nicht verfügbar“ und der Wecker nutzt die Spätestens-Zeit.
-- Transkripte sind Best-Effort; unsichere Clips werden als „unklar“ markiert.
-- Debug-APK: ndroid/app/build/outputs/apk/debug/app-debug.apk.
+Das gilt auch für diese App selbst: Es gibt keinen Server, an den irgendetwas gehen könnte.
+
+## Status
+
+Testversion 1.0.0 – wird gerade an Freunde zum Ausprobieren verteilt.
+
+## Installieren
+
+1. APK herunterladen (Website-Link folgt)
+2. „Unbekannte Apps installieren" für den Browser erlauben
+3. Installieren
+
+## Feedback
+
+Was war unklar, was hat genervt, was fehlte? Jede ehrliche Rückmeldung ist willkommen.

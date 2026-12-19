@@ -14,6 +14,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -367,26 +368,7 @@ private fun NavItem(label: String, palette: SpaltPalette, mono: FontFamily, on: 
             color = if (on) palette.clock else palette.nav,
             modifier = Modifier
                 .padding(horizontal = 8.dp, vertical = 6.dp)
-                .semantics {
-                    role = Role.Button
-                    onClick(label = "öffnen") {
-                        onClick()
-                        true
-                    }
-                }
-                .pointerInput(onClick) {
-                    awaitEachGesture {
-                        awaitFirstDown().consume()
-                        do {
-                            val ev = awaitPointerEvent()
-                            val ch = ev.changes.firstOrNull() ?: break
-                            if (!ch.pressed) {
-                                onClick()
-                                break
-                            }
-                        } while (true)
-                    }
-                },
+                .clickable(role = Role.Button, onClick = onClick),
         )
         Box(
             Modifier
