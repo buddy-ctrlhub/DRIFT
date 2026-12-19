@@ -13,8 +13,19 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -25,7 +36,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.health.connect.client.PermissionController
@@ -154,18 +167,31 @@ private fun DriftApp(repo: DriftRepository) {
 
     Box(Modifier.fillMaxSize().background(DriftBg).systemBarsPadding()) {
         val s = state
-        if (s is HomeUiState.Recording) {
-            RecordingScreen(
-                elapsedLabel = elapsed,
-                onStop = {
-                    scope.launch {
-                        repo.stop()
-                        RecordingService.stop(ctx)
-                    }
-                    route = "home"
-                },
-            )
-        } else {
+        Column(Modifier.fillMaxSize()) {
+            // Aufnahme läuft: kompakte Leiste statt Vollbild-Sperre – alles bleibt bedienbar.
+            if (s is HomeUiState.Recording) {
+                Row(
+                    Modifier.fillMaxWidth().background(com.alaaalali.drift.ui.theme.DriftSurface2).padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(8.dp).background(com.alaaalali.drift.ui.theme.DriftAccent, CircleShape))
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        "Aufnahme · $elapsed",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = com.alaaalali.drift.ui.theme.DriftText,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = {
+                        scope.launch {
+                            repo.stop()
+                            RecordingService.stop(ctx)
+                        }
+                        route = "home"
+                    }) { Text("Stopp", color = com.alaaalali.drift.ui.theme.DriftDanger) }
+                }
+            }
+            Box(Modifier.weight(1f)) {
             when (route) {
                 "report" -> {
                     val id = nightId
@@ -238,6 +264,7 @@ private fun DriftApp(repo: DriftRepository) {
                     onAlarm = { route = "alarm" },
                     onSettings = { route = "settings" },
                 )
+            }
             }
         }
     }
