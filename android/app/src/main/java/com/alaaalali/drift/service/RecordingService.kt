@@ -78,40 +78,48 @@ class RecordingService : Service() {
                 // may already be recording (started by the UI); proceed to capture
             }
 
-            val sampleRate = 16000
-            val minBuf = AudioRecord.getMinBufferSize(
-                sampleRate,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT
-            )
-            val bufSize = maxOf(minBuf, sampleRate / 2) // >= 0.5s
-            val recorder = AudioRecord(
-                MediaRecorder.AudioSource.MIC,
-                sampleRate,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT,
-                bufSize
-            )
-            audioRecord = recorder
-            val buf = ShortArray(3200) // 200ms chunks
             try {
-                recorder.startRecording()
-                while (isActive) {
-                    val n = recorder.read(buf, 0, buf.size)
-                    if (n > 0) {
-                        try {
-                            feedPcm(buf.copyOf(n).toList())
-                        } catch (_: Throwable) {
-                            // keep recording loop alive; core decides
+                val sampleRate = 16000
+                val minBuf = AudioRecord.getMinBufferSize(
+                    sampleRate,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT
+                )
+                val bufSize = maxOf(minBuf, sampleRate / 2) // >= 0.5s
+                val recorder = AudioRecord(
+                    MediaRecorder.AudioSource.MIC,
+                    sampleRate,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                    bufSize
+                )
+                audioRecord = recorder
+                val buf = ShortArray(3200) // 200ms chunks
+                try {
+                    recorder.startRecording()
+                    while (isActive) {
+                        val n = recorder.read(buf, 0, buf.size)
+                        if (n < 0) break // mic lost / audio server died: stop instead of spinning
+                        if (n > 0) {
+                            try {
+                                feedPcm(buf.copyOf(n).toList())
+                            } catch (_: Throwable) {
+                                // keep recording loop alive; core decides
+                            }
                         }
                     }
+                } finally {
+                    try { recorder.stop() } catch (_: Throwable) {}
+                    try { recorder.release() } catch (_: Throwable) {}
+                    audioRecord = null
                 }
             } catch (_: Throwable) {
-                // recording failed; service will stop below
-            } finally {
-                try { recorder.stop() } catch (_: Throwable) {}
-                try { recorder.release() } catch (_: Throwable) {}
-                audioRecord = null
+                // creation/start failed; shut down below instead of leaving a zombie service
+            }
+            // Unexpected end (not a deliberate stop): end the session and the service.
+            if (isActive) {
+                try { stopSession() } catch (_: Throwable) {}
+                failAndStop()
             }
         }
     }

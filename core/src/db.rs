@@ -189,12 +189,10 @@ pub fn enforce_retention(conn: &Connection, clips_dir: &Path, keep_days: i64) ->
     let cutoff = (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis() as i64) - keep_days * 24 * 60 * 60 * 1000;
     let mut stmt = conn.prepare("SELECT id FROM session WHERE started_at_ms < ?1")?;
     let ids: Vec<String> = stmt.query_map(params![cutoff], |r| r.get(0))?.filter_map(|r| r.ok()).collect();
+    drop(stmt);
     for id in &ids {
-        conn.execute("DELETE FROM transcript WHERE event_id IN (SELECT id FROM event WHERE session_id=?1)", params![id])?;
-        conn.execute("DELETE FROM event WHERE session_id=?1", params![id])?;
-        conn.execute("DELETE FROM session WHERE id=?1", params![id])?;
-        let dir = clips_dir.join(id);
-        if dir.exists() { let _ = std::fs::remove_dir_all(dir); }
+        // Same transactional delete as an explicit one: no half-deleted night on a crash.
+        delete_session(conn, clips_dir, id)?;
     }
     Ok(ids.len())
 }
@@ -220,5 +218,19 @@ mod tests {
         let conn = open(Path::new(":memory:")).unwrap();
         let timeout: i64 = conn.query_row("PRAGMA busy_timeout", [], |r| r.get(0)).unwrap();
         assert_eq!(timeout, 5000);
+    }
+
+    #[test]
+    fn retention_deletes_a_night_with_events_and_transcripts() {
+        let conn = open(Path::new(":memory:")).unwrap();
+        conn.execute("INSERT INTO session (id, started_at_ms, status) VALUES ('old', 1, 'done')", []).unwrap();
+        conn.execute("INSERT INTO event (id, session_id, type, t_start_ms, t_end_ms) VALUES ('e1', 'old', 'snore', 0, 1)", []).unwrap();
+        conn.execute("INSERT INTO transcript (event_id, text, lang, confidence, status) VALUES ('e1', 'x', 'de', 0.5, 'ok')", []).unwrap();
+        let clips = tempfile::tempdir().unwrap();
+        assert_eq!(enforce_retention(&conn, clips.path(), 1).unwrap(), 1);
+        for table in ["session", "event", "transcript"] {
+            let n: i64 = conn.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0)).unwrap();
+            assert_eq!(n, 0, "{table} not empty");
+        }
     }
 }

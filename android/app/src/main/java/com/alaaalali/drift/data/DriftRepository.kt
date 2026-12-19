@@ -52,10 +52,17 @@ class DriftRepository(private val appContext: Context) {
     }
     private var initialized = false
 
+    /** Restored screens can run before init(); the Rust engine must exist first. */
+    @Synchronized
+    private fun ensureInit() {
+        if (initialized) return
+        driftInit(dataDir)
+        initialized = true
+    }
+
     suspend fun init() = withContext(Dispatchers.IO) {
         try {
-            driftInit(dataDir)
-            initialized = true
+            ensureInit()
             copyModelIfNeeded()
             try {
                 enforceRetention(DriftStore.retentionDays(appContext).toLong())
@@ -94,6 +101,7 @@ class DriftRepository(private val appContext: Context) {
 
     suspend fun refresh() = withContext(Dispatchers.IO) {
         try {
+            ensureInit()
             when (val s = currentStatus()) {
                 is EngineStatus.Recording -> _state.value = HomeUiState.Recording(s.sessionId, s.startedAtMs)
                 is EngineStatus.Stopping -> { /* keep */ }
@@ -109,10 +117,7 @@ class DriftRepository(private val appContext: Context) {
 
     suspend fun start(): Result<String> = withContext(Dispatchers.IO) {
         try {
-            if (!initialized) {
-                driftInit(dataDir)
-                initialized = true
-            }
+            ensureInit()
             val id = startSession()
             val s = currentStatus()
             if (s is EngineStatus.Recording) {
@@ -145,6 +150,7 @@ class DriftRepository(private val appContext: Context) {
 
     suspend fun events(sessionId: String): Result<List<UiEvent>> = withContext(Dispatchers.IO) {
         try {
+            ensureInit()
             Result.success(listEvents(sessionId).map { it.toUi() })
         } catch (e: Throwable) {
             Result.failure(e)
@@ -153,6 +159,7 @@ class DriftRepository(private val appContext: Context) {
 
     suspend fun nightList(): Result<List<UiNight>> = withContext(Dispatchers.IO) {
         try {
+            ensureInit()
             Result.success(listSessionOverviews().map { it.toUi() })
         } catch (e: Throwable) {
             Result.failure(e)
@@ -161,6 +168,7 @@ class DriftRepository(private val appContext: Context) {
 
     suspend fun overview(sessionId: String): UiNight? = withContext(Dispatchers.IO) {
         try {
+            ensureInit()
             listSessionOverviews().firstOrNull { it.id == sessionId }?.toUi()
         } catch (_: Throwable) {
             null

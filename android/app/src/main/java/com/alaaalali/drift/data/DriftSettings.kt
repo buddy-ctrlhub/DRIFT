@@ -49,6 +49,12 @@ object DriftStore {
         }
     }
 
+    /** Like [get], but a failed DB call throws instead of looking like a missing key. */
+    private fun getStrict(context: Context, key: String): String? {
+        check(ensureInit(context)) { "Store nicht verfügbar" }
+        return getSetting(key)
+    }
+
     fun retentionDays(context: Context): Int =
         get(context, KEY_RETENTION_DAYS)?.toIntOrNull()?.coerceIn(1, 365) ?: DEFAULT_RETENTION_DAYS
 
@@ -65,7 +71,12 @@ object DriftStore {
     /** All alarms, never null. Migrates the old single alarm on first read. */
     @Synchronized
     fun alarms(context: Context): List<Alarm> {
-        val raw = get(context, KEY_ALARMS)
+        val raw = try {
+            getStrict(context, KEY_ALARMS)
+        } catch (_: Throwable) {
+            // A failed read must not look like "no alarms": migration would overwrite the real list.
+            return emptyList()
+        }
         if (raw != null) {
             val decoded = Alarms.decodeOrNull(raw)
             if (decoded == null) {
@@ -75,7 +86,11 @@ object DriftStore {
             }
             return decoded
         }
-        val migrated = readLegacyAlarm(context)
+        val migrated = try {
+            readLegacyAlarm(context)
+        } catch (_: Throwable) {
+            return emptyList()
+        }
         set(context, KEY_ALARMS, Alarms.encode(migrated))
         // Clear the old keys only after the new list is stored, so nothing is lost.
         LEGACY_ALARM_KEYS.forEach { set(context, it, "") }
@@ -87,13 +102,13 @@ object DriftStore {
     }
 
     private fun readLegacyAlarm(context: Context): List<Alarm> {
-        if (LEGACY_ALARM_KEYS.none { get(context, it) != null }) return emptyList()
+        if (LEGACY_ALARM_KEYS.none { getStrict(context, it) != null }) return emptyList()
         return listOf(
             Alarms.fromLegacy(
-                enabled = get(context, LEGACY_ALARM_ENABLED) == "1",
-                startMinute = get(context, LEGACY_ALARM_START)?.toIntOrNull()?.coerceIn(0, 1439) ?: 390,
-                latestMinute = get(context, LEGACY_ALARM_LATEST)?.toIntOrNull()?.coerceIn(0, 1439) ?: 420,
-                smart = get(context, LEGACY_ALARM_SMART) != "0",
+                enabled = getStrict(context, LEGACY_ALARM_ENABLED) == "1",
+                startMinute = getStrict(context, LEGACY_ALARM_START)?.toIntOrNull()?.coerceIn(0, 1439) ?: 390,
+                latestMinute = getStrict(context, LEGACY_ALARM_LATEST)?.toIntOrNull()?.coerceIn(0, 1439) ?: 420,
+                smart = getStrict(context, LEGACY_ALARM_SMART) != "0",
             )
         )
     }

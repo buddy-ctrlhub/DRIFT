@@ -1,12 +1,16 @@
 package com.alaaalali.drift.ui
 
+import android.Manifest
 import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -76,6 +81,19 @@ fun AlarmScreen(
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
+
+    // No notification permission means no fallback surface if the alarm activity
+    // cannot start – the alarm could stay silent, so ask while the user is here.
+    val notifPerm = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null
+    var notifAsked by remember { mutableStateOf(false) }
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    fun ensureNotifPermission() {
+        val p = notifPerm ?: return
+        if (notifAsked || ContextCompat.checkSelfPermission(ctx, p) == PackageManager.PERMISSION_GRANTED) return
+        notifAsked = true
+        notifLauncher.launch(p)
+    }
+
     var resumeTick by remember { mutableIntStateOf(0) }
     DisposableEffect(lifecycleOwner) {
         val obs = LifecycleEventObserver { _, event ->
@@ -88,6 +106,7 @@ fun AlarmScreen(
     var alarms by remember { mutableStateOf<List<Alarm>>(emptyList()) }
     LaunchedEffect(resumeTick) {
         alarms = withContext(Dispatchers.IO) { DriftStore.alarms(ctx) }
+        if (alarms.any { it.enabled }) ensureNotifPermission()
     }
     var draft by remember { mutableStateOf<Alarm?>(null) }
     var pendingDelete by remember { mutableStateOf<Alarm?>(null) }
@@ -95,6 +114,7 @@ fun AlarmScreen(
     fun apply(next: List<Alarm>) {
         alarms = next
         DriftStore.saveAlarms(ctx, next)
+        if (next.any { it.enabled }) ensureNotifPermission()
         // Re-arming reads Health Connect: keep it off the main thread.
         scope.launch(Dispatchers.IO) { AlarmScheduler.scheduleNext(ctx) }
     }

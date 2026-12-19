@@ -18,8 +18,10 @@ sha256_of() {
   fi
 }
 
-if [ -f "$HOME/.drift-tc/$FILE" ]; then
-  cp -f "$HOME/.drift-tc/$FILE" "$DEST/$FILE"
+CACHED="$HOME/.drift-tc/$FILE"
+# Only trust the cache if it matches; a corrupt cached download would fail every build.
+if [ -f "$CACHED" ] && [ "$(sha256_of "$CACHED")" = "$SHA256" ]; then
+  cp -f "$CACHED" "$DEST/$FILE"
 else
   curl -L -s -o "$DEST/$FILE" "$URL"
 fi
