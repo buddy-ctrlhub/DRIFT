@@ -80,6 +80,8 @@ class AlarmActivity : ComponentActivity() {
         )
         reasonState.value = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: "Wecker"
         alarmIdState.value = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
+        // A cold-started alarm process has no palette in memory; restore the saved light colour.
+        com.alaaalali.drift.ui.theme.ActiveSpaltPalette = com.alaaalali.drift.ui.theme.spaltPalette(DriftStore.palette(this))
         startSound(DriftStore.alarmsOrEmpty(this).firstOrNull { it.id == alarmIdState.value }?.tone)
         setContent {
             DriftTheme {
