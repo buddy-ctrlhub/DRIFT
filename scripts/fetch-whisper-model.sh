@@ -23,7 +23,12 @@ CACHED="$HOME/.drift-tc/$FILE"
 if [ -f "$CACHED" ] && [ "$(sha256_of "$CACHED")" = "$SHA256" ]; then
   cp -f "$CACHED" "$DEST/$FILE"
 else
-  curl -L -s -o "$DEST/$FILE" "$URL"
+  # Download to .part: an interrupted curl must never look like a finished model
+  # (build-android.sh only checks that the final file exists).
+  PART="$DEST/$FILE.part"
+  rm -f "$PART"
+  curl -L -s -o "$PART" "$URL"
+  mv -f "$PART" "$DEST/$FILE"
 fi
 
 ACTUAL="$(sha256_of "$DEST/$FILE")"

@@ -197,7 +197,7 @@ pub fn delete_all(conn: &Connection, clips_dir: &Path) -> Result<(), rusqlite::E
 
 pub fn enforce_retention(conn: &Connection, clips_dir: &Path, keep_days: i64) -> Result<usize, rusqlite::Error> {
     let cutoff = (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis() as i64) - keep_days * 24 * 60 * 60 * 1000;
-    let mut stmt = conn.prepare("SELECT id FROM session WHERE started_at_ms < ?1")?;
+    let mut stmt = conn.prepare("SELECT id FROM session WHERE started_at_ms < ?1 AND status != 'recording'")?;
     let ids: Vec<String> = stmt.query_map(params![cutoff], |r| r.get(0))?.filter_map(|r| r.ok()).collect();
     drop(stmt);
     for id in &ids {
@@ -248,6 +248,17 @@ mod tests {
         let n: i64 = conn.query_row("SELECT COUNT(*) FROM transcript", [], |r| r.get(0)).unwrap();
         assert_eq!("hallo2", text);
         assert_eq!(1, n);
+    }
+
+    #[test]
+    fn retention_keeps_a_running_session() {
+        let conn = open(Path::new(":memory:")).unwrap();
+        conn.execute("INSERT INTO session (id, started_at_ms, status) VALUES ('live', 1, 'recording')", []).unwrap();
+        conn.execute("INSERT INTO session (id, started_at_ms, status) VALUES ('old', 1, 'done')", []).unwrap();
+        let clips = tempfile::tempdir().unwrap();
+        assert_eq!(enforce_retention(&conn, clips.path(), 1).unwrap(), 1);
+        let left: String = conn.query_row("SELECT id FROM session", [], |r| r.get(0)).unwrap();
+        assert_eq!("live", left, "a clock jump must never delete the night being recorded");
     }
 
     #[test]
