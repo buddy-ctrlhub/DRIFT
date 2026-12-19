@@ -92,7 +92,7 @@ fun HomeScreen(
 ) {
     val ctx = LocalContext.current
     val palette = remember { spaltPalette(DriftStore.palette(ctx)) }
-    val alarm = remember { DriftStore.alarmConfig(ctx) }
+    val alarm = remember { DriftStore.alarms(ctx).let { list -> list.firstOrNull { it.enabled } ?: list.firstOrNull() } }
 
     var now by remember { mutableStateOf(LocalTime.now()) }
     LaunchedEffect(Unit) {
@@ -155,7 +155,7 @@ fun HomeScreen(
                 )
                 VoiceWave(palette = palette)
                 Text(
-                    (if (alarm.enabled) "Weckerfenster · ${alarm.windowMinutes} Min" else "Kein Wecker").uppercase(),
+                    (if (alarm?.enabled == true) "Weckerfenster · ${alarm.windowMinutes} Min" else "Kein Wecker").uppercase(),
                     fontFamily = mono,
                     fontSize = (0.5f * EM).sp,
                     fontWeight = FontWeight.Medium,
@@ -189,7 +189,7 @@ fun HomeScreen(
                     palette = palette,
                     mono = mono,
                     sans = sans,
-                    alarmValue = if (alarm.enabled) fmtMinuteOfDay(alarm.latestMinute) else "aus",
+                    alarmValue = if (alarm?.enabled == true) fmtMinuteOfDay(alarm.latestMinute) else "aus",
                     nightValue = lastNight?.let { shortDuration(it.endedAtMs - it.startedAtMs) } ?: "–",
                     onAlarm = onAlarm,
                     onLastReport = onLastReport,

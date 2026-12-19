@@ -1,0 +1,179 @@
+package com.alaaalali.drift.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.util.Calendar
+
+class AlarmsTest {
+
+    private fun at(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =
+        Calendar.getInstance().apply {
+            clear()
+            set(year, month - 1, day, hour, minute, 0)
+        }.timeInMillis
+
+    private fun cal(ms: Long): Calendar = Calendar.getInstance().apply { timeInMillis = ms }
+
+    private fun alarm(
+        start: Int = 390,
+        window: Int = 20,
+        days: AlarmDays = AlarmDays.TAEGLICH,
+        enabled: Boolean = true,
+        smart: Boolean = true,
+    ) = Alarm(
+        id = "a1",
+        startMinute = start,
+        windowMinutes = window,
+        days = days,
+        tone = "chime",
+        enabled = enabled,
+        smart = smart,
+    )
+
+    // 2026-12-19 is a Saturday.
+    @Test
+    fun dailyUsesTodayWhenWindowIsAhead() {
+        val w = Alarms.nextWindow(alarm(), at(2026, 12, 19, 5, 0))
+        val c = cal(w.startMs)
+        assertEquals(19, c.get(Calendar.DAY_OF_MONTH))
+        assertEquals(6, c.get(Calendar.HOUR_OF_DAY))
+        assertEquals(30, c.get(Calendar.MINUTE))
+        assertEquals(20 * 60_000L, w.latestMs - w.startMs)
+    }
+
+    @Test
+    fun dailyKeepsWindowAtItsStart() {
+        val w = Alarms.nextWindow(alarm(), at(2026, 12, 19, 6, 30))
+        assertEquals(19, cal(w.startMs).get(Calendar.DAY_OF_MONTH))
+    }
+
+    @Test
+    fun dailyRollsOverWhenWindowIsOver() {
+        val w = Alarms.nextWindow(alarm(), at(2026, 12, 19, 7, 0))
+        val c = cal(w.startMs)
+        assertEquals(20, c.get(Calendar.DAY_OF_MONTH))
+        assertEquals(6, c.get(Calendar.HOUR_OF_DAY))
+    }
+
+    @Test
+    fun moFrSkipsTheWeekend() {
+        val w = Alarms.nextWindow(alarm(days = AlarmDays.MO_FR), at(2026, 12, 19, 8, 0))
+        val c = cal(w.startMs)
+        assertEquals(Calendar.MONDAY, c.get(Calendar.DAY_OF_WEEK))
+        assertEquals(21, c.get(Calendar.DAY_OF_MONTH))
+        assertEquals(6, c.get(Calendar.HOUR_OF_DAY))
+    }
+
+    @Test
+    fun saSoSkipsTheWeekdays() {
+        val w = Alarms.nextWindow(alarm(days = AlarmDays.SA_SO), at(2026, 12, 14, 8, 0))
+        val c = cal(w.startMs)
+        assertEquals(Calendar.SATURDAY, c.get(Calendar.DAY_OF_WEEK))
+        assertEquals(19, c.get(Calendar.DAY_OF_MONTH))
+    }
+
+    @Test
+    fun onceUsesTheNextOccurrenceWithoutDayMask() {
+        val w = Alarms.nextWindow(alarm(days = AlarmDays.EINMAL), at(2026, 12, 19, 8, 0))
+        val c = cal(w.startMs)
+        assertEquals(20, c.get(Calendar.DAY_OF_MONTH))
+        assertEquals(Calendar.SUNDAY, c.get(Calendar.DAY_OF_WEEK))
+    }
+
+    @Test
+    fun windowAcrossMidnightEndsOnTheNextDay() {
+        val w = Alarms.nextWindow(alarm(start = 23 * 60 + 50), at(2026, 12, 19, 23, 55))
+        val c = cal(w.latestMs)
+        assertEquals(20, c.get(Calendar.DAY_OF_MONTH))
+        assertEquals(0, c.get(Calendar.HOUR_OF_DAY))
+        assertEquals(10, c.get(Calendar.MINUTE))
+    }
+
+    @Test
+    fun windowAcrossMidnightIsStillFoundJustAfterMidnight() {
+        val w = Alarms.nextWindow(alarm(start = 23 * 60 + 50), at(2026, 12, 20, 0, 5))
+        val c = cal(w.startMs)
+        assertEquals(19, c.get(Calendar.DAY_OF_MONTH))
+        assertEquals(23, c.get(Calendar.HOUR_OF_DAY))
+        assertEquals(50, c.get(Calendar.MINUTE))
+    }
+
+    @Test
+    fun skipCurrentMovesToTheNextDay() {
+        val now = at(2026, 12, 19, 6, 35)
+        assertEquals(19, cal(Alarms.nextWindow(alarm(), now).startMs).get(Calendar.DAY_OF_MONTH))
+        assertEquals(20, cal(Alarms.nextWindow(alarm(), now, skipCurrent = true).startMs).get(Calendar.DAY_OF_MONTH))
+    }
+
+    @Test
+    fun latestMinuteWrapsAroundMidnight() {
+        assertEquals(10, Alarm(id = "x", startMinute = 1430, windowMinutes = 20).latestMinute)
+    }
+
+    @Test
+    fun normalizeWindowOnlyAllowsTenTwentyThirty() {
+        assertEquals(listOf(10, 20, 30), Alarms.WINDOWS)
+        assertEquals(10, Alarms.normalizeWindow(12))
+        assertEquals(20, Alarms.normalizeWindow(18))
+        assertEquals(30, Alarms.normalizeWindow(27))
+        for (m in -5..100) assertTrue(Alarms.normalizeWindow(m) in Alarms.WINDOWS)
+    }
+
+    @Test
+    fun encodeDecodeRoundtrip() {
+        val input = listOf(
+            alarm(),
+            Alarm(
+                id = "id-\"x\"",
+                startMinute = 1310,
+                windowMinutes = 30,
+                days = AlarmDays.SA_SO,
+                tone = "a\"b\\c\n",
+                enabled = false,
+                smart = false,
+            ),
+        )
+        assertEquals(input, Alarms.decode(Alarms.encode(input)))
+    }
+
+    @Test
+    fun decodeEmptyOrGarbageReturnsEmptyList() {
+        assertEquals(emptyList<Alarm>(), Alarms.decode(null))
+        assertEquals(emptyList<Alarm>(), Alarms.decode(""))
+        assertEquals(emptyList<Alarm>(), Alarms.decode("not json"))
+        assertEquals(emptyList<Alarm>(), Alarms.decode("{}"))
+        assertEquals(emptyList<Alarm>(), Alarms.decode("[1,2]"))
+        assertEquals(emptyList<Alarm>(), Alarms.decode("[{\"id\":\"x\",\"startMinute\":\"nope\"}]"))
+    }
+
+    @Test
+    fun decodeClampsAndDefaultsInvalidFields() {
+        val raw = "[{\"id\":\"x\",\"startMinute\":5000,\"windowMinutes\":25,\"days\":\"UNKNOWN\",\"enabled\":\"ja\"}]"
+        val a = Alarms.decode(raw).single()
+        assertEquals(1439, a.startMinute)
+        assertEquals(20, a.windowMinutes)
+        assertEquals(AlarmDays.TAEGLICH, a.days)
+        assertEquals("chime", a.tone)
+        assertTrue(a.enabled)
+        assertTrue(a.smart)
+    }
+
+    @Test
+    fun legacyMigrationMapsOneDailyAlarm() {
+        val a = Alarms.fromLegacy(enabled = true, startMinute = 390, latestMinute = 420, smart = false)
+        assertEquals(390, a.startMinute)
+        assertEquals(30, a.windowMinutes)
+        assertEquals(AlarmDays.TAEGLICH, a.days)
+        assertTrue(a.enabled)
+        assertEquals(false, a.smart)
+        assertTrue(a.id.isNotBlank())
+    }
+
+    @Test
+    fun legacyMigrationNormalisesZeroLengthWindow() {
+        val a = Alarms.fromLegacy(enabled = false, startMinute = 390, latestMinute = 390, smart = true)
+        assertEquals(30, a.windowMinutes)
+        assertEquals(false, a.enabled)
+    }
+}

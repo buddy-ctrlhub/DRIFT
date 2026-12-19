@@ -5,29 +5,19 @@ import uniffi.drift_core.driftInit
 import uniffi.drift_core.getSetting
 import uniffi.drift_core.setSetting
 
-data class AlarmConfig(
-    val enabled: Boolean = false,
-    val startMinute: Int = 390, // 06:30
-    val latestMinute: Int = 420, // 07:00
-    val smart: Boolean = true,
-) {
-    /** Window length in minutes, also correct across midnight. */
-    val windowMinutes: Int
-        get() {
-            val d = latestMinute - startMinute
-            return if (d <= 0) d + 1440 else d
-        }
-}
-
 /** Thin settings layer on the Rust SQLite store so UI and receivers share one source of truth. */
 object DriftStore {
     const val KEY_RETENTION_DAYS = "retention_days"
-    const val KEY_ALARM_ENABLED = "alarm_enabled"
-    const val KEY_ALARM_START = "alarm_start_min"
-    const val KEY_ALARM_LATEST = "alarm_latest_min"
-    const val KEY_ALARM_SMART = "alarm_smart"
+    const val KEY_ALARMS = "alarms"
     const val KEY_PALETTE = "palette"
     const val DEFAULT_RETENTION_DAYS = 14
+
+    // Old single-alarm keys: read once for migration, then cleared.
+    private const val LEGACY_ALARM_ENABLED = "alarm_enabled"
+    private const val LEGACY_ALARM_START = "alarm_start_min"
+    private const val LEGACY_ALARM_LATEST = "alarm_latest_min"
+    private const val LEGACY_ALARM_SMART = "alarm_smart"
+    private val LEGACY_ALARM_KEYS = listOf(LEGACY_ALARM_ENABLED, LEGACY_ALARM_START, LEGACY_ALARM_LATEST, LEGACY_ALARM_SMART)
 
     fun dataDir(context: Context) = java.io.File(context.filesDir, "drift").absolutePath
 
@@ -69,23 +59,30 @@ object DriftStore {
         set(context, KEY_PALETTE, id)
     }
 
-    fun alarmConfig(context: Context): AlarmConfig {
-        val start = get(context, KEY_ALARM_START)?.toIntOrNull()?.coerceIn(0, 1439) ?: 390
-        var latest = get(context, KEY_ALARM_LATEST)?.toIntOrNull()?.coerceIn(0, 1439) ?: 420
-        // A zero-length window is never intended: normalise to 30 minutes.
-        if (latest == start) latest = (start + 30) % 1440
-        return AlarmConfig(
-            enabled = get(context, KEY_ALARM_ENABLED) == "1",
-            startMinute = start,
-            latestMinute = latest,
-            smart = get(context, KEY_ALARM_SMART) != "0",
-        )
+    /** All alarms, never null. Migrates the old single alarm on first read. */
+    @Synchronized
+    fun alarms(context: Context): List<Alarm> {
+        val raw = get(context, KEY_ALARMS)
+        if (raw != null) return Alarms.decode(raw)
+        val migrated = migrateLegacyAlarm(context)
+        set(context, KEY_ALARMS, Alarms.encode(migrated))
+        return migrated
     }
 
-    fun saveAlarmConfig(context: Context, cfg: AlarmConfig) {
-        set(context, KEY_ALARM_ENABLED, if (cfg.enabled) "1" else "0")
-        set(context, KEY_ALARM_START, cfg.startMinute.toString())
-        set(context, KEY_ALARM_LATEST, cfg.latestMinute.toString())
-        set(context, KEY_ALARM_SMART, if (cfg.smart) "1" else "0")
+    fun saveAlarms(context: Context, alarms: List<Alarm>) {
+        set(context, KEY_ALARMS, Alarms.encode(alarms))
+    }
+
+    private fun migrateLegacyAlarm(context: Context): List<Alarm> {
+        if (LEGACY_ALARM_KEYS.none { get(context, it) != null }) return emptyList()
+        val migrated = Alarms.fromLegacy(
+            enabled = get(context, LEGACY_ALARM_ENABLED) == "1",
+            startMinute = get(context, LEGACY_ALARM_START)?.toIntOrNull()?.coerceIn(0, 1439) ?: 390,
+            latestMinute = get(context, LEGACY_ALARM_LATEST)?.toIntOrNull()?.coerceIn(0, 1439) ?: 420,
+            smart = get(context, LEGACY_ALARM_SMART) != "0",
+        )
+        // Clear the old keys so the same alarm is never stored twice.
+        LEGACY_ALARM_KEYS.forEach { set(context, it, "") }
+        return listOf(migrated)
     }
 }

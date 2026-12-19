@@ -69,17 +69,18 @@ class AlarmActivity : ComponentActivity() {
                 WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
         )
         val reason = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: "Wecker"
+        val alarmId = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
         startSound()
         setContent {
             DriftTheme {
-                BackHandler { snooze(); finish() }
+                BackHandler { snooze(alarmId); finish() }
                 AlarmRingScreen(
                     reason = reason,
-                    latestLabel = fmtMinuteOfDay(DriftStore.alarmConfig(this).latestMinute),
-                    onSnooze = { snooze(); finish() },
+                    latestLabel = DriftStore.alarms(this).firstOrNull { it.id == alarmId }?.let { fmtMinuteOfDay(it.latestMinute) } ?: "–",
+                    onSnooze = { snooze(alarmId); finish() },
                     onWake = {
                         stopAll()
-                        AlarmScheduler.scheduleNext(this)
+                        AlarmScheduler.scheduleNext(this, skipAlarmId = alarmId)
                         finish()
                     },
                 )
@@ -142,9 +143,9 @@ class AlarmActivity : ComponentActivity() {
         }
     }
 
-    private fun snooze() {
+    private fun snooze(alarmId: String?) {
         stopAll()
-        AlarmScheduler.scheduleRingAt(this, System.currentTimeMillis() + 10 * 60_000L, "Schlummern · 10 Min")
+        AlarmScheduler.scheduleSnoozeAt(this, System.currentTimeMillis() + 10 * 60_000L, alarmId)
     }
 
     private fun stopAll() {

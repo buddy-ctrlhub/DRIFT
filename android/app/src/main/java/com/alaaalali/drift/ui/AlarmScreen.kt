@@ -7,8 +7,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,12 +18,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -32,19 +38,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.alaaalali.drift.alarm.AlarmScheduler
-import com.alaaalali.drift.data.AlarmConfig
+import com.alaaalali.drift.data.Alarm
+import com.alaaalali.drift.data.AlarmDays
+import com.alaaalali.drift.data.Alarms
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.ui.theme.DriftAccent
+import com.alaaalali.drift.ui.theme.DriftAccentDim
 import com.alaaalali.drift.ui.theme.DriftBg
+import com.alaaalali.drift.ui.theme.DriftDanger
 import com.alaaalali.drift.ui.theme.DriftSurface2
 import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
+import java.util.UUID
 
 @Composable
 fun AlarmScreen(
@@ -63,11 +75,13 @@ fun AlarmScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
 
-    var cfg by remember { mutableStateOf(DriftStore.alarmConfig(ctx)) }
+    var alarms by remember { mutableStateOf(DriftStore.alarms(ctx)) }
+    var draft by remember { mutableStateOf<Alarm?>(null) }
+    var pendingDelete by remember { mutableStateOf<Alarm?>(null) }
 
-    fun apply(next: AlarmConfig) {
-        cfg = next
-        DriftStore.saveAlarmConfig(ctx, next)
+    fun apply(next: List<Alarm>) {
+        alarms = next
+        DriftStore.saveAlarms(ctx, next)
         AlarmScheduler.scheduleNext(ctx)
     }
 
@@ -90,11 +104,6 @@ fun AlarmScreen(
         }
     }
 
-    val window = cfg.windowMinutes
-    val start = cfg.startMinute
-    val latest = ((start + window) % 1440 + 1440) % 1440
-    val now = System.currentTimeMillis()
-
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(DriftBg),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 36.dp),
@@ -104,99 +113,80 @@ fun AlarmScreen(
             Column {
                 BackRow(onBack = onBack)
                 Spacer(Modifier.height(4.dp))
-                DriftScreenTitle("Wecker", "Smart im Weckfenster – oder ehrlich zur Spätestens-Zeit")
+                DriftScreenTitle("Wecker", "Mehrere Wecker – smart im Weckfenster oder ehrlich zur Spätestens-Zeit")
             }
         }
 
         item {
-            SectionCard(title = "Wecker") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Wecker aktiv", style = MaterialTheme.typography.titleLarge, color = DriftText)
-                        Text(
-                            if (cfg.enabled) "Weckfenster ${fmtMinuteOfDay(start)} – ${fmtMinuteOfDay(latest)}" else "Kein Alarm gestellt",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DriftTextMuted,
-                        )
+            SectionCard(title = "Deine Wecker") {
+                val list = alarms
+                if (list.isEmpty()) {
+                    Text(
+                        "Noch kein Wecker. Lege unten den ersten an.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = DriftTextMuted,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
+                list.forEachIndexed { i, a ->
+                    if (i > 0) {
+                        Spacer(Modifier.height(8.dp))
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(DriftSurface2))
+                        Spacer(Modifier.height(8.dp))
                     }
-                    Switch(
-                        checked = cfg.enabled,
-                        onCheckedChange = { apply(cfg.copy(enabled = it)) },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = DriftBg,
-                            checkedTrackColor = DriftAccent,
-                            uncheckedThumbColor = DriftTextMuted,
-                            uncheckedTrackColor = DriftSurface2,
-                        ),
+                    AlarmRow(
+                        alarm = a,
+                        onToggle = { on -> apply(list.map { if (it.id == a.id) it.copy(enabled = on) else it }) },
+                        onEdit = { draft = a },
+                        onDelete = { pendingDelete = a },
                     )
                 }
-                Spacer(Modifier.height(10.dp))
-                StepperRow(
-                    label = "Fensterbeginn",
-                    value = fmtMinuteOfDay(start),
-                    onMinus = { apply(cfg.copy(startMinute = (start - 5 + 1440) % 1440)) },
-                    onPlus = { apply(cfg.copy(startMinute = (start + 5) % 1440)) },
-                    minusEnabled = window < 1435,
-                    plusEnabled = window > 5,
-                )
-                StepperRow(
-                    label = "Spätestens",
-                    value = fmtMinuteOfDay(latest),
-                    onMinus = { apply(cfg.copy(latestMinute = (latest - 5 + 1440) % 1440)) },
-                    onPlus = { apply(cfg.copy(latestMinute = (latest + 5) % 1440)) },
-                    minusEnabled = window > 5,
-                    plusEnabled = window < 1435,
-                )
-                Text(
-                    "Weckfenster: ${fmtDurationMs(window * 60_000L)} · Zeiten in 5-Minuten-Schritten",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = DriftTextMuted,
-                )
+                Spacer(Modifier.height(12.dp))
+                DriftPrimaryButton("+ Neuer Wecker", onClick = {
+                    draft = Alarm(id = UUID.randomUUID().toString(), startMinute = 390, windowMinutes = 20)
+                })
+            }
+        }
+
+        item {
+            val editing = draft
+            if (editing != null) {
+                SectionCard(title = if (alarms.any { it.id == editing.id }) "Wecker bearbeiten" else "Neuer Wecker") {
+                    AlarmEditor(
+                        draft = editing,
+                        onChange = { draft = it },
+                        onSave = {
+                            val next = if (alarms.any { it.id == editing.id }) {
+                                alarms.map { if (it.id == editing.id) editing else it }
+                            } else {
+                                alarms + editing
+                            }
+                            apply(next)
+                            draft = null
+                        },
+                        onCancel = { draft = null },
+                    )
+                }
             }
         }
 
         item {
             SectionCard(title = "Smart wecken") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Leichtschlaf im Fenster", style = MaterialTheme.typography.titleLarge, color = DriftText)
-                        Text(
-                            when {
-                                !cfg.smart -> "Aus: Der Wecker klingelt immer zur Spätestens-Zeit."
-                                smartCapable -> "An: klingelt im Leichtschlaf zwischen ${fmtMinuteOfDay(start)} und ${fmtMinuteOfDay(latest)}. Bei Tiefschlaf wird in 10-Minuten-Schritten gewartet, spätestens zur Endzeit."
-                                else -> "An, aber ohne Health-Connect-Signal nicht wirksam: Der Wecker klingelt zur Spätestens-Zeit."
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DriftTextMuted,
-                        )
-                    }
-                    Switch(
-                        checked = cfg.smart,
-                        onCheckedChange = { apply(cfg.copy(smart = it)) },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = DriftBg,
-                            checkedTrackColor = DriftAccent,
-                            uncheckedThumbColor = DriftTextMuted,
-                            uncheckedTrackColor = DriftSurface2,
-                        ),
-                    )
-                }
+                Text(
+                    "Jeder Wecker hat ein Fenster von 10, 20 oder 30 Minuten und kann einzeln smart wecken: mit frischem Health-Connect-Signal im Leichtschlaf, sonst ehrlich zur Spätestens-Zeit.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = DriftTextMuted,
+                )
                 Spacer(Modifier.height(10.dp))
                 when {
                     !hcAvailable -> Text(
-                        "Health Connect ist auf diesem Gerät nicht verfügbar. Schlafphasen können nicht gelesen werden – es wird nichts geschätzt.",
+                        "Health Connect ist auf diesem Gerät nicht verfügbar. Schlafphasen können nicht gelesen werden – es wird nichts geschätzt, alle Wecker klingeln zur Spätestens-Zeit.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = DriftTextMuted,
                     )
                     !smartCapable -> {
                         Text(
-                            "Health Connect ist installiert, aber DRIFT darf keine Schlafdaten lesen. Ohne Lesezugriff nutzt der Wecker den ehrlichen Fallback zur Spätestens-Zeit.",
+                            "Health Connect ist installiert, aber DRIFT darf keine Schlafdaten lesen. Ohne Lesezugriff nutzen die Wecker den ehrlichen Fallback zur Spätestens-Zeit.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
                         )
@@ -214,26 +204,36 @@ fun AlarmScreen(
 
         item {
             SectionCard(title = "Nächster Alarm") {
-                if (!cfg.enabled) {
-                    Text("Wecker ist aus.", style = MaterialTheme.typography.titleLarge, color = DriftText)
+                val enabled = alarms.filter { it.enabled }
+                val now = System.currentTimeMillis()
+                if (enabled.isEmpty()) {
+                    Text("Kein Wecker aktiv.", style = MaterialTheme.typography.titleLarge, color = DriftText)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Schalte den Wecker ein, damit DRIFT den exakten Alarm stellt – auch bei geschlossenem Prozess und im Standby.",
+                        "Schalte einen Wecker ein, damit DRIFT den exakten Alarm stellt – auch bei geschlossenem Prozess und im Standby.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = DriftTextMuted,
                     )
                 } else {
-                    val trigger = AlarmScheduler.nextTriggerMs(ctx, cfg, now)
-                    val isSmart = cfg.smart && smartCapable
+                    val capable = AlarmScheduler.smartCapable(ctx)
+                    val next = enabled.map { a ->
+                        val w = Alarms.nextWindow(a, now)
+                        Triple(a, w, if (a.smart && capable) w.startMs else w.latestMs)
+                    }.minByOrNull { it.third }!!
                     Text(
-                        if (trigger <= now) "Alarm wird jetzt geprüft (Fenster läuft)" else "Nächster Alarm: ${fmtDateTime(trigger)}",
+                        if (next.third <= now) "Alarm wird jetzt geprüft (Fenster läuft)" else "Nächster Alarm: ${fmtDateTime(next.third)}",
                         style = MaterialTheme.typography.titleLarge,
                         color = DriftText,
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        if (isSmart) "Modus: Smart (Health Connect) – Fenster ${fmtMinuteOfDay(start)} bis ${fmtMinuteOfDay(latest)}"
-                        else "Modus: Spätestens-Zeit ${fmtMinuteOfDay(latest)}${if (cfg.smart) " (ehrlicher Fallback ohne Health-Connect-Daten)" else ""}",
+                        "${fmtMinuteOfDay(next.first.startMinute)} · ${daysLabel(next.first.days)} · Fenster ${next.first.windowMinutes} Min · " +
+                            if (next.first.smart && capable) {
+                                "Smart (Health Connect), Fenster bis ${fmtMinuteOfDay(next.first.latestMinute)}"
+                            } else {
+                                "Spätestens ${fmtMinuteOfDay(next.first.latestMinute)}" +
+                                    if (next.first.smart) " (ehrlicher Fallback ohne Health-Connect-Daten)" else ""
+                            },
                         style = MaterialTheme.typography.bodyMedium,
                         color = DriftTextMuted,
                     )
@@ -245,7 +245,7 @@ fun AlarmScreen(
             item {
                 SectionCard(title = "Exakte Alarme") {
                     Text(
-                        "Android erlaubt DRIFT derzeit keine exakten Alarme. Der Wecker könnte sich dadurch verzögern.",
+                        "Android erlaubt DRIFT derzeit keine exakten Alarme. Die Wecker könnten sich dadurch verzögern.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = DriftTextMuted,
                     )
@@ -294,11 +294,158 @@ fun AlarmScreen(
         item {
             SectionCard(title = "Klingelton & Ablauf") {
                 Text(
-                    "Klingelton: System-Wecker. Die Lautstärke steigt langsam an (Rampe über ca. 25 Sekunden), dazu Vibrieren im gleichen Rhythmus. „Schlummern“ verschiebt den Alarm um 10 Minuten, „Ich bin wach“ beendet ihn. Der Weckbildschirm erscheint über dem Sperrbildschirm.",
+                    "Klingelton: System-Wecker. Die Lautstärke steigt langsam an (Rampe über ca. 25 Sekunden), dazu Vibrieren im gleichen Rhythmus. „Schlummern“ verschiebt den Alarm um 10 Minuten, „Ich bin wach“ beendet ihn. Einmal-Wecker schalten sich nach dem Klingeln selbst aus. Der Weckbildschirm erscheint über dem Sperrbildschirm.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftTextMuted,
                 )
             }
         }
     }
+
+    val toDelete = pendingDelete
+    if (toDelete != null) {
+        ConfirmDialog(
+            title = "Wecker löschen?",
+            text = "${fmtMinuteOfDay(toDelete.startMinute)} · ${daysLabel(toDelete.days)} wird entfernt.",
+            confirmLabel = "Löschen",
+            onConfirm = {
+                AlarmScheduler.cancelAlarm(ctx, toDelete.id)
+                apply(alarms.filterNot { it.id == toDelete.id })
+                if (draft?.id == toDelete.id) draft = null
+                pendingDelete = null
+            },
+            onDismiss = { pendingDelete = null },
+        )
+    }
+}
+
+@Composable
+private fun AlarmRow(
+    alarm: Alarm,
+    onToggle: (Boolean) -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    fmtMinuteOfDay(alarm.startMinute),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = if (alarm.enabled) DriftText else DriftTextMuted,
+                )
+                Text(
+                    "${daysLabel(alarm.days)} · Fenster ${alarm.windowMinutes} Min · ${if (alarm.smart) "Smart" else "Spätestens-Zeit"}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = DriftTextMuted,
+                )
+            }
+            Switch(
+                checked = alarm.enabled,
+                onCheckedChange = onToggle,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = DriftBg,
+                    checkedTrackColor = DriftAccent,
+                    uncheckedThumbColor = DriftTextMuted,
+                    uncheckedTrackColor = DriftSurface2,
+                ),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            TextButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Text("Bearbeiten", color = DriftAccent, style = MaterialTheme.typography.labelLarge)
+            }
+            TextButton(onClick = onDelete, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Text("Löschen", color = DriftDanger, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AlarmEditor(
+    draft: Alarm,
+    onChange: (Alarm) -> Unit,
+    onSave: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    StepperRow(
+        label = "Weckzeit",
+        value = fmtMinuteOfDay(draft.startMinute),
+        onMinus = { onChange(draft.copy(startMinute = (draft.startMinute - 5 + 1440) % 1440)) },
+        onPlus = { onChange(draft.copy(startMinute = (draft.startMinute + 5) % 1440)) },
+    )
+    val wi = Alarms.WINDOWS.indexOf(draft.windowMinutes).coerceAtLeast(0)
+    StepperRow(
+        label = "Fenster",
+        value = "${draft.windowMinutes} Min",
+        onMinus = { onChange(draft.copy(windowMinutes = Alarms.WINDOWS[(wi - 1).coerceAtLeast(0)])) },
+        onPlus = { onChange(draft.copy(windowMinutes = Alarms.WINDOWS[(wi + 1).coerceAtMost(Alarms.WINDOWS.lastIndex)])) },
+        minusEnabled = wi > 0,
+        plusEnabled = wi < Alarms.WINDOWS.lastIndex,
+    )
+    Spacer(Modifier.height(10.dp))
+    Text("Tage", style = MaterialTheme.typography.bodyMedium, color = DriftText)
+    Spacer(Modifier.height(6.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DayChip("Mo–Fr", draft.days == AlarmDays.MO_FR) { onChange(draft.copy(days = AlarmDays.MO_FR)) }
+        DayChip("Sa–So", draft.days == AlarmDays.SA_SO) { onChange(draft.copy(days = AlarmDays.SA_SO)) }
+    }
+    Spacer(Modifier.height(6.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DayChip("Täglich", draft.days == AlarmDays.TAEGLICH) { onChange(draft.copy(days = AlarmDays.TAEGLICH)) }
+        DayChip("Einmal", draft.days == AlarmDays.EINMAL) { onChange(draft.copy(days = AlarmDays.EINMAL)) }
+    }
+    Spacer(Modifier.height(10.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Smart wecken", style = MaterialTheme.typography.titleLarge, color = DriftText)
+            Text(
+                "Klingelt im Leichtschlaf, sonst zur Spätestens-Zeit.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = DriftTextMuted,
+            )
+        }
+        Switch(
+            checked = draft.smart,
+            onCheckedChange = { onChange(draft.copy(smart = it)) },
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = DriftBg,
+                checkedTrackColor = DriftAccent,
+                uncheckedThumbColor = DriftTextMuted,
+                uncheckedTrackColor = DriftSurface2,
+            ),
+        )
+    }
+    Spacer(Modifier.height(14.dp))
+    DriftPrimaryButton("Speichern", onSave)
+    Spacer(Modifier.height(8.dp))
+    DriftSecondaryButton("Abbrechen", onCancel)
+}
+
+@Composable
+private fun DayChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = if (selected) DriftAccent else DriftSurface2,
+        border = if (selected) null else BorderStroke(1.dp, DriftAccentDim),
+        modifier = Modifier.heightIn(min = 48.dp),
+    ) {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) DriftBg else DriftText,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+private fun daysLabel(days: AlarmDays): String = when (days) {
+    AlarmDays.MO_FR -> "Mo–Fr"
+    AlarmDays.SA_SO -> "Sa–So"
+    AlarmDays.TAEGLICH -> "Täglich"
+    AlarmDays.EINMAL -> "Einmal"
 }

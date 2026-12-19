@@ -168,8 +168,8 @@ fun ReportScreen(
         }
 
         val dur = (n.endedAtMs - n.startedAtMs).coerceAtLeast(1L)
-        val alarmCfg = remember { DriftStore.alarmConfig(ctx) }
-        val alarmLabel = if (alarmCfg.enabled) fmtMinuteOfDay(alarmCfg.latestMinute) else "aus"
+        val alarmCfg = remember { DriftStore.alarms(ctx).firstOrNull { it.enabled } }
+        val alarmLabel = if (alarmCfg != null) fmtMinuteOfDay(alarmCfg.latestMinute) else "aus"
         val phases = if (health?.available == true && health?.granted == true) health?.phases.orEmpty() else emptyList()
 
         LazyColumn(
@@ -229,7 +229,7 @@ fun ReportScreen(
                         StatTile(
                             label = "Wecker",
                             value = alarmLabel,
-                            sub = if (alarmCfg.enabled) "Spätestens-Zeit" else "nicht aktiv",
+                            sub = if (alarmCfg != null) "Spätestens-Zeit" else "nicht aktiv",
                             modifier = Modifier.weight(1f),
                         )
                     }

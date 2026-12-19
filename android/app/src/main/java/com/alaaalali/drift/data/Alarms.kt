@@ -1,0 +1,256 @@
+package com.alaaalali.drift.data
+
+import java.util.Calendar
+import java.util.UUID
+import kotlin.math.abs
+
+enum class AlarmDays { MO_FR, SA_SO, TAEGLICH, EINMAL }
+
+data class Alarm(
+    val id: String,
+    val startMinute: Int,
+    val windowMinutes: Int = 20,
+    val days: AlarmDays = AlarmDays.TAEGLICH,
+    val tone: String = "chime",
+    val enabled: Boolean = true,
+    val smart: Boolean = true,
+) {
+    val latestMinute: Int get() = (startMinute + windowMinutes) % 1440
+}
+
+/**
+ * Pure alarm logic: JSON codec, legacy migration and the day-masked next
+ * window. No Android imports, so it runs as a JVM unit test.
+ */
+object Alarms {
+    val WINDOWS = listOf(10, 20, 30)
+
+    data class Window(val startMs: Long, val latestMs: Long)
+
+    fun normalizeWindow(minutes: Int): Int =
+        WINDOWS.minByOrNull { abs(it - minutes) } ?: 20
+
+    fun matchesDay(days: AlarmDays, dayOfWeek: Int): Boolean = when (days) {
+        AlarmDays.MO_FR -> dayOfWeek in Calendar.MONDAY..Calendar.FRIDAY
+        AlarmDays.SA_SO -> dayOfWeek == Calendar.SATURDAY || dayOfWeek == Calendar.SUNDAY
+        AlarmDays.TAEGLICH, AlarmDays.EINMAL -> true
+    }
+
+    /** Next window for one alarm, honouring its day mask. [skipCurrent] is used right after ringing. */
+    fun nextWindow(alarm: Alarm, nowMs: Long, skipCurrent: Boolean = false): Window {
+        val windowMs = normalizeWindow(alarm.windowMinutes) * 60_000L
+        val cal = Calendar.getInstance().apply {
+            timeInMillis = nowMs
+            set(Calendar.HOUR_OF_DAY, (alarm.startMinute / 60).coerceIn(0, 23))
+            set(Calendar.MINUTE, (alarm.startMinute % 60).coerceIn(0, 59))
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        // Start yesterday so a window that crosses midnight is still found just after 00:00.
+        cal.add(Calendar.DAY_OF_YEAR, -1)
+        repeat(9) {
+            val start = cal.timeInMillis
+            val latest = start + windowMs
+            val dayOk = matchesDay(alarm.days, cal.get(Calendar.DAY_OF_WEEK))
+            val timeOk = if (skipCurrent) nowMs < start else nowMs < latest
+            if (dayOk && timeOk) return Window(start, latest)
+            cal.add(Calendar.DAY_OF_YEAR, 1)
+        }
+        return Window(cal.timeInMillis, cal.timeInMillis + windowMs)
+    }
+
+    /** Maps the old single-alarm settings to one daily alarm. */
+    fun fromLegacy(enabled: Boolean, startMinute: Int, latestMinute: Int, smart: Boolean): Alarm {
+        val start = startMinute.coerceIn(0, 1439)
+        var latest = latestMinute.coerceIn(0, 1439)
+        if (latest == start) latest = (start + 30) % 1440
+        val window = if (latest > start) latest - start else latest - start + 1440
+        return Alarm(
+            id = UUID.randomUUID().toString(),
+            startMinute = start,
+            windowMinutes = normalizeWindow(window),
+            days = AlarmDays.TAEGLICH,
+            enabled = enabled,
+            smart = smart,
+        )
+    }
+
+    fun encode(alarms: List<Alarm>): String = buildString {
+        append('[')
+        alarms.forEachIndexed { i, a ->
+            if (i > 0) append(',')
+            append("{\"id\":").append(quote(a.id))
+            append(",\"startMinute\":").append(a.startMinute.coerceIn(0, 1439))
+            append(",\"windowMinutes\":").append(normalizeWindow(a.windowMinutes))
+            append(",\"days\":").append(quote(a.days.name))
+            append(",\"tone\":").append(quote(a.tone))
+            append(",\"enabled\":").append(a.enabled)
+            append(",\"smart\":").append(a.smart)
+            append('}')
+        }
+        append(']')
+    }
+
+    /** Never null: a missing or broken value means no alarms. */
+    fun decode(raw: String?): List<Alarm> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return try {
+            val root = Json.parse(raw) as? List<*> ?: return emptyList()
+            root.mapNotNull { it as? Map<*, *> }.mapNotNull { toAlarm(it) }
+        } catch (_: Throwable) {
+            emptyList()
+        }
+    }
+
+    private fun toAlarm(m: Map<*, *>): Alarm? {
+        val id = m["id"] as? String ?: return null
+        val start = (m["startMinute"] as? Number)?.toInt()?.coerceIn(0, 1439) ?: return null
+        val window = normalizeWindow((m["windowMinutes"] as? Number)?.toInt() ?: 20)
+        val daysName = m["days"] as? String
+        val days = AlarmDays.values().firstOrNull { it.name == daysName } ?: AlarmDays.TAEGLICH
+        return Alarm(
+            id = id,
+            startMinute = start,
+            windowMinutes = window,
+            days = days,
+            tone = m["tone"] as? String ?: "chime",
+            enabled = m["enabled"] as? Boolean ?: true,
+            smart = m["smart"] as? Boolean ?: true,
+        )
+    }
+
+    private fun quote(s: String): String = buildString {
+        append('"')
+        for (c in s) {
+            when {
+                c == '"' -> append("\\\"")
+                c == '\\' -> append("\\\\")
+                c == '\n' -> append("\\n")
+                c == '\r' -> append("\\r")
+                c == '\t' -> append("\\t")
+                c < ' ' -> append(String.format("\\u%04x", c.code))
+                else -> append(c)
+            }
+        }
+        append('"')
+    }
+}
+
+/** Minimal JSON reader for the alarm list; avoids an extra dependency. */
+private object Json {
+    fun parse(s: String): Any? = Parser(s).parse()
+
+    private class Parser(private val s: String) {
+        private var i = 0
+
+        fun parse(): Any? {
+            val v = value()
+            ws()
+            require(i == s.length) { "Trailing data at $i" }
+            return v
+        }
+
+        private fun value(): Any? {
+            ws()
+            require(i < s.length) { "Unexpected end" }
+            return when (val c = s[i]) {
+                '{' -> obj()
+                '[' -> array()
+                '"' -> string()
+                't' -> { expect("true"); true }
+                'f' -> { expect("false"); false }
+                'n' -> { expect("null"); null }
+                else -> if (c == '-' || c.isDigit()) number() else fail()
+            }
+        }
+
+        private fun obj(): Map<String, Any?> {
+            val out = LinkedHashMap<String, Any?>()
+            i++
+            ws()
+            if (peek() == '}') { i++; return out }
+            while (true) {
+                ws()
+                val key = string()
+                ws()
+                require(s[i] == ':') { "Expected ':' at $i" }
+                i++
+                out[key] = value()
+                ws()
+                when (s[i]) {
+                    ',' -> i++
+                    '}' -> { i++; return out }
+                    else -> fail()
+                }
+            }
+        }
+
+        private fun array(): List<Any?> {
+            val out = mutableListOf<Any?>()
+            i++
+            ws()
+            if (peek() == ']') { i++; return out }
+            while (true) {
+                out += value()
+                ws()
+                when (s[i]) {
+                    ',' -> i++
+                    ']' -> { i++; return out }
+                    else -> fail()
+                }
+            }
+        }
+
+        private fun string(): String {
+            require(peek() == '"') { "Expected string at $i" }
+            i++
+            val sb = StringBuilder()
+            while (true) {
+                require(i < s.length) { "Unterminated string" }
+                when (val c = s[i++]) {
+                    '"' -> return sb.toString()
+                    '\\' -> {
+                        require(i < s.length) { "Unterminated escape" }
+                        when (val e = s[i++]) {
+                            '"' -> sb.append('"')
+                            '\\' -> sb.append('\\')
+                            '/' -> sb.append('/')
+                            'n' -> sb.append('\n')
+                            'r' -> sb.append('\r')
+                            't' -> sb.append('\t')
+                            'b' -> sb.append('\b')
+                            'f' -> sb.append('\u000C')
+                            'u' -> {
+                                require(i + 4 <= s.length) { "Bad unicode escape" }
+                                sb.append(s.substring(i, i + 4).toInt(16).toChar())
+                                i += 4
+                            }
+                            else -> throw IllegalArgumentException("Bad escape '$e' at $i")
+                        }
+                    }
+                    else -> sb.append(c)
+                }
+            }
+        }
+
+        private fun number(): Double {
+            val start = i
+            if (peek() == '-') i++
+            while (i < s.length && (s[i].isDigit() || s[i] in ".eE+-")) i++
+            return s.substring(start, i).toDoubleOrNull() ?: throw IllegalArgumentException("Bad number at $start")
+        }
+
+        private fun expect(word: String) {
+            require(s.startsWith(word, i)) { "Expected $word at $i" }
+            i += word.length
+        }
+
+        private fun peek(): Char = s[i]
+
+        private fun ws() {
+            while (i < s.length && s[i].isWhitespace()) i++
+        }
+
+        private fun fail(): Nothing = throw IllegalArgumentException("Unexpected '${s[i]}' at $i")
+    }
+}
