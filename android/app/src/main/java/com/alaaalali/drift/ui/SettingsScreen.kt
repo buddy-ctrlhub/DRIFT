@@ -465,7 +465,7 @@ fun SettingsScreen(
                             deleteError = "Löschen fehlgeschlagen: ${it.message ?: "unbekannter Fehler"}"
                             // The alarms were cancelled before the delete; nothing was
                             // deleted, so put them back instead of leaving them silent.
-                            scope.launch(Dispatchers.IO) { AlarmScheduler.scheduleNext(ctx) }
+                            AlarmScheduler.scheduleNextAsync(ctx)
                         }
                 }
             },

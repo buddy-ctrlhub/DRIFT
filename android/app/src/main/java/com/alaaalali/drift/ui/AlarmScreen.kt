@@ -42,7 +42,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,7 +72,6 @@ import com.alaaalali.drift.ui.theme.MonoMicro
 import java.util.UUID
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -83,7 +81,6 @@ fun AlarmScreen(
     healthRefreshKey: Int,
 ) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     // No notification permission means no fallback surface if the alarm activity
@@ -131,8 +128,8 @@ fun AlarmScreen(
         saveError = null
         alarms = next
         if (next.any { it.enabled }) ensureNotifPermission()
-        // Re-arming reads Health Connect: keep it off the main thread.
-        scope.launch(Dispatchers.IO) { AlarmScheduler.scheduleNext(ctx) }
+        // App-level scope: leaving the screen mid re-arm must not leave every alarm cancelled.
+        AlarmScheduler.scheduleNextAsync(ctx)
         return true
     }
 
@@ -300,7 +297,9 @@ fun AlarmScreen(
                 } else {
                     val capable = smartCapable
                     val next = enabled.map { a ->
-                        val w = Alarms.nextWindow(a, now)
+                        var w = Alarms.nextWindow(a, now)
+                        // Same rule as the scheduler: a window that already rang is done.
+                        if (AlarmScheduler.hasRung(ctx, a.id, w.startMs)) w = Alarms.nextWindow(a, now, skipCurrent = true)
                         Triple(a, w, if (a.smart && capable) w.startMs else w.latestMs)
                     }.minByOrNull { it.third }!!
                     Text(

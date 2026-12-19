@@ -330,8 +330,8 @@ fun ConfirmDialog(
 
 /**
  * Small ⓘ that opens [text] in a dialog: a long explanation stays reachable
- * without taking up the screen. The dot is labelled "Mehr erfahren"; the
- * explanation itself is not part of the button's label.
+ * without taking up the screen. The dot is labelled with the start of its own
+ * explanation, so screen-reader users can tell the dots apart.
  */
 @Composable
 fun InfoDot(text: String, modifier: Modifier = Modifier) {
@@ -342,7 +342,7 @@ fun InfoDot(text: String, modifier: Modifier = Modifier) {
             .clickable { open = true }
             .semantics {
                 role = Role.Button
-                contentDescription = "Mehr erfahren"
+                contentDescription = "Mehr erfahren: " + text.substringBefore('.').take(60)
             },
         contentAlignment = Alignment.Center,
     ) {

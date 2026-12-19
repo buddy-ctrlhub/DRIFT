@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
+import com.alaaalali.drift.DriftApp
 import com.alaaalali.drift.MainActivity
 import com.alaaalali.drift.R
 import kotlinx.coroutines.CoroutineScope
@@ -130,6 +131,8 @@ class RecordingService : Service() {
     private fun stopRecording() {
         scope.launch {
             try { stopSession() } catch (_: Throwable) {}
+            // The session ended outside the UI: let the recording bar notice.
+            (application as DriftApp).repo.refreshAsync()
             cleanup()
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -139,6 +142,7 @@ class RecordingService : Service() {
     private fun failAndStop() {
         cleanup()
         stopForeground(STOP_FOREGROUND_REMOVE)
+        (application as DriftApp).repo.refreshAsync()
         stopSelf()
     }
 

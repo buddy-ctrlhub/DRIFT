@@ -97,9 +97,10 @@ object DriftStore {
         } catch (_: Throwable) {
             return null
         }
-        set(context, KEY_ALARMS, Alarms.encode(migrated))
-        // Clear the old keys only after the new list is stored, so nothing is lost.
-        LEGACY_ALARM_KEYS.forEach { set(context, it, "") }
+        if (set(context, KEY_ALARMS, Alarms.encode(migrated))) {
+            // Clear the old keys only after the new list is stored, so nothing is lost.
+            LEGACY_ALARM_KEYS.forEach { set(context, it, "") }
+        }
         return migrated
     }
 

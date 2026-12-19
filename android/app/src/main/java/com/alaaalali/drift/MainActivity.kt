@@ -45,6 +45,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.alaaalali.drift.alarm.AlarmScheduler
 import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.HomeUiState
@@ -113,7 +114,10 @@ private fun DriftApp(repo: DriftRepository) {
         if (pendingStart && micOk) {
             micDenied = false
             scope.launch {
-                if (repo.start().isSuccess) RecordingService.start(ctx)
+                if (repo.start().isSuccess) {
+                    RecordingService.start(ctx)
+                    route = "home"
+                }
             }
         } else if (pendingStart) {
             // Android will not show the dialog again after a denial: say why nothing happens.
@@ -130,7 +134,11 @@ private fun DriftApp(repo: DriftRepository) {
         if (missing.isEmpty()) {
             micDenied = false
             scope.launch {
-                if (repo.start().isSuccess) RecordingService.start(ctx)
+                if (repo.start().isSuccess) {
+                    RecordingService.start(ctx)
+                    // Leave the setup screen: a second tap would only hit AlreadyRecording.
+                    route = "home"
+                }
             }
         } else {
             pendingStart = true
@@ -141,6 +149,8 @@ private fun DriftApp(repo: DriftRepository) {
     LaunchedEffect(Unit) {
         com.alaaalali.drift.ui.theme.ActiveSpaltPalette = com.alaaalali.drift.ui.theme.spaltPalette(DriftStore.palette(ctx))
         repo.init()
+        // Android cancels all alarms on force-stop: re-arm once on every app start.
+        AlarmScheduler.scheduleNextAsync(ctx)
     }
 
     DisposableEffect(lifecycleOwner) {

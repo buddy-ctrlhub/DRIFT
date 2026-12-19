@@ -9,6 +9,10 @@ import com.alaaalali.drift.MainActivity
 import com.alaaalali.drift.data.Alarms
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.health.HealthReader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Exact alarm scheduling via setAlarmClock (shows in the status bar and is
@@ -48,6 +52,19 @@ object AlarmScheduler {
 
     private fun lastRing(context: Context, alarmId: String): Long =
         lastRingMs[alarmId] ?: DriftStore.get(context, ringKey(alarmId))?.toLongOrNull() ?: 0L
+
+    /** Whether [alarmId] already rang inside the window starting at [windowStartMs]. */
+    fun hasRung(context: Context, alarmId: String, windowStartMs: Long): Boolean =
+        lastRing(context, alarmId) >= windowStartMs
+
+    // App-level scope: a re-arm must survive the screen or service that triggered it.
+    private val schedulerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** Fire-and-forget re-arm; safe from UI, receivers and services. */
+    fun scheduleNextAsync(context: Context, skipAlarmId: String? = null) {
+        val app = context.applicationContext
+        schedulerScope.launch { scheduleNext(app, skipAlarmId) }
+    }
 
     /** Re-arms every enabled alarm; [skipAlarmId] is used after that alarm rang. */
     suspend fun scheduleNext(context: Context, skipAlarmId: String? = null) {

@@ -115,6 +115,11 @@ class DriftRepository(private val appContext: Context) {
         }
     }
 
+    /** Fire-and-forget refresh for callers outside the UI (e.g. the recording service). */
+    fun refreshAsync() {
+        bg.launch { refresh() }
+    }
+
     suspend fun start(): Result<String> = withContext(Dispatchers.IO) {
         try {
             ensureInit()
