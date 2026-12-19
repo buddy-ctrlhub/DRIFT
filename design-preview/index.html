@@ -109,9 +109,9 @@ body{font-family:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif
 .n3{background:linear-gradient(180deg,#0a1120 0%,#070b14 60%,#05080f 100%);color:#e7ecf4;font-family:'Instrument Sans',sans-serif}
 .n3 .top{font-size:.56em;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#7f92ad}
 .n3 .main{padding-top:.75em}
-.n3 .pane{flex:1;position:relative;border:1px solid rgba(190,208,232,.18);border-radius:9.5em 9.5em 1.1em 1.1em;background:radial-gradient(90% 60% at 50% 0%,#13203a 0%,#0b1426 55%,#080d18 100%);display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.75em 1.1em 1.15em;overflow:hidden}
-.n3 .pane::before{content:"";position:absolute;inset:0;background:linear-gradient(118deg,transparent 28%,rgba(214,226,244,.10) 42%,rgba(214,226,244,.03) 56%,transparent 72%);pointer-events:none}
-.n3 .pane::after{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 18% 22%,rgba(255,255,255,.7) 50%,transparent 51%),radial-gradient(1px 1px at 72% 16%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 38% 12%,rgba(255,255,255,.6) 50%,transparent 51%),radial-gradient(1px 1px at 26% 46%,rgba(255,255,255,.4) 50%,transparent 51%),radial-gradient(1px 1px at 84% 38%,rgba(255,255,255,.45) 50%,transparent 51%);pointer-events:none}
+.n3 .moonwin{flex:1;position:relative;border:1px solid rgba(190,208,232,.18);border-radius:9.5em 9.5em 1.1em 1.1em;background:radial-gradient(90% 60% at 50% 0%,#13203a 0%,#0b1426 55%,#080d18 100%);display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.75em 1.1em 1.15em;overflow:hidden}
+.n3 .moonwin::before{content:"";position:absolute;inset:0;background:linear-gradient(118deg,transparent 28%,rgba(214,226,244,.10) 42%,rgba(214,226,244,.03) 56%,transparent 72%);pointer-events:none}
+.n3 .moonwin::after{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 18% 22%,rgba(255,255,255,.7) 50%,transparent 51%),radial-gradient(1px 1px at 72% 16%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 38% 12%,rgba(255,255,255,.6) 50%,transparent 51%),radial-gradient(1px 1px at 26% 46%,rgba(255,255,255,.4) 50%,transparent 51%),radial-gradient(1px 1px at 84% 38%,rgba(255,255,255,.45) 50%,transparent 51%);pointer-events:none}
 .n3 .moon{position:absolute;top:1.5em;right:1.7em;width:2.4em;height:2.4em;border-radius:50%;box-shadow:inset -.7em .36em 0 0 #e4ebf5;filter:drop-shadow(0 0 .7em rgba(223,231,242,.4));transform:rotate(-18deg);z-index:1}
 .n3 .eyebrow{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:1em;color:#aebdd4;margin-bottom:.1em;position:relative;z-index:1}
 .n3 .clock{font-family:'Instrument Serif',Georgia,serif;font-size:4.7em;font-weight:400;line-height:1;letter-spacing:-.02em;color:#f0f4fa;position:relative;z-index:1;text-shadow:0 0 1.2em rgba(200,215,240,.25)}
@@ -349,7 +349,7 @@ html:not(.solo) .ov-toast{bottom:auto;top:70px}
 .ov-view .n2 .dial.drag{cursor:grabbing;transform:scale(.985)}
 
 /* 03 Mondfenster: Sterne atmen, Mond schwebt */
-.n3 .pane::after{animation:twinkle 5.6s ease-in-out infinite alternate}
+.n3 .moonwin::after{animation:twinkle 5.6s ease-in-out infinite alternate}
 .n3 .moon{animation:floatMoon 7.5s ease-in-out infinite alternate}
 @keyframes floatMoon{from{transform:rotate(-18deg) translateY(0)}to{transform:rotate(-18deg) translateY(-.28em)}}
 
@@ -417,6 +417,222 @@ html:not(.solo) .ov-toast{bottom:auto;top:70px}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .overlay,.overlay.open,.ov-toast{transition:opacity .15s linear!important}
 }
+/* === PANES START === */
+/* Pane-Ansichten: Trends, Wecker, Einstellungen – jede Richtung über Tokens eingefärbt */
+.screen.is-pane .main{display:none}
+.screen.is-pane>.stats{display:none}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;z-index:2;--ui-kick:#c9a15f;--ui-display:inherit;--ui-weight:600;--ui-strong:#f3ede2;--ui-unit:#a99c88;--ui-sub:#b7ac9c;--ui-accent:#ffb26b;--ui-bar:linear-gradient(180deg,#f6d6a6,#d9a35e);--ui-bar-on:linear-gradient(180deg,#fff1d6,#ffb26b);--ui-glow:rgba(255,190,120,.45);--ui-line:rgba(255,220,170,.32);--ui-line2:rgba(255,220,170,.16);--ui-val:#f3e9d4;--ui-day:#a99c88;--ui-dayon:#fff1d6;--ui-fact:#f3e9d4;--ui-muted:#a99c88;--ui-surface:rgba(255,236,210,.05);--ui-knob:#1a120c}
+.pane-head{flex-shrink:0}
+.pane-kicker{margin:0;font-size:.58em;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--ui-kick)}
+.pane-hero{display:flex;align-items:baseline;gap:.5em;margin-top:.08em}
+.pane-big{font-family:var(--ui-display);font-weight:var(--ui-weight);font-size:2.85em;line-height:1.05;letter-spacing:-.02em;color:var(--ui-strong);font-variant-numeric:tabular-nums}
+.pane-unit{font-size:.6em;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ui-unit);white-space:nowrap}
+.pane-sub{margin:.26em 0 0;font-size:.7em;line-height:1.45;color:var(--ui-sub)}
+.pane-sub b{color:var(--ui-accent);font-weight:700}
+.pane button:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px}
+
+/* Trends */
+.tr-head.swap .pane-big,.tr-head.swap .pane-unit,.tr-head.swap .tr-sub{opacity:.12}
+.tr-head .pane-big,.tr-head .pane-unit,.tr-sub{transition:opacity .16s ease-out}
+.tr-chart{flex:1;min-height:7em;display:flex;gap:.34em;margin:.45em 0 .65em;position:relative}
+.tr-col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;position:relative;z-index:1}
+.tr-val{display:block;height:1.2em;font-size:.5em;line-height:1.2em;font-weight:600;text-align:center;color:var(--ui-val);opacity:0;transform:translateY(.25em);transition:opacity .18s ease-out,transform .22s var(--ease-out);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr-col.on .tr-val{opacity:1;transform:none}
+.tr-track{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:0}
+.tr-track::before{content:"";position:absolute;left:0;right:0;bottom:63%;border-top:1px dashed var(--ui-line);pointer-events:none}
+.tr-bar{display:block;width:100%;max-width:1.5em;height:var(--h);border-radius:.42em .42em .2em .2em;background:var(--ui-bar);opacity:.46;transform-origin:50% 100%;transition:opacity .2s ease-out;animation:trGrow .5s var(--ease-out) both;animation-delay:calc(var(--i,0) * 38ms + 70ms)}
+.tr-col.on .tr-bar{opacity:1;background:var(--ui-bar-on);box-shadow:0 0 .8em -.05em var(--ui-glow,transparent)}
+.tr-day{display:block;height:1.25em;margin-top:.3em;font-size:.5em;line-height:1.25em;font-weight:600;letter-spacing:.06em;text-align:center;color:var(--ui-day);opacity:.85;transition:opacity .18s ease-out,color .18s ease-out}
+.tr-col.on .tr-day{opacity:1;color:var(--ui-dayon)}
+@keyframes trGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.tr-facts{display:flex;flex-shrink:0;margin-top:.85em;padding-top:.65em;border-top:1px solid var(--ui-line2)}
+.tr-fact{flex:1;min-width:0}
+.tr-fact+.tr-fact{padding-left:.9em;border-left:1px solid var(--ui-line2)}
+.tr-fact b{display:block;font-size:.95em;font-weight:600;color:var(--ui-fact);font-variant-numeric:tabular-nums;line-height:1.2}
+.tr-fact span{display:block;font-size:.5em;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ui-muted);margin-top:.28em;line-height:1.35}
+/* Wecker-Verwaltung */
+.al-head{flex-shrink:0}
+.al-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.42em;margin:.5em 0 .55em;padding:0 2px;scrollbar-width:none}
+.al-list::-webkit-scrollbar{display:none}
+.al-row{display:flex;align-items:center;gap:.55em;flex-shrink:0;background:var(--ui-surface);border:1px solid var(--ui-line2);border-radius:1em;padding:.5em .65em .5em .8em;transition:opacity .18s ease-out}
+.al-row:not(.on){opacity:.46}
+.al-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:.5em}
+.al-time{font-family:var(--ui-display);font-weight:var(--ui-weight);font-size:1.72em;line-height:1.08;letter-spacing:-.02em;color:var(--ui-strong);font-variant-numeric:tabular-nums}
+.al-meta{font-size:.56em;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted);margin-top:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.al-sw{position:relative;flex-shrink:0;width:2.45em;height:1.4em;border-radius:999px;border:1px solid var(--ui-line);background:rgba(255,255,255,.03);cursor:pointer;-webkit-appearance:none;appearance:none;padding:0;transition:background .18s ease-out,border-color .18s ease-out}
+.al-sw i{position:absolute;top:50%;left:.19em;width:.96em;height:.96em;margin-top:-.48em;border-radius:50%;background:var(--ui-muted);transition:transform .2s var(--ease-out),background-color .18s ease-out}
+.al-sw[aria-checked="true"]{background:var(--ui-bar-on);border-color:transparent}
+.al-sw[aria-checked="true"] i{transform:translateX(1em);background:var(--ui-knob)}
+.al-add{flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:.5em;width:100%;height:2.9em;border-radius:1em;border:1px dashed var(--ui-line);background:transparent;color:var(--ui-accent);font:inherit;font-size:.74em;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;-webkit-appearance:none;appearance:none;transition:transform .15s var(--ease-out)}
+.al-add b{font-size:1.3em;font-weight:600;line-height:1}
+.al-add:active{transform:scale(.97)}
+
+/* Wecker bearbeiten */
+.ae-time{display:flex;align-items:center;justify-content:space-between;gap:.5em;margin-top:.35em;flex-shrink:0}
+.ae-clock{flex:1;text-align:center;font-family:var(--ui-display);font-weight:var(--ui-weight);font-size:2.85em;line-height:1.04;letter-spacing:-.03em;color:var(--ui-strong);font-variant-numeric:tabular-nums}
+.ae-clock i{font-style:normal;opacity:.5;margin:0 .04em}
+.ae-step{flex-shrink:0;width:2.1em;height:2.1em;border-radius:50%;border:1px solid var(--ui-line);background:var(--ui-surface);color:var(--ui-strong);font:inherit;font-size:1.1em;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-appearance:none;appearance:none;transition:transform .15s var(--ease-out);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.ae-step:active{transform:scale(.92)}
+.ae-days{display:flex;gap:.26em;margin:.7em 0 .5em;flex-shrink:0}
+.ae-day{flex:1;min-width:0;height:2em;border-radius:.65em;border:1px solid var(--ui-line);background:transparent;color:var(--ui-muted);font:inherit;font-size:.55em;font-weight:700;letter-spacing:.04em;cursor:pointer;-webkit-appearance:none;appearance:none;transition:background .18s ease-out,color .18s ease-out,transform .15s var(--ease-out)}
+.ae-day.on{background:var(--ui-bar-on);color:var(--ui-knob);border-color:transparent}
+.ae-day:active{transform:scale(.93)}
+.ae-rows{display:flex;flex-direction:column;gap:.38em;flex-shrink:0;margin-bottom:auto}
+.ae-row,.set-row{display:flex;align-items:center;justify-content:space-between;gap:.6em;width:100%;min-height:2.55em;padding:.45em .8em;border-radius:.85em;border:1px solid var(--ui-line2);background:var(--ui-surface);color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none;transition:transform .15s var(--ease-out)}
+.ae-row:active,.set-row:active{transform:scale(.985)}
+.ae-lbl,.set-lbl{font-size:.72em;font-weight:600;color:var(--ui-sub);letter-spacing:.01em}
+.ae-val,.set-val{font-size:.6em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-accent);text-align:right;white-space:nowrap}
+.ae-val::after,.set-val::after{content:" ›";opacity:.55}
+.ae-del{align-self:center;background:none;border:0;padding:.35em .7em;margin:.45em 0 .55em;font:inherit;font-size:.6em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ui-muted);cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:.5em;transition:opacity .15s ease-out}
+.ae-del:active{opacity:.55}
+/* Einstellungen */
+.set-head{margin-bottom:.1em}
+.set-sec{margin:.55em 0 .26em;font-size:.54em;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ui-kick);flex-shrink:0}
+.set-rows{display:flex;flex-direction:column;gap:.36em;flex-shrink:0}
+.set-note{margin-top:.35em;padding:.55em .8em;border:1px solid var(--ui-line2);border-radius:.85em;background:var(--ui-surface);font-size:.64em;line-height:1.5;color:var(--ui-sub);flex-shrink:0}
+.set-note b{color:var(--ui-strong);font-weight:700}
+/* 01 Uhrradio */
+.n1.is-pane{--ui-kick:#c77a4e;--ui-display:'IBM Plex Mono',monospace;--ui-weight:600;--ui-strong:#ff8a52;--ui-unit:#c99a7c;--ui-sub:#c99a7c;--ui-accent:#ff9a66;--ui-bar:linear-gradient(180deg,#ff9a5e,#b84a1c);--ui-bar-on:linear-gradient(180deg,#ffc08a,#ff7a45);--ui-glow:rgba(255,122,69,.55);--ui-line:rgba(255,122,69,.36);--ui-line2:rgba(255,122,69,.2);--ui-val:#ffd0b2;--ui-day:#bd7c56;--ui-dayon:#ff8a52;--ui-fact:#ffd0b2;--ui-muted:#c07e56;--ui-surface:rgba(255,122,69,.06);--ui-knob:#180b05}
+.n1.is-pane .pane-big{text-shadow:0 0 .4em rgba(255,122,69,.42)}
+.n1.is-pane .al-time{font-weight:600;text-shadow:0 0 .35em rgba(255,122,69,.35)}
+.n1.is-pane .tr-bar{border-radius:.16em .16em 0 0}
+.n1.is-pane .tr-fact b{font-family:'IBM Plex Mono',monospace}
+
+/* 02 Dimmer */
+.n2.is-pane{--ui-kick:#d1a375;--ui-weight:400;--ui-strong:#ffe2bd;--ui-unit:#b08c69;--ui-sub:#c2a689;--ui-accent:#f7bd84;--ui-bar:linear-gradient(180deg,#f7bd84,#e69c5a);--ui-bar-on:linear-gradient(180deg,#ffe6c4,#ffb26b);--ui-glow:rgba(255,178,107,.45);--ui-line:rgba(255,205,150,.3);--ui-line2:rgba(255,205,150,.14);--ui-val:#ffe2bd;--ui-day:#a5876a;--ui-dayon:#ffcf9e;--ui-fact:#f7e7d3;--ui-muted:#a5876a;--ui-surface:rgba(255,205,150,.05);--ui-knob:#241207}
+.n2.is-pane .pane-head{text-align:center}
+.n2.is-pane .pane-hero{justify-content:center}
+.n2.is-pane .pane-big{text-shadow:0 0 1.1em rgba(255,178,107,.25)}
+.n2.is-pane .tr-bar{border-radius:999px 999px .45em .45em;max-width:1.35em}
+.n2.is-pane .tr-facts{width:100%}
+.n2.is-pane .tr-fact{text-align:center}
+.n2.is-pane .tr-fact+.tr-fact{padding-left:0;border-left:1px solid var(--ui-line2)}
+
+/* 03 Mondfenster: gewölbtes Fenster */
+.n3.is-pane .pane{--ui-kick:#aebdd4;--ui-display:'Instrument Serif',Georgia,serif;--ui-weight:400;--ui-strong:#f0f4fa;--ui-unit:#8c9eb9;--ui-sub:#a7b7cd;--ui-accent:#dbe7f8;--ui-bar:linear-gradient(180deg,#dfe8f6,#8fa6c8);--ui-bar-on:linear-gradient(180deg,#ffffff,#b9c8de);--ui-glow:rgba(200,218,245,.4);--ui-line:rgba(190,208,232,.32);--ui-line2:rgba(190,208,232,.16);--ui-val:#e7ecf4;--ui-day:#8c9eb9;--ui-dayon:#f0f4fa;--ui-fact:#e7ecf4;--ui-muted:#8c9eb9;--ui-surface:rgba(190,208,232,.06);--ui-knob:#08101e;margin-top:.65em;padding:1.7em 1.05em 1em;border:1px solid rgba(190,208,232,.18);border-radius:9.5em 9.5em 1.1em 1.1em;background:radial-gradient(90% 60% at 50% 0%,#13203a 0%,#0b1426 55%,#080d18 100%);overflow:hidden}
+.n3.is-pane .pane::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 18% 22%,rgba(255,255,255,.7) 50%,transparent 51%),radial-gradient(1px 1px at 72% 16%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 38% 12%,rgba(255,255,255,.6) 50%,transparent 51%),radial-gradient(1px 1px at 26% 46%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1px 1px at 84% 38%,rgba(255,255,255,.4) 50%,transparent 51%);pointer-events:none}
+.n3.is-pane .pane>*{position:relative;z-index:1}
+.n3.is-pane .pane-kicker{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:.94em;letter-spacing:0;text-transform:none}
+.n3.is-pane .pane-head{text-align:center}
+.n3.is-pane .pane-hero{justify-content:center}
+.n3.is-pane .pane-big{font-size:3.45em;line-height:1;text-shadow:0 0 1.2em rgba(200,215,240,.25)}
+.n3.is-pane .pane-unit{font-family:'IBM Plex Mono',monospace;font-size:.5em}
+.n3.is-pane .tr-bar{border-radius:999px 999px .4em .4em;max-width:1.1em}
+.n3.is-pane .tr-fact{text-align:center}
+.n3.is-pane .tr-fact+.tr-fact{padding-left:0;border-left:0}
+.n3.is-pane .tr-fact b{font-family:'Instrument Serif',Georgia,serif;font-size:1.3em;font-weight:400;margin-top:.1em}
+.n3.is-pane .tr-fact span{font-size:.48em}
+
+/* 04 Glut: Decke-Karte */
+.n4.is-pane .pane{--ui-kick:#ffab73;--ui-display:'Fraunces',Georgia,serif;--ui-weight:500;--ui-strong:#fff1e2;--ui-unit:#b8947f;--ui-sub:#d6bba5;--ui-accent:#ffb27c;--ui-bar:linear-gradient(180deg,#ffb072,#e46737);--ui-bar-on:linear-gradient(180deg,#ffe0bd,#ff9f5e);--ui-glow:rgba(255,150,90,.45);--ui-line:rgba(255,175,115,.34);--ui-line2:rgba(255,175,115,.16);--ui-val:#ffe7d1;--ui-day:#b8947f;--ui-dayon:#ffb27c;--ui-fact:#ffe7d1;--ui-muted:#b8947f;--ui-surface:rgba(255,175,115,.06);--ui-knob:#1c0b04;margin-top:.15em;padding:1.15em 1.05em 1em;background:linear-gradient(180deg,rgba(36,21,14,.94),rgba(20,11,7,.97));border:1px solid rgba(255,165,100,.2);border-radius:1.9em}
+.n4.is-pane .pane-big{font-size:3.1em}
+.n4.is-pane .tr-bar{max-width:1.3em}
+.n4.is-pane .tr-fact b{font-weight:700}
+
+/* 05 Flip: Karten mit Messingkante */
+.n5.is-pane .pane{--ui-kick:#c9a15f;--ui-display:'Space Grotesk',sans-serif;--ui-weight:700;--ui-strong:#f3e9d4;--ui-unit:#a08f75;--ui-sub:#cdbfa8;--ui-accent:#e6c98a;--ui-bar:linear-gradient(180deg,#e9dfca,#a8977a);--ui-bar-on:linear-gradient(180deg,#fff6e4,#c9a15f);--ui-glow:rgba(201,161,95,.35);--ui-line:rgba(201,161,95,.4);--ui-line2:#29221b;--ui-val:#f3e9d4;--ui-day:#a08f75;--ui-dayon:#f3e9d4;--ui-fact:#f3e9d4;--ui-muted:#a08f75;--ui-surface:#15120f;--ui-knob:#0c0a08}
+.n5.is-pane .pane-kicker{font-family:'IBM Plex Mono',monospace;font-weight:500;letter-spacing:.22em}
+.n5.is-pane .pane-big{letter-spacing:-.03em}
+.n5.is-pane .tr-bar{border-radius:.2em .2em .12em .12em;max-width:1.35em;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.n5.is-pane .tr-facts{gap:.65em;margin-top:.9em;padding-top:0;border-top:0}
+.n5.is-pane .tr-fact{background:var(--ui-surface);border:1px solid var(--ui-line2);border-radius:.55em;padding:.55em .7em}
+.n5.is-pane .tr-fact+.tr-fact{padding-left:.7em;border-left:1px solid var(--ui-line2)}
+.n5.is-pane .tr-fact b{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.02em}
+.n5.is-pane .tr-fact span{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:.48em;letter-spacing:.14em}
+.n5.is-pane .tr-day,.n5.is-pane .tr-val{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.n5.is-pane .tr-day{letter-spacing:.1em}
+.n5.is-pane .al-add{border-style:solid;border-color:var(--ui-line);border-radius:.55em}
+/* 06 Sternkarte */
+.n6.is-pane .pane{--ui-kick:#c9a15f;--ui-display:'Instrument Serif',Georgia,serif;--ui-weight:400;--ui-strong:#f2ecdc;--ui-unit:#8fa0b8;--ui-sub:#b1bfd4;--ui-accent:#e0c184;--ui-bar:linear-gradient(180deg,#e4c78f,#b08a4f);--ui-bar-on:linear-gradient(180deg,#fff3d6,#e0bd7c);--ui-glow:rgba(224,193,132,.45);--ui-line:rgba(201,161,95,.42);--ui-line2:rgba(201,161,95,.26);--ui-val:#f2ecdc;--ui-day:#8fa0b8;--ui-dayon:#f2ecdc;--ui-fact:#f0ead9;--ui-muted:#8fa0b8;--ui-surface:rgba(201,161,95,.06);--ui-knob:#0b1424}
+.n6.is-pane .pane-kicker{font-family:'IBM Plex Mono',monospace;font-weight:500;letter-spacing:.24em;font-size:.56em;color:#c9a15f}
+.n6.is-pane .pane-big{font-size:3.55em;line-height:1}
+.n6.is-pane .pane-unit{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:.5em;letter-spacing:.18em}
+.n6.is-pane .pane-sub{font-size:.8em}
+.n6.is-pane .tr-bar{max-width:.55em;border-radius:.2em .2em .1em .1em}
+.n6.is-pane .tr-val,.n6.is-pane .tr-day{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.n6.is-pane .tr-day{letter-spacing:.12em}
+.n6.is-pane .tr-facts{margin-top:.9em;padding-top:0;border-top:0}
+.n6.is-pane .tr-fact+.tr-fact{padding-left:.75em;border-left:1px solid rgba(201,161,95,.45)}
+.n6.is-pane .tr-fact b{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.32em}
+.n6.is-pane .tr-fact span{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:.48em;letter-spacing:.16em}
+.n6.is-pane .al-add{border-radius:.35em;letter-spacing:.16em}
+
+/* 07 Rotlicht */
+.n7.is-pane .pane{--ui-kick:#c06a58;--ui-display:inherit;--ui-weight:600;--ui-strong:#ff9782;--ui-unit:#d08b7a;--ui-sub:#d08b7a;--ui-accent:#ffb3a3;--ui-bar:repeating-linear-gradient(180deg,#ff7a63 0 .32em,rgba(255,122,99,.12) .32em .5em);--ui-bar-on:repeating-linear-gradient(180deg,#ffc2b2 0 .32em,#ff7a63 .32em .5em);--ui-glow:rgba(255,110,85,.45);--ui-line:rgba(255,122,99,.38);--ui-line2:rgba(255,122,99,.24);--ui-val:#ffb3a3;--ui-day:#c06a58;--ui-dayon:#ff9782;--ui-fact:#ffb3a3;--ui-muted:#b76352;--ui-surface:rgba(255,122,99,.06);--ui-knob:#1a0604}
+.n7.is-pane .pane-kicker{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:.56em;letter-spacing:.22em}
+.n7.is-pane .pane-big{font-weight:500;text-shadow:0 0 1.1em rgba(255,90,60,.24)}
+.n7.is-pane .tr-bar{border-radius:.1em}
+.n7.is-pane .tr-day,.n7.is-pane .tr-val{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.n7.is-pane .tr-facts{border-top:1px solid rgba(255,122,99,.25);padding-top:.75em}
+.n7.is-pane .tr-fact+.tr-fact{padding-left:1em;border-left:1px solid rgba(255,122,99,.22)}
+.n7.is-pane .tr-fact span{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:.48em;letter-spacing:.16em}
+.n7.is-pane .ae-lbl,.n7.is-pane .set-lbl{font-family:'IBM Plex Mono',monospace;font-size:.62em;letter-spacing:.04em}
+.n7.is-pane .al-sw[aria-checked="true"]{background:#ff7a63}
+
+/* 08 Stimme */
+.n8.is-pane .pane{--ui-kick:#c9a46f;--ui-display:inherit;--ui-weight:400;--ui-strong:#f3eee2;--ui-unit:#98917e;--ui-sub:#b9b19d;--ui-accent:#e6cf9f;--ui-bar:linear-gradient(180deg,#e9d6a9,#8f8264);--ui-bar-on:linear-gradient(180deg,#fff3d3,#e6cf9f);--ui-glow:rgba(230,207,159,.4);--ui-line:rgba(230,200,150,.34);--ui-line2:rgba(230,200,150,.14);--ui-val:#f3eee2;--ui-day:#98917e;--ui-dayon:#efe8d8;--ui-fact:#efe8d8;--ui-muted:#98917e;--ui-surface:rgba(230,200,150,.05);--ui-knob:#17130b}
+.n8.is-pane .pane-kicker{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:.56em;letter-spacing:.22em}
+.n8.is-pane .pane-big{font-size:3.35em;letter-spacing:-.04em}
+.n8.is-pane .pane-unit,.n8.is-pane .tr-val,.n8.is-pane .tr-day{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.n8.is-pane .pane-unit{font-size:.52em;letter-spacing:.16em}
+.n8.is-pane .tr-bar{max-width:.85em;border-radius:.5em .5em .28em .28em}
+.n8.is-pane .tr-day{letter-spacing:.12em}
+.n8.is-pane .tr-facts{margin-top:.9em}
+.n8.is-pane .tr-fact span{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:.48em;letter-spacing:.16em}
+.n8.is-pane .al-meta{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:.5em;letter-spacing:.12em}
+
+/* 09 Laterne */
+.n9.is-pane .pane{--ui-kick:#ffe0b8;--ui-display:'Fraunces',Georgia,serif;--ui-weight:500;--ui-strong:#fff3e1;--ui-unit:#f1d6b6;--ui-sub:#f1d6b6;--ui-accent:#ffe9c4;--ui-bar:linear-gradient(180deg,#ffe9c4,#e9a557);--ui-bar-on:linear-gradient(180deg,#fff5e2,#ffc270);--ui-glow:rgba(255,205,140,.5);--ui-line:rgba(255,225,190,.42);--ui-line2:rgba(255,205,140,.24);--ui-val:#fff3e1;--ui-day:#e6c9a5;--ui-dayon:#fff3e1;--ui-fact:#f9e5cb;--ui-muted:#d9b892;--ui-surface:rgba(80,45,15,.2);--ui-knob:#2a1708;width:86%;align-self:center;margin-top:.45em;padding:1.2em 1em 1em;text-align:center;border-radius:2.3em 2.3em 1.3em 1.3em;background:linear-gradient(180deg,rgba(255,220,162,.17) 0%,rgba(246,178,98,.27) 46%,rgba(255,168,84,.11) 100%);border:1px solid rgba(255,205,140,.38);box-shadow:0 0 3.6em rgba(255,168,84,.2),inset 0 0 2.6em rgba(255,200,130,.16)}
+.n9.is-pane .pane-kicker{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:400;font-size:.92em;letter-spacing:0;text-transform:none}
+.n9.is-pane .pane-hero{justify-content:center}
+.n9.is-pane .pane-big{font-size:3.05em;text-shadow:0 0 1em rgba(255,225,180,.3)}
+.n9.is-pane .pane-unit{font-size:.54em}
+.n9.is-pane .pane-sub{font-size:.74em}
+.n9.is-pane .tr-bar{max-width:1.05em}
+.n9.is-pane .tr-facts{width:100%;margin-top:.75em;padding-top:.65em}
+.n9.is-pane .tr-fact{text-align:center}
+.n9.is-pane .tr-fact+.tr-fact{padding-left:0;border-left:0}
+.n9.is-pane .tr-fact b{font-family:'Fraunces',Georgia,serif;font-size:1.28em;font-weight:500}
+.n9.is-pane .tr-fact span{font-size:.48em;font-weight:700;letter-spacing:.16em}
+.n9.is-pane .al-main{align-items:center;text-align:center}
+.n9.is-pane .ae-lbl,.n9.is-pane .set-lbl{font-size:.66em}
+.n9.is-pane .set-note{text-align:left}
+
+/* 10 Lichtspalt */
+.n10.is-pane .pane{--ui-kick:#9c9282;--ui-display:inherit;--ui-weight:400;--ui-strong:#f2e9da;--ui-unit:#b7ac9c;--ui-sub:#b7ac9c;--ui-accent:#ffd9a6;--ui-bar:linear-gradient(180deg,#f2e9da,#a89c88);--ui-bar-on:linear-gradient(180deg,#fff6e6,#ffcf99);--ui-glow:rgba(255,207,153,.45);--ui-line:rgba(239,230,214,.26);--ui-line2:rgba(239,230,214,.12);--ui-val:#efe6d6;--ui-day:#8d8476;--ui-dayon:#efe6d6;--ui-fact:#e9dfcf;--ui-muted:#8d8476;--ui-surface:rgba(255,215,165,.04);--ui-knob:#14100b}
+.n10.is-pane .pane-big{font-size:3.05em}
+.n10.is-pane .tr-bar{max-width:.72em;border-radius:.3em .3em .15em .15em}
+.n10.is-pane .tr-facts{margin-top:1em;padding-top:.75em}
+.n10.is-pane .al-meta{font-size:.5em;letter-spacing:.04em}
+/* Pane-Feinschliff: CTA, Fokus, Einstellungen, Hover */
+.pane .cta{width:100%;margin-top:.65em}
+.pane .cta:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px;border-radius:.45em}
+.set-title{font-family:var(--ui-display);font-weight:var(--ui-weight);font-size:1.6em;line-height:1.1;letter-spacing:-.025em;color:var(--ui-strong);margin-top:.08em}
+.set-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;margin-top:.1em;padding-bottom:.05em}
+.set-body::-webkit-scrollbar{display:none}
+.set-body .set-sec:first-child{margin-top:.22em}
+.set-body .set-sec{margin:.42em 0 .18em}
+.set-rows{gap:.24em}
+.set-row{min-height:1.95em;padding:.24em .62em;gap:.5em}
+.set-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.set-val{flex-shrink:0;max-width:70%;overflow:hidden;text-overflow:ellipsis}
+.set-row.is-static{cursor:default}
+.set-row.is-static:active{transform:none}
+.set-row.is-static .set-val{color:var(--ui-strong)}
+.set-row.is-static .set-val::after{content:""}
+.set-note{margin-top:.42em;font-size:.56em;padding:.4em .65em}
+.set-head .pane-sub{font-size:.66em}
+.al-empty{margin:auto;max-width:15em;text-align:center;font-size:.72em;line-height:1.5;color:var(--ui-muted)}
+.n8.is-pane .pane .cta::before{display:none}
+.al-list:has(.al-empty){align-items:stretch}
+@media (hover:hover) and (pointer:fine){
+  .tr-col:hover .tr-bar{opacity:.8}
+  .tr-col.on:hover .tr-bar,.tr-col.on .tr-bar{opacity:1}
+  .al-row:hover,.set-row:not(.is-static):hover,.ae-row:hover{border-color:var(--ui-line)}
+  .al-add:hover{background:var(--ui-surface)}
+  .ae-step:hover,.ae-day:hover{border-color:var(--ui-line);color:var(--ui-strong)}
+}
+/* === PANES END === */
 </style>
 </head>
 <body>
@@ -469,7 +685,7 @@ html:not(.solo) .ov-toast{bottom:auto;top:70px}
     <div class="screen n3">
       <div class="top"><span>DRIFT</span><span>AKKU 86%</span></div>
       <div class="main">
-        <div class="pane">
+        <div class="moonwin">
           <div class="moon" aria-hidden="true"></div>
           <p class="eyebrow">Gute Nacht</p>
           <div class="clock">23:40</div>
@@ -664,33 +880,51 @@ html:not(.solo) .ov-toast{bottom:auto;top:70px}
   ];
   const DAYS = ['Mo–Fr', 'Sa–So', 'Täglich', 'Einmal'];
   const WINDOWS = [10, 20, 30];
-  let cur = 0, recSec = 0, wakeMin = 6 * 60 + 30, fontIdx = 0, dayIdx = 0, windowIdx = 1, alarmCount = 2;
-  const smartWindow = () => WINDOWS[windowIdx];
+  const TONES = ['Sanft anschwellend', 'Leise', 'Klang'];
+  const REC_MODES = ['Automatisch', 'Immer an', 'Aus'];
+  const NIGHTS = [
+    { day: 'Mo', long: 'Montag', dur: 448, sleep: '23:42', wake: '07:10' },
+    { day: 'Di', long: 'Dienstag', dur: 414, sleep: '00:06', wake: '07:00' },
+    { day: 'Mi', long: 'Mittwoch', dur: 458, sleep: '23:34', wake: '07:12' },
+    { day: 'Do', long: 'Donnerstag', dur: 408, sleep: '00:02', wake: '06:50' },
+    { day: 'Fr', long: 'Freitag', dur: 444, sleep: '23:40', wake: '07:04' },
+    { day: 'Sa', long: 'Samstag', dur: 460, sleep: '23:20', wake: '07:00' },
+    { day: 'So', long: 'Sonntag', dur: 392, sleep: '23:58', wake: '06:30' }
+  ];
+  const AVG = Math.round(NIGHTS.reduce((s, n) => s + n.dur, 0) / NIGHTS.length);
+  let cur = 0, recSec = 0, wakeMin = 6 * 60 + 30, fontIdx = 0, windowIdx = 1, toneIdx = 0, recModeIdx = 0, trIdx = 6;
+  const alarms = [
+    { id: 1, time: 390, days: 0, win: 1, tone: 0, on: true },
+    { id: 2, time: 480, days: 1, win: 1, tone: 0, on: true }
+  ];
+  let nextAlarmId = 3, editId = null, editNew = false;
   let timer = null, toastT = null, hideT = null, closeT = null, isOpen = false;
 
   const NAV = ['home', 'alarm', 'trends', 'mehr'];
   const fmt = (s) => { const m = ((Math.round(s) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-  const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmtH = (m) => Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
+  const smartWindow = () => WINDOWS[windowIdx];
 
   function viewFor(state) {
     const w = fmt(wakeMin), w1 = fmt(wakeMin - smartWindow());
     if (state === 'wecken') return { eyebrow: 'Wann soll ich dich wecken?', clock: w, sub: 'Smart wecken im Fenster ' + w1 + ' – ' + w + '.', cta: 'Aufnahme starten', stats: [[w, 'Spätestens'], [smartWindow() + ' Min', 'Fenster']], nav: 0 };
-    if (state === 'alarm') return { eyebrow: 'Wecker', clock: w, sub: DAYS[dayIdx] + ' ' + w + ' · Sa–So 08:00', cta: 'Wecker bearbeiten', stats: [[String(alarmCount), 'Wecker'], [w, 'Nächster']], nav: 1 };
-    if (state === 'alarmEdit') return { eyebrow: 'Wecker bearbeiten', clock: w, sub: 'Smart wecken · ' + smartWindow() + '-Minuten-Fenster · Ton sanft anschwellend', cta: 'Fertig', stats: [[DAYS[dayIdx], 'Tage'], [smartWindow() + ' Min', 'Fenster']], nav: 1 };
     if (state === 'rec') return { eyebrow: 'Aufnahme läuft', clock: '00:00', sub: 'Handy hinlegen, Augen zu. Ich bin da.', cta: 'Stopp', stats: [['läuft', 'Aufnahme'], [w, 'Wecker']], nav: 0 };
     if (state === 'report') return { eyebrow: 'Bericht', clock: '7 h 12', sub: 'Eingeschlafen um 23:58, geweckt um ' + w + '.', cta: 'Fertig', stats: [['23:58', 'Einschlafen'], [w, 'Geweckt']], nav: 0 };
-    if (state === 'trends') return { eyebrow: 'Letzte 7 Nächte', clock: '7 h 12', sub: 'Dein Schnitt. Ruhige Nächte, wenig Unterbrechungen.', cta: 'Nacht starten', stats: [['7 h 12', 'Ø Schlaf'], ['7', 'Nächte']], nav: 2 };
-    if (state === 'mehr') return { eyebrow: 'Mehr', clock: 'Drift', sub: 'Sprache, Schrift, Wecker. Das Kleingedruckte steht im Impressum.', cta: 'Schrift wechseln', stats: [[FONTS[fontIdx].name, 'Schrift'], ['Deutsch', 'Sprache']], nav: 3 };
+    if (state === 'alarm' || state === 'alarmEdit') return { nav: 1 };
+    if (state === 'trends') return { nav: 2 };
+    if (state === 'mehr') return { nav: 3 };
     return null;
   }
   function tipFor(state) {
     if (state === 'wecken') return 'Uhr antippen: +15 Minuten';
-    if (state === 'alarm') return 'Zahl antippen: neuer Wecker · Uhr: +15 Min';
-    if (state === 'alarmEdit') return 'Tage und Fenster antippen · Uhr: +15 Min';
+    if (state === 'trends') return 'Nacht antippen: Details · „Nacht starten“ öffnet den Wecker';
+    if (state === 'alarm') return 'Wecker antippen: bearbeiten · Schalter: an/aus · „+“ legt an';
+    if (state === 'alarmEdit') return '± stellt die Uhr · Tage, Fenster und Ton antippen';
+    if (state === 'mehr') return 'Zeile antippen: Wert ändern';
     if (cur === 1 && state === 'home') return 'Dimmring nach oben oder unten ziehen';
     if (state === 'rec') return 'Timer läuft – Stopp drücken oder Tab wechseln';
     if (cur === 7 && state === 'home') return 'Schlafen antippen und die Klanglinie beobachten';
-    return 'Im Bild tippbar: Buttons & Tabs';
+    return 'Im Bild tippbar: Tabs, Buttons & Zeilen';
   }
 
   function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
@@ -733,11 +967,196 @@ html:not(.solo) .ov-toast{bottom:auto;top:70px}
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
     });
   }
-  function shiftWake() {
-    wakeMin = (wakeMin + 15) % 1440;
-    render(0);
-    if (!overlay.hidden && !root.classList.contains('solo')) positionOverlay();
+
+  /* Pane-Ansichten: Trends, Wecker, Wecker bearbeiten, Einstellungen */
+  function buildTrends() {
+    const cols = NIGHTS.map((n, i) => {
+      const h = Math.round((n.dur - 300) / 1.9);
+      const on = i === trIdx;
+      return '<button class="tr-col' + (on ? ' on' : '') + '" type="button" aria-pressed="' + on + '" aria-label="' + n.long + ': ' + fmtH(n.dur) + ' geschlafen" style="--i:' + i + '"><span class="tr-val">' + fmtH(n.dur).replace(' h ', ':') + '</span><span class="tr-track"><i class="tr-bar" style="--h:' + h + '%"></i></span><span class="tr-day">' + n.day + '</span></button>';
+    }).join('');
+    const n = NIGHTS[trIdx];
+    return '<div class="pane tr">' +
+      '<div class="pane-head">' +
+        '<p class="pane-kicker">Letzte 7 Nächte</p>' +
+        '<div class="pane-hero"><span class="pane-big">' + fmtH(AVG) + '</span><span class="pane-unit">Ø Schlaf</span></div>' +
+        '<p class="pane-sub">Dein Schnitt aus sieben Nächten. Tipp eine Nacht für Details.</p>' +
+      '</div>' +
+      '<div class="tr-chart" role="group" aria-label="Schlafdauer der letzten sieben Nächte">' + cols + '</div>' +
+      '<div class="tr-facts" aria-live="polite">' +
+        '<div class="tr-fact"><b>' + n.sleep + '</b><span>Einschlafen</span></div>' +
+        '<div class="tr-fact"><b>' + n.wake + '</b><span>Aufwachen</span></div>' +
+        '<div class="tr-fact"><b>' + fmtH(n.dur) + '</b><span>Geschlafen</span></div>' +
+      '</div>' +
+      '<span class="cta">Nacht starten</span>' +
+    '</div>';
   }
+  function alarmSub() {
+    const act = alarms.filter(a => a.on).length;
+    const paused = alarms.length - act;
+    if (!alarms.length) return 'Leg den ersten an.';
+    if (!act) return 'Alle pausiert. Tipp einen Schalter an.';
+    return act + ' aktiv' + (paused ? ' · ' + paused + ' pausiert' : '') + ' · smartes Wecken';
+  }
+  function nextAlarm() {
+    const act = alarms.filter(a => a.on);
+    return act.length ? act.reduce((m, a) => (a.time < m.time ? a : m)) : null;
+  }
+  function buildAlarms() {
+    const next = nextAlarm();
+    const rows = alarms.map(a =>
+      '<div class="al-row' + (a.on ? ' on' : '') + '">' +
+        '<button class="al-main" type="button" data-edit="' + a.id + '" aria-label="' + fmt(a.time) + ' ' + DAYS[a.days] + ' bearbeiten">' +
+          '<span class="al-time">' + fmt(a.time) + '</span>' +
+          '<span class="al-meta">' + DAYS[a.days] + ' · ' + WINDOWS[a.win] + ' Min smart</span>' +
+        '</button>' +
+        '<button class="al-sw" type="button" role="switch" aria-checked="' + a.on + '" aria-label="' + fmt(a.time) + (a.on ? ' ausschalten' : ' einschalten') + '" data-sw="' + a.id + '"><i></i></button>' +
+      '</div>').join('');
+    return '<div class="pane al">' +
+      '<div class="pane-head">' +
+        '<p class="pane-kicker">Wecker</p>' +
+        '<div class="pane-hero"><span class="pane-big" data-al-next>' + (next ? fmt(next.time) : '—') + '</span><span class="pane-unit" data-al-unit>' + (next ? 'Nächster' : 'Kein Wecker') + '</span></div>' +
+        '<p class="pane-sub" data-al-sub>' + alarmSub() + '</p>' +
+      '</div>' +
+      '<div class="al-list">' + (rows || '<p class="al-empty">Noch kein Wecker.</p>') + '</div>' +
+      '<button class="al-add" type="button"><b>+</b> Neuer Wecker</button>' +
+    '</div>';
+  }
+  function buildAlarmEdit() {
+    const a = alarms.find(x => x.id === editId);
+    if (!a) return '';
+    return '<div class="pane ae">' +
+      '<div class="pane-head">' +
+        '<p class="pane-kicker">' + (editNew ? 'Neuer Wecker' : 'Wecker bearbeiten') + '</p>' +
+        '<p class="pane-sub">Uhr, Tage und Ton. Änderungen gelten sofort.</p>' +
+      '</div>' +
+      '<div class="ae-time">' +
+        '<button class="ae-step dec" type="button" aria-label="15 Minuten früher">−</button>' +
+        '<div class="ae-clock">' + fmt(a.time) + '</div>' +
+        '<button class="ae-step inc" type="button" aria-label="15 Minuten später">+</button>' +
+      '</div>' +
+      '<div class="ae-days" role="group" aria-label="Tage">' + DAYS.map((d, i) => '<button class="ae-day' + (a.days === i ? ' on' : '') + '" type="button" data-day="' + i + '" aria-pressed="' + (a.days === i) + '">' + d + '</button>').join('') + '</div>' +
+      '<div class="ae-rows">' +
+        '<button class="ae-row" type="button" data-k="win"><span class="ae-lbl">Smartes Fenster</span><span class="ae-val">' + WINDOWS[a.win] + ' Min</span></button>' +
+        '<button class="ae-row" type="button" data-k="tone"><span class="ae-lbl">Ton</span><span class="ae-val">' + TONES[a.tone] + '</span></button>' +
+      '</div>' +
+      '<button class="ae-del" type="button">Wecker löschen</button>' +
+      '<span class="cta">Fertig</span>' +
+    '</div>';
+  }
+  function buildSettings() {
+    const row = (lbl, val, act) => act
+      ? '<button class="set-row" type="button" data-act="' + act + '"><span class="set-lbl">' + lbl + '</span><span class="set-val">' + val + '</span></button>'
+      : '<div class="set-row is-static"><span class="set-lbl">' + lbl + '</span><span class="set-val">' + val + '</span></div>';
+    const design = cards[cur].querySelector('.meta strong').textContent.trim();
+    return '<div class="pane set">' +
+      '<div class="pane-head set-head">' +
+        '<p class="pane-kicker">Mehr</p>' +
+        '<div class="set-title">Einstellungen</div>' +
+        '<p class="pane-sub">Schlaf, Darstellung, Daten.</p>' +
+      '</div>' +
+      '<div class="set-body">' +
+        '<p class="set-sec">Schlaf</p>' +
+        '<div class="set-rows">' +
+          row('Weckfenster', WINDOWS[windowIdx] + ' Min', 'win') +
+          row('Aufnahme', REC_MODES[recModeIdx], 'rec') +
+          row('Weckton', TONES[toneIdx], 'tone') +
+        '</div>' +
+        '<p class="set-sec">Darstellung</p>' +
+        '<div class="set-rows">' +
+          row('Schrift', FONTS[fontIdx].name, 'font') +
+          row('Design', design, null) +
+        '</div>' +
+        '<p class="set-sec">Daten &amp; Gerät</p>' +
+        '<div class="set-rows">' +
+          row('Health Connect', 'Nur lesen', null) +
+          row('Verlauf', '7 Nächte', null) +
+          row('Sprache', 'Deutsch', null) +
+        '</div>' +
+        '<p class="set-note"><b>Impressum</b> Alles bleibt auf deinem Gerät. Kein Konto, keine Cloud.</p>' +
+      '</div>' +
+    '</div>';
+  }
+  const PANES = { trends: buildTrends, alarm: buildAlarms, alarmEdit: buildAlarmEdit, mehr: buildSettings };
+
+  function refreshAlarmHead(scr) {
+    const next = nextAlarm();
+    const big = scr.querySelector('[data-al-next]'), unit = scr.querySelector('[data-al-unit]'), sub = scr.querySelector('[data-al-sub]');
+    if (big) big.textContent = next ? fmt(next.time) : '—';
+    if (unit) unit.textContent = next ? 'Nächster' : 'Kein Wecker';
+    if (sub) sub.textContent = alarmSub();
+  }
+  function applyNight(scr, i) {
+    const n = NIGHTS[i];
+    scr.querySelectorAll('.tr-col').forEach((c, k) => { const on = k === i; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+    [n.sleep, n.wake, fmtH(n.dur)].forEach((t, k) => { const b = scr.querySelectorAll('.tr-fact b')[k]; if (b) b.textContent = t; });
+  }
+  function bindPane(scr, state) {
+    if (state === 'trends') {
+      scr.querySelectorAll('.tr-col').forEach((c, i) => c.addEventListener('click', () => { trIdx = i; applyNight(scr, i); }));
+      return;
+    }
+    if (state === 'alarm') {
+      scr.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+        editId = Number(b.dataset.edit); editNew = false; setState('alarmEdit', 1);
+      }));
+      scr.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => {
+        const a = alarms.find(x => x.id === Number(b.dataset.sw)); if (!a) return;
+        a.on = !a.on;
+        b.setAttribute('aria-checked', String(a.on));
+        b.setAttribute('aria-label', fmt(a.time) + (a.on ? ' ausschalten' : ' einschalten'));
+        const row = b.closest('.al-row'); if (row) row.classList.toggle('on', a.on);
+        refreshAlarmHead(scr);
+      }));
+      const add = scr.querySelector('.al-add');
+      if (add) add.addEventListener('click', () => {
+        const a = { id: nextAlarmId++, time: 420, days: 0, win: windowIdx, tone: toneIdx, on: true };
+        alarms.push(a); editId = a.id; editNew = true;
+        setState('alarmEdit', 1);
+        showToast('Wecker hinzugefügt');
+      });
+      return;
+    }
+    if (state === 'alarmEdit') {
+      const get = () => alarms.find(x => x.id === editId);
+      scr.querySelectorAll('.ae-step').forEach(b => b.addEventListener('click', () => {
+        const a = get(); if (!a) return;
+        a.time = (a.time + (b.classList.contains('inc') ? 15 : -15) + 1440) % 1440;
+        editNew = false;
+        rerender();
+      }));
+      scr.querySelectorAll('.ae-day').forEach(b => b.addEventListener('click', () => {
+        const a = get(); if (!a) return;
+        a.days = Number(b.dataset.day);
+        rerender();
+      }));
+      scr.querySelectorAll('.ae-row').forEach(b => b.addEventListener('click', () => {
+        const a = get(); if (!a) return;
+        if (b.dataset.k === 'win') a.win = (a.win + 1) % WINDOWS.length;
+        else a.tone = (a.tone + 1) % TONES.length;
+        rerender();
+      }));
+      const del = scr.querySelector('.ae-del');
+      if (del) del.addEventListener('click', () => {
+        const i = alarms.findIndex(x => x.id === editId); if (i < 0) return;
+        alarms.splice(i, 1); editId = null; editNew = false;
+        setState('alarm', -1);
+        showToast('Wecker gelöscht');
+      });
+      return;
+    }
+    if (state === 'mehr') {
+      scr.querySelectorAll('.set-row[data-act]').forEach(b => b.addEventListener('click', () => {
+        const act = b.dataset.act;
+        if (act === 'font') return cycleFont();
+        if (act === 'win') windowIdx = (windowIdx + 1) % WINDOWS.length;
+        else if (act === 'rec') recModeIdx = (recModeIdx + 1) % REC_MODES.length;
+        else if (act === 'tone') toneIdx = (toneIdx + 1) % TONES.length;
+        rerender();
+      }));
+    }
+  }
+
   function paint(scr, state) {
     scr.classList.toggle('is-rec', state === 'rec');
     if (scr.classList.contains('n8')) {
@@ -751,25 +1170,31 @@ html:not(.solo) .ov-toast{bottom:auto;top:70px}
     }
     const v = viewFor(state);
     if (!v) return;
-    const eb = scr.querySelector('.eyebrow'); if (eb) eb.textContent = v.eyebrow;
-    const ck = scr.querySelector('.clock'); if (ck) ck.textContent = state === 'rec' ? fmt(recSec) : v.clock;
-    const sb = scr.querySelector('.sub'); if (sb) sb.textContent = v.sub;
-    setCta(scr, v.cta);
-    scr.querySelectorAll('.stat').forEach((st, i) => {
-      const b = st.querySelector('b'), s = st.querySelector('span');
-      if (v.stats[i]) { if (b) b.textContent = v.stats[i][0]; if (s) s.textContent = v.stats[i][1]; }
-    });
+    if (PANES[state]) {
+      scr.classList.add('is-pane');
+      const nav = scr.querySelector('.nav');
+      nav.insertAdjacentHTML('beforebegin', PANES[state]());
+      bindPane(scr, state);
+    } else {
+      const eb = scr.querySelector('.eyebrow'); if (eb) eb.textContent = v.eyebrow;
+      const ck = scr.querySelector('.clock'); if (ck) ck.textContent = state === 'rec' ? fmt(recSec) : v.clock;
+      const sb = scr.querySelector('.sub'); if (sb) sb.textContent = v.sub;
+      setCta(scr, v.cta);
+      scr.querySelectorAll('.stat').forEach((st, i) => {
+        const b = st.querySelector('b'), s = st.querySelector('span');
+        if (v.stats[i]) { if (b) b.textContent = v.stats[i][0]; if (s) s.textContent = v.stats[i][1]; }
+      });
+      if (state === 'wecken' && ck) bindTap(ck, shiftWake);
+    }
     scr.querySelectorAll('.nav span').forEach((n, i) => n.classList.toggle('on', i === v.nav));
-    if ((state === 'wecken' || state === 'alarm' || state === 'alarmEdit') && ck) bindTap(ck, shiftWake);
-    if (state === 'alarm') {
-      const stats = scr.querySelectorAll('.stat');
-      if (stats[0]) bindTap(stats[0], () => { alarmCount++; showToast('Wecker hinzugefügt'); render(0); });
-    }
-    if (state === 'alarmEdit') {
-      const stats = scr.querySelectorAll('.stat');
-      if (stats[0]) bindTap(stats[0], () => { dayIdx = (dayIdx + 1) % DAYS.length; render(0); });
-      if (stats[1]) bindTap(stats[1], () => { windowIdx = (windowIdx + 1) % WINDOWS.length; render(0); });
-    }
+  }
+  function rerender() {
+    render(0);
+    if (!overlay.hidden && !root.classList.contains('solo')) positionOverlay();
+  }
+  function shiftWake() {
+    wakeMin = (wakeMin + 15) % 1440;
+    rerender();
   }
   function cycleFont() {
     fontIdx = (fontIdx + 1) % FONTS.length;
@@ -827,16 +1252,14 @@ html:not(.solo) .ov-toast{bottom:auto;top:70px}
     const scr = card.querySelector('.screen').cloneNode(true);
     paint(scr, state);
     if (scr.classList.contains('n2')) bindDimmer(scr);
-    const cta = scr.querySelector('.cta');
+    const cta = scr.querySelector('.pane .cta') || (scr.querySelector('.pane') ? null : scr.querySelector('.cta'));
     if (cta) bindTap(cta, () => {
       if (state === 'home') setState('wecken', 1);
       else if (state === 'wecken') setState('rec', 1);
-      else if (state === 'alarm') setState('alarmEdit', 1);
       else if (state === 'alarmEdit') setState('alarm', -1);
       else if (state === 'rec') setState('report', 1);
       else if (state === 'report') setState('home', -1);
       else if (state === 'trends') setState('wecken', 1);
-      else if (state === 'mehr') cycleFont();
     });
     const from = state === 'wecken' ? 0 : state === 'alarmEdit' ? 1 : NAV.indexOf(state);
     scr.querySelectorAll('.nav span').forEach((n, i) => bindTap(n, () => {
