@@ -109,13 +109,18 @@ private fun DriftApp(repo: DriftRepository) {
     val micPerm = Manifest.permission.RECORD_AUDIO
     val notifPerm = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null
     var pendingStart by remember { mutableStateOf(false) }
+    var micDenied by remember { mutableStateOf(false) }
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         val micOk = grants[micPerm] == true ||
             ContextCompat.checkSelfPermission(ctx, micPerm) == PackageManager.PERMISSION_GRANTED
         if (pendingStart && micOk) {
+            micDenied = false
             scope.launch {
                 if (repo.start().isSuccess) RecordingService.start(ctx)
             }
+        } else if (pendingStart) {
+            // Android will not show the dialog again after a denial: say why nothing happens.
+            micDenied = true
         }
         pendingStart = false
     }
@@ -126,6 +131,7 @@ private fun DriftApp(repo: DriftRepository) {
             if (notifPerm != null && ContextCompat.checkSelfPermission(ctx, notifPerm) != PackageManager.PERMISSION_GRANTED) add(notifPerm)
         }
         if (missing.isEmpty()) {
+            micDenied = false
             scope.launch {
                 if (repo.start().isSuccess) RecordingService.start(ctx)
             }
@@ -214,6 +220,7 @@ private fun DriftApp(repo: DriftRepository) {
                     SleepSetupScreen(
                         onBack = { route = "home" },
                         onStart = { startRecording() },
+                        micDenied = micDenied,
                     )
                 }
                 "trends" -> TrendsScreen(

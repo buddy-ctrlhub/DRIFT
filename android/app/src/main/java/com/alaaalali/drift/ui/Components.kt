@@ -51,12 +51,6 @@ fun eventTypeColor(type: String): Color = when (type) {
     else -> DriftNoise
 }
 
-fun eventTypeLabel(type: String): String = when (type) {
-    "snore" -> "Schnarchen"
-    "speech" -> "Sprechen"
-    else -> "Geräusch"
-}
-
 // m1-Hairlines liegen zwischen 18 und 24 % Deckkraft auf einer 5-%-Fläche.
 private const val HairlineAlpha = 0.24f
 private const val SurfaceAlpha = 0.05f

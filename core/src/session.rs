@@ -41,9 +41,12 @@ pub fn drift_init(data_dir: String) -> Result<(), DriftError> {
     }
     let conn = db::open(&dir.join("drift.db"))?;
     // A session still marked 'recording' at process start was interrupted by a
-    // kill; mark it honestly instead of showing it as an active recording.
+    // kill; mark it honestly instead of showing it as an active recording. Its
+    // last event end is a real upper bound for the end time.
     let _ = conn.execute(
-        "UPDATE session SET status='interrupted', ended_at_ms = CASE WHEN ended_at_ms > 0 THEN ended_at_ms ELSE started_at_ms END WHERE status='recording'",
+        "UPDATE session SET status='interrupted', ended_at_ms = CASE WHEN ended_at_ms > 0 THEN ended_at_ms
+            ELSE COALESCE((SELECT MAX(t_end_ms) FROM event WHERE session_id = session.id), started_at_ms) END
+         WHERE status='recording'",
         [],
     );
     *g = Some(EngineState {
@@ -437,6 +440,23 @@ mod tests {
         let (frames, rest) = with_state(|st| Ok((st.frame_cursor, st.pcm_remainder.len()))).unwrap();
         assert_eq!((frames, rest), (2, 0));
         let _ = stop_session();
+    }
+
+    #[test]
+    fn killed_night_gets_a_real_end_from_its_last_event() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = fresh_state();
+        let id = start_session().unwrap();
+        feed_pcm(snore_pcm(3)).unwrap();
+        feed_pcm(vec![0i16; 16000]).unwrap(); // hangover closes the segment -> event written
+        let last_end = list_events(id.clone()).unwrap().iter().map(|e| e.t_end_ms).max().unwrap();
+        // Simulate a process kill: forget the in-memory state, keep the database.
+        *STATE.lock().unwrap() = None;
+        drift_init(dir.path().to_string_lossy().into()).unwrap();
+        let row = list_sessions().unwrap().into_iter().find(|r| r.id == id).unwrap();
+        assert_eq!(row.status, "interrupted");
+        assert_eq!(row.ended_at_ms, last_end);
+        assert!(row.ended_at_ms > row.started_at_ms);
     }
 
     #[test]

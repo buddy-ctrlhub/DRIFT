@@ -49,6 +49,7 @@ import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.UiEvent
 import com.alaaalali.drift.data.UiNight
+import com.alaaalali.drift.data.eventLabel
 import com.alaaalali.drift.health.HealthNight
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.ui.theme.DriftAccent
@@ -287,7 +288,7 @@ fun ReportScreen(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Dot(eventTypeColor(t))
                                         Spacer(Modifier.width(5.dp))
-                                        Text(eventTypeLabel(t), style = MonoMicro, color = DriftTextMuted)
+                                        Text(eventLabel(t), style = MonoMicro, color = DriftTextMuted)
                                     }
                                 }
                             }

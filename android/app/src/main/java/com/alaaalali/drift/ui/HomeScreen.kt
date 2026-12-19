@@ -191,7 +191,7 @@ fun HomeScreen(
                     mono = mono,
                     sans = sans,
                     alarmValue = if (alarm?.enabled == true) fmtMinuteOfDay(alarm.latestMinute) else "aus",
-                    nightValue = lastNight?.let { shortDuration(it.endedAtMs - it.startedAtMs) } ?: "–",
+                    nightValue = lastNight?.let { fmtDurationShort(it.endedAtMs - it.startedAtMs) } ?: "–",
                     onAlarm = onAlarm,
                     onLastReport = onLastReport,
                 )
@@ -206,12 +206,6 @@ fun HomeScreen(
             }
         }
     }
-}
-
-private fun shortDuration(ms: Long): String {
-    val h = ms / 3_600_000
-    val m = (ms % 3_600_000) / 60_000
-    return if (h > 0) "$h h $m" else "$m min"
 }
 
 @Composable

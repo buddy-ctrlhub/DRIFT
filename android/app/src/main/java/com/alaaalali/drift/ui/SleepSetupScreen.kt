@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftBg
+import com.alaaalali.drift.ui.theme.DriftDanger
 import com.alaaalali.drift.ui.theme.DriftSurface
 import com.alaaalali.drift.ui.theme.DriftSurface2
 import com.alaaalali.drift.ui.theme.DriftText
@@ -40,6 +41,7 @@ import com.alaaalali.drift.ui.theme.MonoMicro
 fun SleepSetupScreen(
     onBack: () -> Unit,
     onStart: () -> Unit,
+    micDenied: Boolean = false,
 ) {
     // Ruhiges Atmen wie der Lichtspalt auf Home: nur Opazität, hin und zurück.
     val pulse by rememberInfiniteTransition(label = "sleepPulse").animateFloat(
@@ -106,6 +108,14 @@ fun SleepSetupScreen(
             text = "Aufnahme starten",
             onClick = onStart,
         )
+        if (micDenied) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = "Ohne Mikrofon keine Aufnahme – erlaube es in den Android-Einstellungen.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = DriftDanger,
+            )
+        }
         Spacer(Modifier.height(12.dp))
         TextButton(onClick = onBack) {
             Text("ABBRECHEN", style = MonoLabel, color = DriftAccent)

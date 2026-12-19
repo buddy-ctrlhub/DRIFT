@@ -34,12 +34,14 @@ data class UiEvent(
     val transcriptStatus: String,
     val transcriptLang: String,
 ) {
-    val label: String
-        get() = when (type) {
-            "snore" -> "Schnarchen"
-            "speech" -> "Sprechen"
-            else -> "Geräusch"
-        }
+    val label: String get() = eventLabel(type)
+}
+
+/** German name of an event type; the one mapping used by cards, legend and share text. */
+fun eventLabel(type: String): String = when (type) {
+    "snore" -> "Schnarchen"
+    "speech" -> "Sprechen"
+    else -> "Geräusch"
 }
 
 sealed class HomeUiState {

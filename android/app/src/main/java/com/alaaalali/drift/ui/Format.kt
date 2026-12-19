@@ -25,6 +25,13 @@ fun fmtDurationMs(ms: Long): String {
     }
 }
 
+/** Compact form for tight spots: "7 h 12" or "42 min". */
+fun fmtDurationShort(ms: Long): String {
+    val h = ms.coerceAtLeast(0L) / 3_600_000
+    val m = (ms.coerceAtLeast(0L) % 3_600_000) / 60_000
+    return if (h > 0) "$h h $m" else "$m min"
+}
+
 fun fmtOffset(ms: Long): String {
     val s = ms.coerceAtLeast(0L) / 1000L
     val h = s / 3600
