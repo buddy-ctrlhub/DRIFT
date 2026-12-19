@@ -63,7 +63,9 @@ import com.alaaalali.drift.ui.theme.DriftTextMuted
 import com.alaaalali.drift.ui.theme.MonoLabel
 import com.alaaalali.drift.ui.theme.MonoMicro
 import com.alaaalali.drift.util.AudioClipPlayer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 // LazyColumn slots before the first event card: header, summary, timeline, health.
@@ -124,11 +126,14 @@ fun ReportScreen(
     LaunchedEffect(nightId, healthRefreshKey, night?.startedAtMs, night?.endedAtMs) {
         val n = night ?: return@LaunchedEffect
         healthLoading = true
-        health = if (!HealthReader.available(ctx)) {
-            HealthNight(available = false, granted = false)
-        } else {
-            val end = if (n.endedAtMs > n.startedAtMs) n.endedAtMs else System.currentTimeMillis()
-            HealthReader.readNight(ctx, n.startedAtMs, end)
+        // Health Connect is IPC: never block the UI thread with it.
+        health = withContext(Dispatchers.IO) {
+            if (!HealthReader.available(ctx)) {
+                HealthNight(available = false, granted = false)
+            } else {
+                val end = if (n.endedAtMs > n.startedAtMs) n.endedAtMs else System.currentTimeMillis()
+                HealthReader.readNight(ctx, n.startedAtMs, end)
+            }
         }
         healthLoading = false
     }

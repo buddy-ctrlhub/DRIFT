@@ -127,11 +127,13 @@ pub fn feed_pcm(samples: Vec<i16>) -> Result<(), DriftError> {
             return Ok(()); // ignore when not recording
         }
         let session_id = match &st.status { EngineStatus::Recording { session_id, .. } => session_id.clone(), _ => return Ok(()) };
-        st.ring.push_samples(&samples);
         let frame_len = st.vad.cfg_ref().frame_samples;
-        // process in 20ms frames
+        // Process in 20ms frames and push each frame to the ring as it is processed,
+        // so the ring ends exactly at end_frame when a segment closes (the clip
+        // content must line up with the stored timestamps).
         let mut offset = 0usize;
         while offset + frame_len <= samples.len() {
+            st.ring.push_samples(&samples[offset..offset+frame_len]);
             let frame = &samples[offset..offset+frame_len];
             let ev = st.vad.push_frame(frame);
             if let Some(crate::vad::VadEvent::Segment { start_frame, end_frame }) = ev {
@@ -140,6 +142,8 @@ pub fn feed_pcm(samples: Vec<i16>) -> Result<(), DriftError> {
             st.frame_cursor += 1;
             offset += frame_len;
         }
+        // Keep the partial tail so no audio is lost between chunks.
+        st.ring.push_samples(&samples[offset..]);
         Ok(())
     })
 }
@@ -212,20 +216,22 @@ pub fn transcribe_event(event_id: String) -> Result<(), DriftError> {
         crate::transcribe::transcribe_wav(&model, std::path::Path::new(&clip))
     };
     match res {
-        Ok(t) => {
-            with_state(|st| {
-                db::upsert_transcript(&st.conn, &event_id, &t.text, &t.lang, t.confidence as f64, t.status)?;
-                Ok(())
-            })
-        }
+        Ok(t) => store_transcript(&event_id, &t.text, &t.lang, t.confidence as f64, t.status),
         Err(msg) => {
-            let _ = with_state(|st| {
-                db::upsert_transcript(&st.conn, &event_id, "", "", 0.0, "unclear")?;
-                Ok(())
-            });
+            let _ = store_transcript(&event_id, "", "", 0.0, "unclear");
             Err(DriftError::Whisper { msg })
         }
     }
+}
+
+/// Writes a transcript only while its event still exists. A night can be deleted
+/// between transcription start and finish; then no orphan row may be created.
+fn store_transcript(event_id: &str, text: &str, lang: &str, confidence: f64, status: &str) -> Result<(), DriftError> {
+    with_state(|st| {
+        if db::get_event_info(&st.conn, event_id)?.is_none() { return Ok(()); }
+        db::upsert_transcript(&st.conn, event_id, text, lang, confidence, status)?;
+        Ok(())
+    })
 }
 
 pub fn update_session_notes(session_id: String, notes: String) -> Result<(), DriftError> {
@@ -238,6 +244,13 @@ pub fn update_session_notes(session_id: String, notes: String) -> Result<(), Dri
 
 pub fn delete_session(session_id: String) -> Result<(), DriftError> {
     with_state(|st| {
+        // Deleting the live session would orphan its events and break the next
+        // stop_session (the session row would be gone). Stop recording first.
+        if let EngineStatus::Recording { session_id: running, .. } = &st.status {
+            if *running == session_id {
+                return Err(DriftError::AlreadyRecording);
+            }
+        }
         let clips = st.data_dir.join("clips");
         db::delete_session(&st.conn, &clips, &session_id)?;
         Ok(())
@@ -345,6 +358,63 @@ mod tests {
         let overviews = list_session_overviews().unwrap();
         assert_eq!(overviews[0].snore_count as usize, events.len());
         assert!(overviews[0].snore_ms > 0);
+    }
+
+    #[test]
+    fn deleting_the_running_session_is_refused() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _dir = fresh_state();
+        let id = start_session().unwrap();
+        feed_pcm(snore_pcm(1)).unwrap();
+        let err = delete_session(id.clone()).unwrap_err();
+        assert!(matches!(err, DriftError::AlreadyRecording));
+        // The engine must still be able to stop cleanly.
+        let sum = stop_session().unwrap();
+        assert_eq!(sum.session_id, id);
+        // Once stopped, the night is deletable and leaves nothing behind.
+        delete_session(id.clone()).unwrap();
+        assert!(list_sessions().unwrap().is_empty());
+        assert!(list_events(id).unwrap().is_empty());
+    }
+
+    #[test]
+    fn transcript_of_a_deleted_session_is_not_orphaned() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _dir = fresh_state();
+        let id = start_session().unwrap();
+        feed_pcm(snore_pcm(2)).unwrap();
+        let _ = stop_session().unwrap();
+        let event_id = list_events(id.clone()).unwrap()[0].id.clone();
+        delete_session(id).unwrap();
+        // A transcription finishing after the night was deleted must not insert.
+        store_transcript(&event_id, "hallo", "de", 0.9, "ok").unwrap();
+        let n: i64 = with_state(|st| {
+            Ok(st.conn.query_row("SELECT COUNT(*) FROM transcript", [], |r| r.get(0))?)
+        }).unwrap();
+        assert_eq!(n, 0);
+    }
+
+    #[test]
+    fn clip_content_stays_aligned_with_event_timestamps() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _dir = fresh_state();
+        let id = start_session().unwrap();
+        let mut cfg = crate::vad::VadConfig::default();
+        cfg.hangover_frames = 2;
+        cfg.min_segment_frames = 1;
+        with_state(|st| { st.vad = crate::vad::VadState::new(cfg); Ok(()) }).unwrap();
+        let mut pcm = Vec::new();
+        pcm.extend(std::iter::repeat(5000i16).take(320));  // frame 0: onset
+        pcm.extend(std::iter::repeat(0i16).take(640));     // frames 1-2: hangover closes
+        pcm.extend(std::iter::repeat(12345i16).take(640)); // frames 3-4: after the segment
+        feed_pcm(pcm).unwrap();
+        let _ = stop_session().unwrap();
+        let ev = list_events(id).unwrap().into_iter().next().expect("segment event");
+        let mut reader = hound::WavReader::open(&ev.clip_path).unwrap();
+        let samples: Vec<i16> = reader.samples::<i16>().map(|s| s.unwrap()).collect();
+        assert_eq!(samples.len(), 960);
+        // The clip ends at the segment end (silence), not at the end of the fed chunk.
+        assert_eq!(*samples.last().unwrap(), 0);
     }
 
     #[test]

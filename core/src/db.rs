@@ -10,7 +10,9 @@ pub struct EventInfo {
 pub fn open(path: &Path) -> Result<Connection, rusqlite::Error> {
     let conn = Connection::open(path)?;
     conn.execute_batch(
-        "PRAGMA journal_mode=WAL;
+        // App and :whisper process share this DB; wait instead of losing a write on busy.
+        "PRAGMA busy_timeout=5000;
+         PRAGMA journal_mode=WAL;
          CREATE TABLE IF NOT EXISTS session (
             id TEXT PRIMARY KEY,
             started_at_ms INTEGER NOT NULL,
@@ -160,9 +162,12 @@ pub fn update_notes(conn: &Connection, session_id: &str, notes: &str) -> Result<
 }
 
 pub fn delete_session(conn: &Connection, clips_dir: &Path, session_id: &str) -> Result<(), rusqlite::Error> {
-    conn.execute("DELETE FROM transcript WHERE event_id IN (SELECT id FROM event WHERE session_id=?1)", params![session_id])?;
-    conn.execute("DELETE FROM event WHERE session_id=?1", params![session_id])?;
-    conn.execute("DELETE FROM session WHERE id=?1", params![session_id])?;
+    // One transaction: a half-deleted night (events without session or vice versa) must not exist.
+    let tx = conn.unchecked_transaction()?;
+    tx.execute("DELETE FROM transcript WHERE event_id IN (SELECT id FROM event WHERE session_id=?1)", params![session_id])?;
+    tx.execute("DELETE FROM event WHERE session_id=?1", params![session_id])?;
+    tx.execute("DELETE FROM session WHERE id=?1", params![session_id])?;
+    tx.commit()?;
     let dir = clips_dir.join(session_id);
     if dir.exists() { let _ = std::fs::remove_dir_all(dir); }
     Ok(())
@@ -204,4 +209,16 @@ pub fn set_setting(conn: &Connection, key: &str, value: &str) -> Result<(), rusq
         params![key, value],
     )?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn connection_waits_instead_of_failing_on_busy() {
+        let conn = open(Path::new(":memory:")).unwrap();
+        let timeout: i64 = conn.query_row("PRAGMA busy_timeout", [], |r| r.get(0)).unwrap();
+        assert_eq!(timeout, 5000);
+    }
 }

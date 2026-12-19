@@ -89,7 +89,6 @@ private fun DriftApp(repo: DriftRepository) {
     var route by rememberSaveable { mutableStateOf("home") }
     var nightId by rememberSaveable { mutableStateOf<String?>(null) }
     var healthKey by remember { mutableIntStateOf(0) }
-    var alarmKey by remember { mutableIntStateOf(0) }
     var elapsed by remember { mutableStateOf("00:00:00") }
 
     val healthLauncher = rememberLauncherForActivityResult(
@@ -143,7 +142,6 @@ private fun DriftApp(repo: DriftRepository) {
             if (event == Lifecycle.Event.ON_RESUME) {
                 scope.launch { repo.refresh() }
                 healthKey++
-                alarmKey++
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -227,25 +225,16 @@ private fun DriftApp(repo: DriftRepository) {
                     },
                 )
                 "alarm" -> AlarmScreen(
-                    onBack = {
-                        route = "home"
-                        alarmKey++
-                    },
+                    onBack = { route = "home" },
                     onRequestHealth = requestHealth,
                     healthRefreshKey = healthKey,
                 )
                 "settings" -> SettingsScreen(
                     repo = repo,
-                    onBack = {
-                        route = "home"
-                        alarmKey++
-                    },
+                    onBack = { route = "home" },
                     onRequestHealth = requestHealth,
                     healthRefreshKey = healthKey,
-                    onDataDeleted = {
-                        alarmKey++
-                        route = "home"
-                    },
+                    onDataDeleted = { route = "home" },
                 )
                 else -> HomeRoute(
                     state = s,
