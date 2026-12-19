@@ -41,11 +41,14 @@ object DriftStore {
         }
     }
 
-    fun set(context: Context, key: String, value: String) {
-        if (!ensureInit(context)) return
-        try {
+    /** Returns false when the value could not be stored. */
+    fun set(context: Context, key: String, value: String): Boolean {
+        if (!ensureInit(context)) return false
+        return try {
             setSetting(key, value)
+            true
         } catch (_: Throwable) {
+            false
         }
     }
 
@@ -103,9 +106,9 @@ object DriftStore {
     /** For read-only callers that only display alarms. */
     fun alarmsOrEmpty(context: Context): List<Alarm> = alarms(context).orEmpty()
 
-    fun saveAlarms(context: Context, alarms: List<Alarm>) {
+    /** Returns false when the list could not be stored. */
+    fun saveAlarms(context: Context, alarms: List<Alarm>): Boolean =
         set(context, KEY_ALARMS, Alarms.encode(alarms))
-    }
 
     private fun readLegacyAlarm(context: Context): List<Alarm> {
         if (LEGACY_ALARM_KEYS.none { getStrict(context, it) != null }) return emptyList()

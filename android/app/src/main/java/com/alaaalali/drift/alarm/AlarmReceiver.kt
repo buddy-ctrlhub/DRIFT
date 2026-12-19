@@ -50,33 +50,40 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
         val snooze = intent.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE, false)
-        val all = DriftStore.alarms(context) ?: return
-        val alarm = all.firstOrNull { it.id == id }
+        val all = DriftStore.alarms(context)
+        val alarm = all?.firstOrNull { it.id == id }
         when {
             // Deleted while scheduled: the stale intent must not ring.
-            alarm == null -> Unit
+            all != null && alarm == null -> Unit
             // A disabled (or already-rung one-time) alarm only rings for a snooze.
-            !alarm.enabled && !snooze -> Unit
-            else -> ring(context, alarm, reason, all)
+            alarm != null && !alarm.enabled && !snooze -> Unit
+            // all == null: ring anyway - a store error must never silence the alarm.
+            else -> ring(context, id, reason, all)
         }
     }
 
     /** Starts ringing and consumes a one-time alarm, whichever path triggered it. */
-    private fun ring(context: Context, alarm: Alarm, reason: String, all: List<Alarm>) {
-        if (alarm.enabled && alarm.days == AlarmDays.ONCE) {
+    private fun ring(context: Context, alarmId: String?, reason: String, all: List<Alarm>?) {
+        val alarm = all?.firstOrNull { it.id == alarmId }
+        if (alarm != null && alarm.enabled && alarm.days == AlarmDays.ONCE) {
             // Reuse the list read by the caller: a second read could fail and wipe the store.
             DriftStore.saveAlarms(context, all.map { if (it.id == alarm.id) it.copy(enabled = false) else it })
         }
-        AlarmController.startRinging(context, reason, alarm.id)
+        AlarmController.startRinging(context, reason, alarmId)
         // Record the ring so a later re-arm (edit, another alarm) skips this window
         // instead of ringing it again - or pushing it to tomorrow.
-        AlarmScheduler.markRang(alarm.id)
-        scheduleNextBlocking(context, skipAlarmId = alarm.id)
+        if (alarmId != null) AlarmScheduler.markRang(alarmId)
+        scheduleNextBlocking(context, skipAlarmId = alarmId)
     }
 
     private fun handleCheck(context: Context, intent: Intent) {
         val id = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
-        val all = DriftStore.alarms(context) ?: return
+        val all = DriftStore.alarms(context)
+        if (all == null) {
+            // Unreadable store: do not drop the check, ring honestly.
+            ring(context, id, "Wecker · Spätestens-Zeit", null)
+            return
+        }
         val alarm = all.firstOrNull { it.id == id }
         if (alarm == null || !alarm.enabled) {
             scheduleNextBlocking(context)
@@ -90,7 +97,7 @@ class AlarmReceiver : BroadcastReceiver() {
         // rings instead of silently skipping the whole day.
         if (now < w.startMs - 5 * 60_000L || now > w.latestMs + 5 * 60_000L) {
             if (Alarms.justPassedWindow(alarm, now, LATE_GRACE_MS) != null) {
-                ring(context, alarm, reason("Spätestens-Zeit"), all)
+                ring(context, alarm.id, reason("Spätestens-Zeit"), all)
             } else {
                 scheduleNextBlocking(context)
             }
@@ -101,7 +108,7 @@ class AlarmReceiver : BroadcastReceiver() {
             if (now < w.latestMs - 30_000L) {
                 AlarmScheduler.scheduleRingAt(context, alarm.id, w.latestMs, reason("Spätestens-Zeit"))
             } else {
-                ring(context, alarm, reason("Spätestens-Zeit"), all)
+                ring(context, alarm.id, reason("Spätestens-Zeit"), all)
             }
             return
         }
@@ -112,7 +119,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 // Must fire before the latest edge: at latestMs nextWindow already rolls to tomorrow.
                 AlarmScheduler.scheduleCheckAt(context, alarm.id, w.latestMs - 30_000L)
             } else {
-                ring(context, alarm, reason("kein frisches Health-Connect-Signal"), all)
+                ring(context, alarm.id, reason("kein frisches Health-Connect-Signal"), all)
             }
             return
         }
@@ -120,7 +127,7 @@ class AlarmReceiver : BroadcastReceiver() {
             AlarmScheduler.scheduleCheckAt(context, alarm.id, now + 10 * 60_000L)
             return
         }
-        ring(context, alarm, "Geweckt im ${stage.stage} · Health Connect", all)
+        ring(context, alarm.id, "Geweckt im ${stage.stage} · Health Connect", all)
     }
 }
 

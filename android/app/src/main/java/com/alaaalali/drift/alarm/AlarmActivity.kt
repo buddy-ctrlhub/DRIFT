@@ -208,9 +208,9 @@ class AlarmActivity : ComponentActivity() {
         vibrator = null
     }
 
-    private fun stopAll() {
+    private fun stopAll(keepNotification: Boolean = false) {
         stopSound()
-        AlarmController.cancelNotification(this)
+        if (!keepNotification) AlarmController.cancelNotification(this)
         try {
             if (wakeLock?.isHeld == true) wakeLock?.release()
         } catch (_: Throwable) {
@@ -218,7 +218,9 @@ class AlarmActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        stopAll()
+        // A rotation destroys the activity while the alarm keeps ringing: keep the
+        // notification as the backup surface. Only snooze/wake remove it.
+        stopAll(keepNotification = true)
         scope.cancel()
         super.onDestroy()
     }

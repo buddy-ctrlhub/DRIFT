@@ -115,12 +115,18 @@ fun AlarmScreen(
     }
     var draft by remember { mutableStateOf<Alarm?>(null) }
     var pendingDelete by remember { mutableStateOf<Alarm?>(null) }
+    var saveError by remember { mutableStateOf<String?>(null) }
 
     fun apply(next: List<Alarm>) {
         // Saving an edit built on an unread list would erase the stored alarms.
         if (loadFailed) return
+        if (!DriftStore.saveAlarms(ctx, next)) {
+            // Never show an alarm that was not stored (or one that stays stored while off).
+            saveError = "Wecker konnte nicht gespeichert werden. Bitte erneut versuchen."
+            return
+        }
+        saveError = null
         alarms = next
-        DriftStore.saveAlarms(ctx, next)
         if (next.any { it.enabled }) ensureNotifPermission()
         // Re-arming reads Health Connect: keep it off the main thread.
         scope.launch(Dispatchers.IO) { AlarmScheduler.scheduleNext(ctx) }
@@ -190,6 +196,14 @@ fun AlarmScreen(
                         color = DriftTextMuted,
                     )
                     Spacer(Modifier.height(12.dp))
+                }
+                if (saveError != null) {
+                    Text(
+                        saveError.orEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = DriftDanger,
+                    )
+                    Spacer(Modifier.height(8.dp))
                 }
                 list.forEachIndexed { i, a ->
                     if (i > 0) {

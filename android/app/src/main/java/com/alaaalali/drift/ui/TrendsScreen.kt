@@ -58,10 +58,12 @@ fun TrendsScreen(
     onOpenNight: (String) -> Unit,
 ) {
     val revision by repo.revision.collectAsStateWithLifecycle()
+    // Recording start/stop changes the state, not the revision: reload on both.
+    val appState by repo.state.collectAsStateWithLifecycle()
     var nights by remember { mutableStateOf<List<UiNight>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(revision) {
+    LaunchedEffect(revision, appState) {
         repo.nightList()
             .onSuccess {
                 nights = it

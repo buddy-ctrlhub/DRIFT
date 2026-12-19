@@ -56,7 +56,9 @@ import com.alaaalali.drift.ui.theme.DriftTextMuted
 import com.alaaalali.drift.ui.theme.MonoLabel
 import com.alaaalali.drift.ui.theme.MonoMicro
 import com.alaaalali.drift.ui.theme.SpaltPalettes
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val RETENTION_PRESETS = listOf(7, 14, 30, 90)
 
@@ -83,7 +85,8 @@ fun SettingsScreen(
     val hcAvailable = remember(resumeTick) { HealthReader.available(ctx) }
     var hcGranted by remember { mutableStateOf(false) }
     LaunchedEffect(healthRefreshKey, resumeTick) {
-        hcGranted = hcAvailable && HealthReader.hasPermissions(ctx)
+        // Health Connect is IPC: never block the UI thread with it.
+        hcGranted = hcAvailable && withContext(Dispatchers.IO) { HealthReader.hasPermissions(ctx) }
     }
 
     var retention by remember { mutableStateOf(DriftStore.retentionDays(ctx)) }
