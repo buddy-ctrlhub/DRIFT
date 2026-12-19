@@ -21,3 +21,7 @@ val DriftTypography = Typography(
     labelLarge = TextStyle(fontFamily = DriftSans, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp),
     labelMedium = TextStyle(fontFamily = DriftMono, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
 )
+
+// Kleine Mono-Labels wie im m1-Design (em-basiert auf 16).
+val MonoLabel = TextStyle(fontFamily = DriftMono, fontWeight = FontWeight.Medium, fontSize = 11.sp, letterSpacing = 1.5.sp)
+val MonoMicro = TextStyle(fontFamily = DriftMono, fontWeight = FontWeight.Medium, fontSize = 9.sp, letterSpacing = 1.3.sp)
