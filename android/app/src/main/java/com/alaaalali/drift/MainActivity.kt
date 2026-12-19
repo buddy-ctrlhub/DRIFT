@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val repo = DriftRepository(applicationContext)
+        val repo = (application as DriftApp).repo
 
         setContent {
             DriftTheme {

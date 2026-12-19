@@ -1,13 +1,20 @@
 package com.alaaalali.drift.data
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.util.Log
+import androidx.core.content.ContextCompat
+import com.alaaalali.drift.service.WhisperProtocol
+import com.alaaalali.drift.service.WhisperService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.drift_core.EngineStatus
@@ -22,7 +29,6 @@ import uniffi.drift_core.listEvents
 import uniffi.drift_core.listSessionOverviews
 import uniffi.drift_core.startSession
 import uniffi.drift_core.stopSession
-import uniffi.drift_core.transcribeEvent
 import uniffi.drift_core.updateSessionNotes
 import java.io.File
 
@@ -35,7 +41,15 @@ class DriftRepository(private val appContext: Context) {
     /** Bumped after background transcriptions so open screens reload events. */
     val revision: StateFlow<Int> = _revision.asStateFlow()
     private val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val inFlight = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    // Clips already sent to :whisper in this app process. Keeps a clip that crashes
+    // the native code from being retried in a loop; an explicit retry bypasses it.
+    private val attempted = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private var resultReceiverRegistered = false
+    private val resultReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == WhisperProtocol.ACTION_RESULT) _revision.update { it + 1 }
+        }
+    }
     private var initialized = false
 
     suspend fun init() = withContext(Dispatchers.IO) {
@@ -169,7 +183,7 @@ class DriftRepository(private val appContext: Context) {
     suspend fun deleteAll(): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             deleteAllData()
-            _revision.value++
+            _revision.update { it + 1 }
             refresh()
             Result.success(Unit)
         } catch (e: Throwable) {
@@ -181,7 +195,7 @@ class DriftRepository(private val appContext: Context) {
         try {
             val deleted = enforceRetention(keepDays.toLong()).toInt()
             if (deleted > 0) {
-                _revision.value++
+                _revision.update { it + 1 }
                 refresh()
             }
             Result.success(deleted)
@@ -191,17 +205,59 @@ class DriftRepository(private val appContext: Context) {
     }
 
     /**
-     * Transcribes speech events of a night that have no transcript yet, one by one
-     * in the background so the UI stays responsive. Failures are stored as
-     * "unclear" by the core, so nothing is retried implicitly in a loop.
+     * Transcribes speech events of a night that have no transcript yet. The work
+     * runs in the isolated :whisper process, so a native ggml crash there cannot
+     * take the app down; the event simply keeps its empty transcript status.
      */
     fun transcribeMissing(sessionId: String) {
-        // shortcut: Whisper (ggml) stürzt auf diesem Gerät nativ ab; deaktiviert,
-        // bis die Transkription in einem eigenen Prozess isoliert ist.
+        // :whisper's driftInit marks a still-'recording' session as interrupted; never run it mid-recording.
+        if (_state.value is HomeUiState.Recording) return
+        bg.launch {
+            val events = try {
+                listEvents(sessionId).map { it.toUi() }
+            } catch (_: Throwable) {
+                return@launch
+            }
+            dispatchWhisper(WhisperProtocol.pendingSpeechEventIds(events, attempted))
+        }
     }
 
     /** Explicit user retry for a speech clip whose transcript is missing or unclear. */
     fun retranscribe(eventId: String) {
+        if (_state.value is HomeUiState.Recording) return
+        bg.launch {
+            attempted.remove(eventId)
+            dispatchWhisper(listOf(eventId))
+        }
+    }
+
+    /** Hands the clips to :whisper. Never touches the main process' native state. */
+    private fun dispatchWhisper(eventIds: List<String>) {
+        if (eventIds.isEmpty() || !modelReady()) return
+        ensureResultReceiver()
+        val intent = Intent(appContext, WhisperService::class.java)
+            .setAction(WhisperProtocol.ACTION_TRANSCRIBE)
+            .putStringArrayListExtra(WhisperProtocol.EXTRA_EVENT_IDS, ArrayList(eventIds))
+        val started = try {
+            appContext.startService(intent) != null
+        } catch (e: Throwable) {
+            // Background start restrictions: keep the clips pending instead of endangering the app.
+            Log.w("Drift", "whisper service not started: ${e.message}")
+            false
+        }
+        if (started) attempted.addAll(eventIds)
+    }
+
+    @Synchronized
+    private fun ensureResultReceiver() {
+        if (resultReceiverRegistered) return
+        ContextCompat.registerReceiver(
+            appContext,
+            resultReceiver,
+            IntentFilter(WhisperProtocol.ACTION_RESULT),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        resultReceiverRegistered = true
     }
 
     private fun SessionOverview.toUi() = UiNight(
