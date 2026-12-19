@@ -41,7 +41,6 @@ object AlarmScheduler {
         for (a in all) {
             am.cancel(checkIntent(context, a.id))
             am.cancel(ringIntent(context, a.id, ""))
-            if (!a.enabled) am.cancel(snoozeIntent(context, a.id))
         }
         val now = System.currentTimeMillis()
         val smartCapable = smartCapable(context)
