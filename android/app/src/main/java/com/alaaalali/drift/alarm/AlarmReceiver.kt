@@ -140,13 +140,21 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             "android.intent.action.QUICKBOOT_POWERON" -> {
-                runBlocking { AlarmScheduler.scheduleNext(context) }
-                if (DriftStore.ensureInit(context)) {
+                // ANR-Falle: Health-Connect-IPC und DB-Reads dürfen nicht auf dem Main-Thread laufen.
+                val pending = goAsync()
+                Thread {
                     try {
-                        enforceRetention(DriftStore.retentionDays(context).toLong())
-                    } catch (_: Throwable) {
+                        runBlocking { AlarmScheduler.scheduleNext(context) }
+                        if (DriftStore.ensureInit(context)) {
+                            try {
+                                enforceRetention(DriftStore.retentionDays(context).toLong())
+                            } catch (_: Throwable) {
+                            }
+                        }
+                    } finally {
+                        pending.finish()
                     }
-                }
+                }.start()
             }
         }
     }
