@@ -4,8 +4,8 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import com.alaaalali.drift.MainActivity
-import com.alaaalali.drift.data.Alarm
 import com.alaaalali.drift.data.Alarms
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.health.HealthReader
@@ -24,16 +24,14 @@ object AlarmScheduler {
     const val EXTRA_REASON = "reason"
     const val EXTRA_ALARM_ID = "alarm_id"
     const val EXTRA_SNOOZE = "snooze"
-    private const val REQ_SNOOZE = 4103
+    private const val REQ_ALARM = 4101
+    private const val REQ_SNOOZE = 4301
+    private const val URI_ALARM = "drift://alarm/"
+    private const val URI_SNOOZE = "drift://snooze/"
 
     fun smartCapable(context: Context): Boolean {
         if (!HealthReader.available(context)) return false
         return runBlocking { HealthReader.hasPermissions(context) }
-    }
-
-    fun nextTriggerMs(context: Context, alarm: Alarm, nowMs: Long = System.currentTimeMillis()): Long {
-        val w = Alarms.nextWindow(alarm, nowMs)
-        return if (alarm.smart && smartCapable(context)) w.startMs else w.latestMs
     }
 
     /** Re-arms every enabled alarm; [skipAlarmId] is used after that alarm rang. */
@@ -43,6 +41,7 @@ object AlarmScheduler {
         for (a in all) {
             am.cancel(checkIntent(context, a.id))
             am.cancel(ringIntent(context, a.id, ""))
+            if (!a.enabled) am.cancel(snoozeIntent(context, a.id))
         }
         val now = System.currentTimeMillis()
         val smartCapable = smartCapable(context)
@@ -73,6 +72,7 @@ object AlarmScheduler {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         am.cancel(checkIntent(context, alarmId))
         am.cancel(ringIntent(context, alarmId, ""))
+        am.cancel(snoozeIntent(context, alarmId))
     }
 
     fun cancel(context: Context) {
@@ -80,8 +80,8 @@ object AlarmScheduler {
         for (a in DriftStore.alarms(context)) {
             am.cancel(checkIntent(context, a.id))
             am.cancel(ringIntent(context, a.id, ""))
+            am.cancel(snoozeIntent(context, a.id))
         }
-        am.cancel(snoozeIntent(context, null))
     }
 
     private fun setExact(context: Context, triggerAtMs: Long, pi: PendingIntent) {
@@ -100,24 +100,27 @@ object AlarmScheduler {
         }
     }
 
-    // The action distinguishes check/ring/snooze, so the alarm id hash is enough as request code.
+    // PendingIntents are identified by action + data URI, so every alarm gets its own stable URI.
+    private fun baseIntent(context: Context, action: String, uri: String): Intent =
+        Intent(context, AlarmReceiver::class.java).setAction(action).setData(Uri.parse(uri))
+
     private fun checkIntent(context: Context, alarmId: String): PendingIntent = PendingIntent.getBroadcast(
-        context, alarmId.hashCode(),
-        Intent(context, AlarmReceiver::class.java).setAction(ACTION_CHECK).putExtra(EXTRA_ALARM_ID, alarmId),
+        context, REQ_ALARM,
+        baseIntent(context, ACTION_CHECK, "$URI_ALARM$alarmId").putExtra(EXTRA_ALARM_ID, alarmId),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
     private fun ringIntent(context: Context, alarmId: String, reason: String): PendingIntent = PendingIntent.getBroadcast(
-        context, alarmId.hashCode(),
-        Intent(context, AlarmReceiver::class.java).setAction(ACTION_RING)
+        context, REQ_ALARM,
+        baseIntent(context, ACTION_RING, "$URI_ALARM$alarmId")
             .putExtra(EXTRA_ALARM_ID, alarmId)
             .putExtra(EXTRA_REASON, reason),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
     private fun snoozeIntent(context: Context, alarmId: String?): PendingIntent = PendingIntent.getBroadcast(
-        context, REQ_SNOOZE,
-        Intent(context, AlarmReceiver::class.java).setAction(ACTION_RING)
+        context, alarmId?.hashCode() ?: REQ_SNOOZE,
+        baseIntent(context, ACTION_RING, "$URI_SNOOZE$alarmId")
             .putExtra(EXTRA_ALARM_ID, alarmId)
             .putExtra(EXTRA_SNOOZE, true)
             .putExtra(EXTRA_REASON, "Schlummern · 10 Min"),

@@ -12,6 +12,9 @@ object DriftStore {
     const val KEY_PALETTE = "palette"
     const val DEFAULT_RETENTION_DAYS = 14
 
+    // Unreadable alarm JSON is copied here before anything can overwrite it.
+    private const val KEY_ALARMS_BACKUP = "alarms_corrupt"
+
     // Old single-alarm keys: read once for migration, then cleared.
     private const val LEGACY_ALARM_ENABLED = "alarm_enabled"
     private const val LEGACY_ALARM_START = "alarm_start_min"
@@ -63,9 +66,19 @@ object DriftStore {
     @Synchronized
     fun alarms(context: Context): List<Alarm> {
         val raw = get(context, KEY_ALARMS)
-        if (raw != null) return Alarms.decode(raw)
-        val migrated = migrateLegacyAlarm(context)
+        if (raw != null) {
+            val decoded = Alarms.decodeOrNull(raw)
+            if (decoded == null) {
+                // Keep unreadable data instead of overwriting it with an empty list on the next save.
+                if (get(context, KEY_ALARMS_BACKUP) == null) set(context, KEY_ALARMS_BACKUP, raw)
+                return emptyList()
+            }
+            return decoded
+        }
+        val migrated = readLegacyAlarm(context)
         set(context, KEY_ALARMS, Alarms.encode(migrated))
+        // Clear the old keys only after the new list is stored, so nothing is lost.
+        LEGACY_ALARM_KEYS.forEach { set(context, it, "") }
         return migrated
     }
 
@@ -73,16 +86,15 @@ object DriftStore {
         set(context, KEY_ALARMS, Alarms.encode(alarms))
     }
 
-    private fun migrateLegacyAlarm(context: Context): List<Alarm> {
+    private fun readLegacyAlarm(context: Context): List<Alarm> {
         if (LEGACY_ALARM_KEYS.none { get(context, it) != null }) return emptyList()
-        val migrated = Alarms.fromLegacy(
-            enabled = get(context, LEGACY_ALARM_ENABLED) == "1",
-            startMinute = get(context, LEGACY_ALARM_START)?.toIntOrNull()?.coerceIn(0, 1439) ?: 390,
-            latestMinute = get(context, LEGACY_ALARM_LATEST)?.toIntOrNull()?.coerceIn(0, 1439) ?: 420,
-            smart = get(context, LEGACY_ALARM_SMART) != "0",
+        return listOf(
+            Alarms.fromLegacy(
+                enabled = get(context, LEGACY_ALARM_ENABLED) == "1",
+                startMinute = get(context, LEGACY_ALARM_START)?.toIntOrNull()?.coerceIn(0, 1439) ?: 390,
+                latestMinute = get(context, LEGACY_ALARM_LATEST)?.toIntOrNull()?.coerceIn(0, 1439) ?: 420,
+                smart = get(context, LEGACY_ALARM_SMART) != "0",
+            )
         )
-        // Clear the old keys so the same alarm is never stored twice.
-        LEGACY_ALARM_KEYS.forEach { set(context, it, "") }
-        return listOf(migrated)
     }
 }

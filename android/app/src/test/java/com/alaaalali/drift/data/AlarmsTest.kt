@@ -1,6 +1,8 @@
 package com.alaaalali.drift.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
@@ -18,7 +20,7 @@ class AlarmsTest {
     private fun alarm(
         start: Int = 390,
         window: Int = 20,
-        days: AlarmDays = AlarmDays.TAEGLICH,
+        days: AlarmDays = AlarmDays.DAILY,
         enabled: Boolean = true,
         smart: Boolean = true,
     ) = Alarm(
@@ -26,7 +28,7 @@ class AlarmsTest {
         startMinute = start,
         windowMinutes = window,
         days = days,
-        tone = "chime",
+        tone = "alarm",
         enabled = enabled,
         smart = smart,
     )
@@ -57,8 +59,8 @@ class AlarmsTest {
     }
 
     @Test
-    fun moFrSkipsTheWeekend() {
-        val w = Alarms.nextWindow(alarm(days = AlarmDays.MO_FR), at(2026, 12, 19, 8, 0))
+    fun weekdaysSkipTheWeekend() {
+        val w = Alarms.nextWindow(alarm(days = AlarmDays.WEEKDAYS), at(2026, 12, 19, 8, 0))
         val c = cal(w.startMs)
         assertEquals(Calendar.MONDAY, c.get(Calendar.DAY_OF_WEEK))
         assertEquals(21, c.get(Calendar.DAY_OF_MONTH))
@@ -66,8 +68,8 @@ class AlarmsTest {
     }
 
     @Test
-    fun saSoSkipsTheWeekdays() {
-        val w = Alarms.nextWindow(alarm(days = AlarmDays.SA_SO), at(2026, 12, 14, 8, 0))
+    fun weekendSkipsTheWeekdays() {
+        val w = Alarms.nextWindow(alarm(days = AlarmDays.WEEKEND), at(2026, 12, 14, 8, 0))
         val c = cal(w.startMs)
         assertEquals(Calendar.SATURDAY, c.get(Calendar.DAY_OF_WEEK))
         assertEquals(19, c.get(Calendar.DAY_OF_MONTH))
@@ -75,7 +77,7 @@ class AlarmsTest {
 
     @Test
     fun onceUsesTheNextOccurrenceWithoutDayMask() {
-        val w = Alarms.nextWindow(alarm(days = AlarmDays.EINMAL), at(2026, 12, 19, 8, 0))
+        val w = Alarms.nextWindow(alarm(days = AlarmDays.ONCE), at(2026, 12, 19, 8, 0))
         val c = cal(w.startMs)
         assertEquals(20, c.get(Calendar.DAY_OF_MONTH))
         assertEquals(Calendar.SUNDAY, c.get(Calendar.DAY_OF_WEEK))
@@ -128,13 +130,21 @@ class AlarmsTest {
                 id = "id-\"x\"",
                 startMinute = 1310,
                 windowMinutes = 30,
-                days = AlarmDays.SA_SO,
+                days = AlarmDays.WEEKEND,
                 tone = "a\"b\\c\n",
                 enabled = false,
                 smart = false,
             ),
         )
         assertEquals(input, Alarms.decode(Alarms.encode(input)))
+    }
+
+    @Test
+    fun daysUseStableKeysIndependentOfEnumNames() {
+        val json = Alarms.encode(listOf(alarm(days = AlarmDays.WEEKDAYS)))
+        assertTrue(json.contains("\"days\":\"mo_fr\""))
+        assertEquals(AlarmDays.WEEKDAYS, Alarms.decode(json).single().days)
+        assertEquals(AlarmDays.ONCE, Alarms.decode("[{\"id\":\"x\",\"startMinute\":1,\"days\":\"once\"}]").single().days)
     }
 
     @Test
@@ -148,15 +158,22 @@ class AlarmsTest {
     }
 
     @Test
-    fun decodeClampsAndDefaultsInvalidFields() {
+    fun decodeOrNullDistinguishesCorruptFromEmpty() {
+        assertNull(Alarms.decodeOrNull(null))
+        assertNull(Alarms.decodeOrNull("not json"))
+        assertEquals(emptyList<Alarm>(), Alarms.decodeOrNull("[]"))
+    }
+
+    @Test
+    fun decodeClampsInvalidFieldsAndDefaultsFlagsToOff() {
         val raw = "[{\"id\":\"x\",\"startMinute\":5000,\"windowMinutes\":25,\"days\":\"UNKNOWN\",\"enabled\":\"ja\"}]"
         val a = Alarms.decode(raw).single()
         assertEquals(1439, a.startMinute)
         assertEquals(20, a.windowMinutes)
-        assertEquals(AlarmDays.TAEGLICH, a.days)
-        assertEquals("chime", a.tone)
-        assertTrue(a.enabled)
-        assertTrue(a.smart)
+        assertEquals(AlarmDays.DAILY, a.days)
+        assertEquals("alarm", a.tone)
+        assertFalse(a.enabled)
+        assertFalse(a.smart)
     }
 
     @Test
@@ -164,7 +181,7 @@ class AlarmsTest {
         val a = Alarms.fromLegacy(enabled = true, startMinute = 390, latestMinute = 420, smart = false)
         assertEquals(390, a.startMinute)
         assertEquals(30, a.windowMinutes)
-        assertEquals(AlarmDays.TAEGLICH, a.days)
+        assertEquals(AlarmDays.DAILY, a.days)
         assertTrue(a.enabled)
         assertEquals(false, a.smart)
         assertTrue(a.id.isNotBlank())

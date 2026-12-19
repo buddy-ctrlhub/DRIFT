@@ -4,14 +4,20 @@ import java.util.Calendar
 import java.util.UUID
 import kotlin.math.abs
 
-enum class AlarmDays { MO_FR, SA_SO, TAEGLICH, EINMAL }
+/** Day masks. [key] is the persisted format and must stay stable. */
+enum class AlarmDays(val key: String) {
+    WEEKDAYS("mo_fr"),
+    WEEKEND("sa_so"),
+    DAILY("daily"),
+    ONCE("once"),
+}
 
 data class Alarm(
     val id: String,
     val startMinute: Int,
     val windowMinutes: Int = 20,
-    val days: AlarmDays = AlarmDays.TAEGLICH,
-    val tone: String = "chime",
+    val days: AlarmDays = AlarmDays.DAILY,
+    val tone: String = "alarm",
     val enabled: Boolean = true,
     val smart: Boolean = true,
 ) {
@@ -31,9 +37,9 @@ object Alarms {
         WINDOWS.minByOrNull { abs(it - minutes) } ?: 20
 
     fun matchesDay(days: AlarmDays, dayOfWeek: Int): Boolean = when (days) {
-        AlarmDays.MO_FR -> dayOfWeek in Calendar.MONDAY..Calendar.FRIDAY
-        AlarmDays.SA_SO -> dayOfWeek == Calendar.SATURDAY || dayOfWeek == Calendar.SUNDAY
-        AlarmDays.TAEGLICH, AlarmDays.EINMAL -> true
+        AlarmDays.WEEKDAYS -> dayOfWeek in Calendar.MONDAY..Calendar.FRIDAY
+        AlarmDays.WEEKEND -> dayOfWeek == Calendar.SATURDAY || dayOfWeek == Calendar.SUNDAY
+        AlarmDays.DAILY, AlarmDays.ONCE -> true
     }
 
     /** Next window for one alarm, honouring its day mask. [skipCurrent] is used right after ringing. */
@@ -69,7 +75,7 @@ object Alarms {
             id = UUID.randomUUID().toString(),
             startMinute = start,
             windowMinutes = normalizeWindow(window),
-            days = AlarmDays.TAEGLICH,
+            days = AlarmDays.DAILY,
             enabled = enabled,
             smart = smart,
         )
@@ -82,7 +88,7 @@ object Alarms {
             append("{\"id\":").append(quote(a.id))
             append(",\"startMinute\":").append(a.startMinute.coerceIn(0, 1439))
             append(",\"windowMinutes\":").append(normalizeWindow(a.windowMinutes))
-            append(",\"days\":").append(quote(a.days.name))
+            append(",\"days\":").append(quote(a.days.key))
             append(",\"tone\":").append(quote(a.tone))
             append(",\"enabled\":").append(a.enabled)
             append(",\"smart\":").append(a.smart)
@@ -92,13 +98,17 @@ object Alarms {
     }
 
     /** Never null: a missing or broken value means no alarms. */
-    fun decode(raw: String?): List<Alarm> {
-        if (raw.isNullOrBlank()) return emptyList()
+    fun decode(raw: String?): List<Alarm> = decodeOrNull(raw) ?: emptyList()
+
+    /** null when the stored value is not a readable alarm array, so callers can keep the raw data. */
+    fun decodeOrNull(raw: String?): List<Alarm>? {
+        if (raw == null) return null
+        if (raw.isBlank()) return emptyList()
         return try {
-            val root = Json.parse(raw) as? List<*> ?: return emptyList()
+            val root = Json.parse(raw) as? List<*> ?: return null
             root.mapNotNull { it as? Map<*, *> }.mapNotNull { toAlarm(it) }
         } catch (_: Throwable) {
-            emptyList()
+            null
         }
     }
 
@@ -107,15 +117,16 @@ object Alarms {
         val start = (m["startMinute"] as? Number)?.toInt()?.coerceIn(0, 1439) ?: return null
         val window = normalizeWindow((m["windowMinutes"] as? Number)?.toInt() ?: 20)
         val daysName = m["days"] as? String
-        val days = AlarmDays.values().firstOrNull { it.name == daysName } ?: AlarmDays.TAEGLICH
+        val days = AlarmDays.values().firstOrNull { it.key == daysName } ?: AlarmDays.DAILY
         return Alarm(
             id = id,
             startMinute = start,
             windowMinutes = window,
             days = days,
-            tone = m["tone"] as? String ?: "chime",
-            enabled = m["enabled"] as? Boolean ?: true,
-            smart = m["smart"] as? Boolean ?: true,
+            tone = m["tone"] as? String ?: "alarm",
+            // Unknown or missing flags must not silently enable an alarm.
+            enabled = m["enabled"] as? Boolean ?: false,
+            smart = m["smart"] as? Boolean ?: false,
         )
     }
 

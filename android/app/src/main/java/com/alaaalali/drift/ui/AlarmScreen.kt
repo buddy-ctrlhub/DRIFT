@@ -75,7 +75,7 @@ fun AlarmScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
 
-    var alarms by remember { mutableStateOf(DriftStore.alarms(ctx)) }
+    var alarms by remember(resumeTick) { mutableStateOf(DriftStore.alarms(ctx)) }
     var draft by remember { mutableStateOf<Alarm?>(null) }
     var pendingDelete by remember { mutableStateOf<Alarm?>(null) }
 
@@ -215,7 +215,7 @@ fun AlarmScreen(
                         color = DriftTextMuted,
                     )
                 } else {
-                    val capable = AlarmScheduler.smartCapable(ctx)
+                    val capable = smartCapable
                     val next = enabled.map { a ->
                         val w = Alarms.nextWindow(a, now)
                         Triple(a, w, if (a.smart && capable) w.startMs else w.latestMs)
@@ -384,17 +384,25 @@ private fun AlarmEditor(
         minusEnabled = wi > 0,
         plusEnabled = wi < Alarms.WINDOWS.lastIndex,
     )
+    val tones = listOf("alarm" to "Wecker", "bell" to "Klingeln", "chime" to "Hinweis")
+    val ti = tones.indexOfFirst { it.first == draft.tone }.coerceAtLeast(0)
+    StepperRow(
+        label = "Ton",
+        value = tones[ti].second,
+        onMinus = { onChange(draft.copy(tone = tones[(ti - 1 + tones.size) % tones.size].first)) },
+        onPlus = { onChange(draft.copy(tone = tones[(ti + 1) % tones.size].first)) },
+    )
     Spacer(Modifier.height(10.dp))
     Text("Tage", style = MaterialTheme.typography.bodyMedium, color = DriftText)
     Spacer(Modifier.height(6.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        DayChip("Mo–Fr", draft.days == AlarmDays.MO_FR) { onChange(draft.copy(days = AlarmDays.MO_FR)) }
-        DayChip("Sa–So", draft.days == AlarmDays.SA_SO) { onChange(draft.copy(days = AlarmDays.SA_SO)) }
+        DayChip("Mo–Fr", draft.days == AlarmDays.WEEKDAYS) { onChange(draft.copy(days = AlarmDays.WEEKDAYS)) }
+        DayChip("Sa–So", draft.days == AlarmDays.WEEKEND) { onChange(draft.copy(days = AlarmDays.WEEKEND)) }
     }
     Spacer(Modifier.height(6.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        DayChip("Täglich", draft.days == AlarmDays.TAEGLICH) { onChange(draft.copy(days = AlarmDays.TAEGLICH)) }
-        DayChip("Einmal", draft.days == AlarmDays.EINMAL) { onChange(draft.copy(days = AlarmDays.EINMAL)) }
+        DayChip("Täglich", draft.days == AlarmDays.DAILY) { onChange(draft.copy(days = AlarmDays.DAILY)) }
+        DayChip("Einmal", draft.days == AlarmDays.ONCE) { onChange(draft.copy(days = AlarmDays.ONCE)) }
     }
     Spacer(Modifier.height(10.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -444,8 +452,8 @@ private fun DayChip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 private fun daysLabel(days: AlarmDays): String = when (days) {
-    AlarmDays.MO_FR -> "Mo–Fr"
-    AlarmDays.SA_SO -> "Sa–So"
-    AlarmDays.TAEGLICH -> "Täglich"
-    AlarmDays.EINMAL -> "Einmal"
+    AlarmDays.WEEKDAYS -> "Mo–Fr"
+    AlarmDays.WEEKEND -> "Sa–So"
+    AlarmDays.DAILY -> "Täglich"
+    AlarmDays.ONCE -> "Einmal"
 }

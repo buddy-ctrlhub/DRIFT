@@ -1,9 +1,11 @@
 package com.alaaalali.drift.alarm
 
 import android.content.Context
+import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -29,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -51,6 +54,8 @@ import kotlinx.coroutines.launch
 
 class AlarmActivity : ComponentActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val reasonState = mutableStateOf("Wecker")
+    private val alarmIdState = mutableStateOf<String?>(null)
     private var player: MediaPlayer? = null
     private var vibrator: Vibrator? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -68,11 +73,13 @@ class AlarmActivity : ComponentActivity() {
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
                 WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
         )
-        val reason = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: "Wecker"
-        val alarmId = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
-        startSound()
+        reasonState.value = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: "Wecker"
+        alarmIdState.value = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
+        startSound(DriftStore.alarms(this).firstOrNull { it.id == alarmIdState.value }?.tone)
         setContent {
             DriftTheme {
+                val reason = reasonState.value
+                val alarmId = alarmIdState.value
                 BackHandler { snooze(alarmId); finish() }
                 AlarmRingScreen(
                     reason = reason,
@@ -88,16 +95,40 @@ class AlarmActivity : ComponentActivity() {
         }
     }
 
-    private fun startSound() {
-        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "drift:alarm").apply {
-            setReferenceCounted(false)
-            acquire(15 * 60 * 1000L)
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        reasonState.value = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: "Wecker"
+        alarmIdState.value = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
+        // A second alarm while this screen is open keeps ringing, but with its own tone.
+        val tone = DriftStore.alarms(this).firstOrNull { it.id == alarmIdState.value }?.tone
+        stopSound()
+        startSound(tone)
+    }
+
+    /** Maps the stored tone key to a system ringtone, falling back to the alarm tone. */
+    private fun toneUri(tone: String?): Uri? {
+        val type = when (tone) {
+            "bell" -> RingtoneManager.TYPE_RINGTONE
+            "chime" -> RingtoneManager.TYPE_NOTIFICATION
+            else -> RingtoneManager.TYPE_ALARM
         }
-        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        return RingtoneManager.getDefaultUri(type)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-        try {
+    }
+
+    private fun startSound(tone: String?) {
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        if (wakeLock?.isHeld != true) {
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "drift:alarm").apply {
+                setReferenceCounted(false)
+                acquire(15 * 60 * 1000L)
+            }
+        }
+        val uri = toneUri(tone)
+        if (uri != null) try {
             val p = MediaPlayer()
             p.setAudioAttributes(
                 AudioAttributes.Builder()
@@ -148,7 +179,8 @@ class AlarmActivity : ComponentActivity() {
         AlarmScheduler.scheduleSnoozeAt(this, System.currentTimeMillis() + 10 * 60_000L, alarmId)
     }
 
-    private fun stopAll() {
+    /** Stops tone, ramp and vibration but keeps the notification and wake lock. */
+    private fun stopSound() {
         rampJob?.cancel()
         rampJob = null
         try {
@@ -164,6 +196,11 @@ class AlarmActivity : ComponentActivity() {
             vibrator?.cancel()
         } catch (_: Throwable) {
         }
+        vibrator = null
+    }
+
+    private fun stopAll() {
+        stopSound()
         AlarmController.cancelNotification(this)
         try {
             if (wakeLock?.isHeld == true) wakeLock?.release()
