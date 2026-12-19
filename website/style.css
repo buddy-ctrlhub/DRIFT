@@ -297,3 +297,20 @@ footer a:hover { color: var(--clock); transform: translateX(-.2em); }
 .cta { max-width: 100%; }
 p, li, b { overflow-wrap: break-word; }
 a, span { overflow-wrap: anywhere; }
+
+
+/* Lebendige App-Vorschau: nur transform/opacity, reduced motion aus */
+.phone .pslit { animation: pslit 5.4s ease-in-out infinite alternate; }
+.phone .pclock { animation: pclock 5.4s ease-in-out infinite alternate; }
+.phone .pwave i { animation: pwave 4.2s ease-in-out infinite alternate; transform-origin: 50% 50%; }
+.phone .pwave i:nth-child(3n) { animation-duration: 3.1s; }
+.phone .pwave i:nth-child(4n) { animation-duration: 5.0s; }
+.phone .pcta { transition: transform .15s cubic-bezier(.23,1,.32,1), background-color .2s; }
+.phone .pcta:hover { background: rgba(var(--rgb), .14); }
+.phone .pcta:active { transform: scale(.97); }
+@keyframes pslit { from { opacity: .74; } to { opacity: 1; } }
+@keyframes pclock { from { text-shadow: 0 0 1.1em rgba(var(--rgb2), .18); } to { text-shadow: 0 0 1.4em rgba(var(--rgb2), .42); } }
+@keyframes pwave { from { transform: scaleY(.72); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .phone .pslit, .phone .pclock, .phone .pwave i { animation: none; }
+}
