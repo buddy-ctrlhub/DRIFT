@@ -26,14 +26,25 @@ private const val LATE_GRACE_MS = 10 * 60_000L
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.action) {
-            AlarmScheduler.ACTION_RING -> handleRing(context, intent)
-            AlarmScheduler.ACTION_CHECK -> handleCheck(context, intent)
-        }
+        val action = intent.action ?: return
+        if (action != AlarmScheduler.ACTION_RING && action != AlarmScheduler.ACTION_CHECK) return
+        // Both paths touch SQLite and Health Connect (a separate process): never
+        // block the receiver's main thread, do the work on a worker instead.
+        val pending = goAsync()
+        Thread {
+            try {
+                when (action) {
+                    AlarmScheduler.ACTION_RING -> handleRing(context, intent)
+                    AlarmScheduler.ACTION_CHECK -> handleCheck(context, intent)
+                }
+            } finally {
+                pending.finish()
+            }
+        }.start()
     }
 
-    // Receivers run on the main thread: a few ms of Health-Connect IPC is fine here,
-    // but Compose callers must never do this (they use Dispatchers.IO).
+    // Only called from the worker thread above (runBlocking is fine there);
+    // Compose callers must use Dispatchers.IO.
     private fun scheduleNextBlocking(context: Context, skipAlarmId: String? = null) {
         runBlocking { AlarmScheduler.scheduleNext(context, skipAlarmId) }
     }

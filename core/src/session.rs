@@ -123,7 +123,6 @@ pub fn stop_session() -> Result<SessionSummary, DriftError> {
         st.session_started_at_ms = 0;
         st.pcm_remainder.clear();
         st.stored_bytes = 0;
-        st.stored_bytes = 0;
         let result = db::finalize_session(&st.conn, &id, ended);
         // Even a failed finalize must not leave the engine half-stopped in `Stopping`.
         st.status = EngineStatus::Idle;

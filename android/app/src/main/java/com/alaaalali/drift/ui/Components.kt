@@ -338,7 +338,7 @@ fun InfoDot(text: String, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(
         modifier
-            .size(24.dp)
+            .size(48.dp)
             .clickable { open = true }
             .semantics {
                 role = Role.Button

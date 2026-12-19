@@ -244,8 +244,8 @@ fun AlarmScreen(
                             } else {
                                 alarms + editing
                             }
-                            apply(next)
-                            draft = null
+                            // Keep the editor open (and the input) when the save failed.
+                            if (apply(next)) draft = null
                         },
                         onCancel = { draft = null },
                     )
