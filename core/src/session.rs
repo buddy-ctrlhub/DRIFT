@@ -105,9 +105,10 @@ pub fn stop_session() -> Result<SessionSummary, DriftError> {
         st.segment_counter = 0;
         st.session_started_at_ms = 0;
         st.pcm_remainder.clear();
-        let sum = db::finalize_session(&st.conn, &id, ended)?;
+        let result = db::finalize_session(&st.conn, &id, ended);
+        // Even a failed finalize must not leave the engine half-stopped in `Stopping`.
         st.status = EngineStatus::Idle;
-        Ok(sum)
+        Ok(result?)
     })?;
     Ok(summary)
 }
@@ -457,6 +458,23 @@ mod tests {
         assert_eq!(row.status, "interrupted");
         assert_eq!(row.ended_at_ms, last_end);
         assert!(row.ended_at_ms > row.started_at_ms);
+    }
+
+    #[test]
+    fn failed_stop_returns_the_engine_to_idle() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _dir = fresh_state();
+        start_session().unwrap();
+        // The row vanishes underneath the engine: finalize must fail.
+        with_state(|st| {
+            st.conn.execute("DELETE FROM session", []).map_err(|e| DriftError::Db { msg: e.to_string() })?;
+            Ok(())
+        }).unwrap();
+        assert!(stop_session().is_err());
+        assert!(matches!(current_status(), EngineStatus::Idle));
+        // The engine stays usable instead of a phantom Stopping.
+        start_session().unwrap();
+        let _ = stop_session();
     }
 
     #[test]

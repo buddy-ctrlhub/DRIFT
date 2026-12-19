@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.alaaalali.drift.ui.theme.DriftAccent
-import com.alaaalali.drift.ui.theme.DriftAccentDim
 import com.alaaalali.drift.ui.theme.DriftDanger
 import com.alaaalali.drift.ui.theme.DriftMono
 import com.alaaalali.drift.ui.theme.DriftNoise

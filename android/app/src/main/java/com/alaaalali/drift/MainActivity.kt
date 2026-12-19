@@ -1,7 +1,6 @@
 package com.alaaalali.drift
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -47,7 +46,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alaaalali.drift.data.DriftRepository
-import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.HomeUiState
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.service.RecordingService
@@ -57,8 +55,6 @@ import com.alaaalali.drift.ui.ReportScreen
 import com.alaaalali.drift.ui.SettingsScreen
 import com.alaaalali.drift.ui.SleepSetupScreen
 import com.alaaalali.drift.ui.TrendsScreen
-import com.alaaalali.drift.ui.fmtDateTime
-import com.alaaalali.drift.ui.fmtMinuteOfDay
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftTheme
 import kotlinx.coroutines.delay

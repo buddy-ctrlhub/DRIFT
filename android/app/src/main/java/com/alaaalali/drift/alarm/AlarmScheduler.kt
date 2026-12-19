@@ -33,6 +33,14 @@ object AlarmScheduler {
         return HealthReader.hasSleepPermission(context)
     }
 
+    // Last time each alarm actually rang. A re-arm may only skip a window that is
+    // really done; a window that merely started must keep its remaining edge.
+    private val lastRingMs = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    fun markRang(alarmId: String) {
+        lastRingMs[alarmId] = System.currentTimeMillis()
+    }
+
     /** Re-arms every enabled alarm; [skipAlarmId] is used after that alarm rang. */
     suspend fun scheduleNext(context: Context, skipAlarmId: String? = null) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -45,10 +53,17 @@ object AlarmScheduler {
         val smartCapable = smartCapable(context)
         for (a in all) {
             if (!a.enabled) continue
-            var w = Alarms.nextWindow(a, now, skipCurrent = a.id == skipAlarmId)
-            // A window that already started is done: re-arming on an edit must not
-            // ring a dismissed alarm a second time.
-            if (w.startMs <= now) w = Alarms.nextWindow(a, now, skipCurrent = true)
+            var w = Alarms.nextWindow(a, now)
+            val alreadyRang = (lastRingMs[a.id] ?: 0L) >= w.startMs
+            when {
+                // Rang already (or just did): the window is done, arm the next one.
+                a.id == skipAlarmId || alreadyRang -> w = Alarms.nextWindow(a, now, skipCurrent = true)
+                // Window is running but never rang: keep today's alarm, don't push it to tomorrow.
+                w.startMs <= now -> {
+                    setExact(context, w.latestMs, ringIntent(context, a.id, "Wecker · Spätestens-Zeit"))
+                    continue
+                }
+            }
             if (a.smart && smartCapable) {
                 setExact(context, w.startMs, checkIntent(context, a.id))
             } else {

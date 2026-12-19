@@ -68,9 +68,9 @@ class AlarmReceiver : BroadcastReceiver() {
             DriftStore.saveAlarms(context, all.map { if (it.id == alarm.id) it.copy(enabled = false) else it })
         }
         AlarmController.startRinging(context, reason, alarm.id)
-        // If the alarm activity cannot start (background restrictions), the notification
-        // is the only surface left – so the next alarm must be armed here, not only by
-        // the activity's wake button.
+        // Record the ring so a later re-arm (edit, another alarm) skips this window
+        // instead of ringing it again - or pushing it to tomorrow.
+        AlarmScheduler.markRang(alarm.id)
         scheduleNextBlocking(context, skipAlarmId = alarm.id)
     }
 
