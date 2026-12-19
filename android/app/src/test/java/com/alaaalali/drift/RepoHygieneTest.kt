@@ -55,12 +55,15 @@ class RepoHygieneTest {
             manifest.contains("android:dataExtractionRules=\"@xml/data_extraction_rules\""),
         )
         val rules = File(root, "android/app/src/main/res/xml/data_extraction_rules.xml").readText()
-        assertTrue("cloud backup must be handled", rules.contains("<cloud-backup>"))
-        assertTrue("device transfer must be handled", rules.contains("<device-transfer>"))
-        assertEquals(
-            "both backup and transfer must exclude the app data",
-            2,
-            Regex("""<exclude domain="root" path="\." />""").findAll(rules).count(),
-        )
+        val backup = rules.substringAfter("<cloud-backup>").substringBefore("</cloud-backup>")
+        val transfer = rules.substringAfter("<device-transfer>").substringBefore("</device-transfer>")
+        for ((name, section) in listOf("backup" to backup, "transfer" to transfer)) {
+            for (domain in listOf("root", "file", "database", "sharedpref", "external")) {
+                assertTrue(
+                    "$name must exclude the $domain domain, or app data can still be copied",
+                    section.contains("""<exclude domain="$domain" path="." />"""),
+                )
+            }
+        }
     }
 }

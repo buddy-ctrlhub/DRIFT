@@ -100,9 +100,17 @@ fun SettingsScreen(
         hcMissing = if (hcAvailable) HealthReader.missingNames(granted) else emptyList()
     }
 
-    var retention by remember { mutableStateOf(DriftStore.retentionDays(ctx)) }
-    var palette by remember { mutableStateOf(DriftStore.palette(ctx)) }
-    var ambientFx by remember { mutableStateOf(ambientFxEnabled(ctx)) }
+    var retention by remember { mutableStateOf(DriftStore.DEFAULT_RETENTION_DAYS) }
+    var palette by remember { mutableStateOf("rot") }
+    var ambientFx by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        // The store is SQLite shared with :whisper – read it off the UI thread.
+        withContext(Dispatchers.IO) {
+            retention = DriftStore.retentionDays(ctx)
+            palette = DriftStore.palette(ctx)
+            ambientFx = ambientFxEnabled(ctx)
+        }
+    }
     var cleanupMsg by remember { mutableStateOf<String?>(null) }
     var cleanupBusy by remember { mutableStateOf(false) }
     var showDeleteAll by remember { mutableStateOf(false) }
@@ -119,7 +127,7 @@ fun SettingsScreen(
 
     fun chooseRetention(days: Int) {
         retention = days
-        DriftStore.setRetentionDays(ctx, days)
+        scope.launch(Dispatchers.IO) { DriftStore.setRetentionDays(ctx, days) }
         cleanupMsg = null
     }
 
@@ -152,8 +160,8 @@ fun SettingsScreen(
                                 Surface(
                                     onClick = {
                                         palette = p.id
-                                        DriftStore.setPalette(ctx, p.id)
                                         com.alaaalali.drift.ui.theme.ActiveSpaltPalette = p
+                                        scope.launch(Dispatchers.IO) { DriftStore.setPalette(ctx, p.id) }
                                     },
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                     color = if (selected) p.rgb.copy(alpha = 0.16f) else DriftSurface2,
@@ -185,7 +193,7 @@ fun SettingsScreen(
             SectionCard(title = "Darstellung") {
                 val setAmbient: (Boolean) -> Unit = { on ->
                     ambientFx = on
-                    DriftStore.set(ctx, KEY_AMBIENT_FX, if (on) "1" else "0")
+                    scope.launch(Dispatchers.IO) { DriftStore.set(ctx, KEY_AMBIENT_FX, if (on) "1" else "0") }
                 }
                 Row(
                     Modifier.fillMaxWidth().toggleable(value = ambientFx, role = Role.Switch, onValueChange = setAmbient),

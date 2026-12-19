@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,6 +73,7 @@ import com.alaaalali.drift.ui.theme.MonoMicro
 import java.util.UUID
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -81,6 +83,7 @@ fun AlarmScreen(
     healthRefreshKey: Int,
 ) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     // No notification permission means no fallback surface if the alarm activity
@@ -124,10 +127,12 @@ fun AlarmScreen(
     var pendingDelete by remember { mutableStateOf<Alarm?>(null) }
     var saveError by remember { mutableStateOf<String?>(null) }
 
-    fun apply(next: List<Alarm>): Boolean {
+    suspend fun apply(next: List<Alarm>): Boolean {
         // Saving an edit built on an unread list would erase the stored alarms.
         if (loadFailed) return false
-        if (!DriftStore.saveAlarms(ctx, next)) {
+        // A write can wait up to the 5 s busy timeout while :whisper holds the lock.
+        val saved = withContext(Dispatchers.IO) { DriftStore.saveAlarms(ctx, next) }
+        if (!saved) {
             // Never show an alarm that was not stored (or one that stays stored while off).
             saveError = "Wecker konnte nicht gespeichert werden. Bitte erneut versuchen."
             return false
@@ -221,7 +226,7 @@ fun AlarmScreen(
                     }
                     AlarmRow(
                         alarm = a,
-                        onToggle = { on -> apply(list.map { if (it.id == a.id) it.copy(enabled = on) else it }) },
+                        onToggle = { on -> scope.launch { apply(list.map { if (it.id == a.id) it.copy(enabled = on) else it }) } },
                         onEdit = { draft = a },
                         onDelete = { pendingDelete = a },
                     )
@@ -249,7 +254,7 @@ fun AlarmScreen(
                                 alarms + editing
                             }
                             // Keep the editor open (and the input) when the save failed.
-                            if (apply(next)) draft = null
+                            scope.launch { if (apply(next)) draft = null }
                         },
                         onCancel = { draft = null },
                     )
@@ -443,8 +448,10 @@ fun AlarmScreen(
             onConfirm = {
                 // Only cancel after the save succeeded: a failed save keeps the alarm
                 // in the store, and it must keep ringing.
-                if (apply(alarms.filterNot { it.id == toDelete.id })) {
-                    AlarmScheduler.cancelAlarm(ctx, toDelete.id)
+                scope.launch {
+                    if (apply(alarms.filterNot { it.id == toDelete.id })) {
+                        AlarmScheduler.cancelAlarm(ctx, toDelete.id)
+                    }
                 }
                 if (draft?.id == toDelete.id) draft = null
                 pendingDelete = null

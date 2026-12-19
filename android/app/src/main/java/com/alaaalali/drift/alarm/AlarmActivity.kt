@@ -61,6 +61,7 @@ class AlarmActivity : ComponentActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val reasonState = mutableStateOf("Wecker")
     private val alarmIdState = mutableStateOf<String?>(null)
+    private val latestLabelState = mutableStateOf("–")
     private var player: MediaPlayer? = null
     private var vibrator: Vibrator? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -83,11 +84,13 @@ class AlarmActivity : ComponentActivity() {
         // A cold-started alarm process has no palette in memory; restore the saved
         // light colour. Store reads can wait on the :whisper lock, so off the main thread.
         scope.launch {
-            val tone = withContext(Dispatchers.IO) {
+            val (latest, tone) = withContext(Dispatchers.IO) {
                 com.alaaalali.drift.ui.theme.ActiveSpaltPalette =
                     com.alaaalali.drift.ui.theme.spaltPalette(DriftStore.palette(this@AlarmActivity))
-                DriftStore.alarmsOrEmpty(this@AlarmActivity).firstOrNull { it.id == alarmIdState.value }?.tone
+                val a = DriftStore.alarmsOrEmpty(this@AlarmActivity).firstOrNull { it.id == alarmIdState.value }
+                (a?.let { fmtMinuteOfDay(it.latestMinute) } ?: "–") to a?.tone
             }
+            latestLabelState.value = latest
             startSound(tone)
         }
         setContent {
@@ -97,7 +100,7 @@ class AlarmActivity : ComponentActivity() {
                 BackHandler { snooze(alarmId); finish() }
                 AlarmRingScreen(
                     reason = reason,
-                    latestLabel = DriftStore.alarmsOrEmpty(this).firstOrNull { it.id == alarmId }?.let { fmtMinuteOfDay(it.latestMinute) } ?: "–",
+                    latestLabel = latestLabelState.value,
                     onSnooze = { snooze(alarmId); finish() },
                     onWake = {
                         stopAll()
@@ -121,9 +124,11 @@ class AlarmActivity : ComponentActivity() {
         // A second alarm while this screen is open keeps ringing, but with its own tone.
         stopSound()
         scope.launch {
-            val tone = withContext(Dispatchers.IO) {
-                DriftStore.alarmsOrEmpty(this@AlarmActivity).firstOrNull { it.id == alarmIdState.value }?.tone
+            val (latest, tone) = withContext(Dispatchers.IO) {
+                val a = DriftStore.alarmsOrEmpty(this@AlarmActivity).firstOrNull { it.id == alarmIdState.value }
+                (a?.let { fmtMinuteOfDay(it.latestMinute) } ?: "–") to a?.tone
             }
+            latestLabelState.value = latest
             startSound(tone)
         }
     }

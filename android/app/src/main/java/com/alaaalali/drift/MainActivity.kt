@@ -59,8 +59,10 @@ import com.alaaalali.drift.ui.SleepSetupScreen
 import com.alaaalali.drift.ui.TrendsScreen
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -147,7 +149,9 @@ private fun DriftApp(repo: DriftRepository) {
     }
 
     LaunchedEffect(Unit) {
-        com.alaaalali.drift.ui.theme.ActiveSpaltPalette = com.alaaalali.drift.ui.theme.spaltPalette(DriftStore.palette(ctx))
+        // The store is SQLite shared with :whisper – read it off the UI thread.
+        com.alaaalali.drift.ui.theme.ActiveSpaltPalette =
+            withContext(Dispatchers.IO) { com.alaaalali.drift.ui.theme.spaltPalette(DriftStore.palette(ctx)) }
         repo.init()
         // Android cancels all alarms on force-stop: re-arm once on every app start.
         AlarmScheduler.scheduleNextAsync(ctx)

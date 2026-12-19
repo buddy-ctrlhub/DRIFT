@@ -49,7 +49,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -60,6 +59,8 @@ import com.alaaalali.drift.data.Alarm
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.UiNight
 import com.alaaalali.drift.ui.theme.DriftDisplay
+import com.alaaalali.drift.ui.theme.DriftMono
+import com.alaaalali.drift.ui.theme.DriftSans
 import com.alaaalali.drift.ui.theme.SpaltPalette
 import com.alaaalali.drift.ui.theme.spaltPalette
 import java.time.LocalTime
@@ -82,12 +83,13 @@ fun HomeScreen(
 ) {
     val ctx = LocalContext.current
     val palette = com.alaaalali.drift.ui.theme.ActiveSpaltPalette
-    val ambient = remember { ambientFxEnabled(ctx) }
+    var ambient by remember { mutableStateOf(true) }
     var alarm by remember { mutableStateOf<Alarm?>(null) }
     LaunchedEffect(Unit) {
         // Store reads can wait on the :whisper write lock: keep them off the main thread.
-        alarm = withContext(Dispatchers.IO) {
-            DriftStore.alarmsOrEmpty(ctx).let { list -> list.firstOrNull { it.enabled } ?: list.firstOrNull() }
+        withContext(Dispatchers.IO) {
+            ambient = ambientFxEnabled(ctx)
+            alarm = DriftStore.alarmsOrEmpty(ctx).let { list -> list.firstOrNull { it.enabled } ?: list.firstOrNull() }
         }
     }
 
@@ -107,8 +109,8 @@ fun HomeScreen(
         if (lvl >= 0 && sc > 0) lvl * 100 / sc else null
     }
 
-    val sans = FontFamily(Font(R.font.instrument_sans))
-    val mono = FontFamily(Font(R.font.ibm_plex_mono))
+    val sans = DriftSans
+    val mono = DriftMono
 
     // Ruhiges Atmen: CSS slitPulse 5.4s / glowPulse 6.4s, alternate, ease-in-out.
     // Bei „Ruhige Effekte“ aus bleibt das Licht statisch, ohne Glow-Radials.
