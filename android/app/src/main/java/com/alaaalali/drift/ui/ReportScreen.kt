@@ -527,7 +527,7 @@ private fun EventCard(
     Surface(
         onClick = onToggle,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(24.dp),
         color = DriftSurface,
         border = if (expanded) BorderStroke(1.dp, color.copy(alpha = 0.7f)) else null,
     ) {

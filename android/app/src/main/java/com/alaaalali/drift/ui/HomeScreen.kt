@@ -96,7 +96,7 @@ fun HomeScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = DriftSurface,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, com.alaaalali.drift.ui.theme.DriftDanger),
             ) {
                 Text(
@@ -147,7 +147,7 @@ fun HomeScreen(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = DriftSurface,
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(24.dp),
             onClick = onLastReport,
             enabled = lastNight != null,
         ) {
@@ -195,7 +195,7 @@ fun HomeScreen(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = DriftSurface,
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(24.dp),
             onClick = onAlarm,
         ) {
             Row(

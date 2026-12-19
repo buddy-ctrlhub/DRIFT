@@ -44,6 +44,7 @@ import com.alaaalali.drift.ui.HomeScreen
 import com.alaaalali.drift.ui.RecordingScreen
 import com.alaaalali.drift.ui.ReportScreen
 import com.alaaalali.drift.ui.SettingsScreen
+import com.alaaalali.drift.ui.SleepSetupScreen
 import com.alaaalali.drift.ui.TrendsScreen
 import com.alaaalali.drift.ui.fmtDateTime
 import com.alaaalali.drift.ui.fmtMinuteOfDay
@@ -172,6 +173,7 @@ private fun DriftApp(repo: DriftRepository) {
                         repo.stop()
                         RecordingService.stop(ctx)
                     }
+                    route = "home"
                 },
             )
         } else {
@@ -191,13 +193,19 @@ private fun DriftApp(repo: DriftRepository) {
                             state = s,
                             alarmKey = alarmKey,
                             ctx = ctx,
-                            startRecording = ::startRecording,
+                            onSleepSetup = { route = "sleepSetup" },
                             onLastReport = {},
                             onTrends = { route = "trends" },
                             onAlarm = { route = "alarm" },
                             onSettings = { route = "settings" },
                         )
                     }
+                }
+                "sleepSetup" -> {
+                    SleepSetupScreen(
+                        onBack = { route = "home" },
+                        onStart = { startRecording() },
+                    )
                 }
                 "trends" -> TrendsScreen(
                     repo = repo,
@@ -233,7 +241,7 @@ private fun DriftApp(repo: DriftRepository) {
                     state = s,
                     alarmKey = alarmKey,
                     ctx = ctx,
-                    startRecording = ::startRecording,
+                    onSleepSetup = { route = "sleepSetup" },
                     onLastReport = {
                         val last = (s as? HomeUiState.Ready)?.lastNight
                         if (last != null) {
@@ -255,7 +263,7 @@ private fun HomeRoute(
     state: HomeUiState,
     alarmKey: Int,
     ctx: Context,
-    startRecording: () -> Unit,
+    onSleepSetup: () -> Unit,
     onLastReport: () -> Unit,
     onTrends: () -> Unit,
     onAlarm: () -> Unit,
@@ -268,7 +276,7 @@ private fun HomeRoute(
         nightsCount = ready?.nights?.size ?: 0,
         alarmSummary = summary,
         errorText = (state as? HomeUiState.Error)?.message,
-        onSleepClick = startRecording,
+        onSleepClick = onSleepSetup,
         onLastReport = onLastReport,
         onTrends = onTrends,
         onAlarm = onAlarm,

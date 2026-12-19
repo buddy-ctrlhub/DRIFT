@@ -4,11 +4,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
-private val ColorDark = androidx.compose.ui.graphics.Color(0xFF0B0F14)
-
 private val DriftColors = darkColorScheme(
     primary = DriftAccent,
-    onPrimary = ColorDark,
+    onPrimary = DriftBg,
     secondary = DriftAccentDim,
     background = DriftBg,
     onBackground = DriftText,
@@ -17,7 +15,7 @@ private val DriftColors = darkColorScheme(
     surfaceVariant = DriftSurface2,
     onSurfaceVariant = DriftTextMuted,
     error = DriftDanger,
-    onError = ColorDark,
+    onError = DriftBg,
 )
 
 @Composable
@@ -25,6 +23,6 @@ fun DriftTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = DriftColors,
         typography = DriftTypography,
-        content = content
+        content = content,
     )
 }

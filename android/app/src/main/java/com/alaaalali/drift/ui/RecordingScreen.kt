@@ -77,7 +77,7 @@ fun RecordingScreen(
         Spacer(Modifier.height(24.dp))
         Surface(
             color = DriftSurface,
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(24.dp)
         ) {
             Column(
                 modifier = Modifier.padding(horizontal = 28.dp, vertical = 18.dp),

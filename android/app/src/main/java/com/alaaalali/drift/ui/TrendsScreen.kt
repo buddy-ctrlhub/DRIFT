@@ -185,7 +185,7 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         color = DriftSurface,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(24.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),

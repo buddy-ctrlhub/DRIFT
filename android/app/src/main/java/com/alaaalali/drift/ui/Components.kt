@@ -77,7 +77,7 @@ fun SectionCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = DriftSurface,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
     ) {
         Column(Modifier.padding(18.dp)) {
             if (title != null) {
@@ -100,7 +100,7 @@ fun DriftPrimaryButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = DriftAccent,
             contentColor = DriftBg,
@@ -125,7 +125,7 @@ fun DriftSecondaryButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(24.dp),
         border = BorderStroke(1.dp, if (danger) DriftDanger.copy(alpha = 0.6f) else DriftAccentDim),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = tint, disabledContentColor = DriftTextMuted),
     ) {
