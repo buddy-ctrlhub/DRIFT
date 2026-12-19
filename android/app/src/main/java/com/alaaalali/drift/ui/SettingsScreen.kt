@@ -52,6 +52,8 @@ import com.alaaalali.drift.ui.theme.DriftSurface
 import com.alaaalali.drift.ui.theme.DriftSurface2
 import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
+import com.alaaalali.drift.ui.theme.MonoLabel
+import com.alaaalali.drift.ui.theme.MonoMicro
 import com.alaaalali.drift.ui.theme.SpaltPalettes
 import kotlinx.coroutines.launch
 
@@ -147,7 +149,11 @@ fun SettingsScreen(
                                     ) {
                                         Box(Modifier.size(14.dp).background(p.rgb, CircleShape))
                                         Spacer(Modifier.width(8.dp))
-                                        Text(p.name, style = MaterialTheme.typography.labelLarge, color = DriftText)
+                                        Text(
+                                            p.name,
+                                            style = MonoLabel,
+                                            color = if (selected) p.soft else DriftTextMuted,
+                                        )
                                     }
                                 }
                             }
@@ -226,8 +232,9 @@ fun SettingsScreen(
                         Surface(
                             onClick = { chooseRetention(d) },
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                            color = if (selected) DriftAccent else DriftSurface2,
+                            color = if (selected) DriftAccent.copy(alpha = 0.16f) else DriftSurface2,
                             shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, if (selected) DriftAccent else DriftAccent.copy(alpha = 0.24f)),
                         ) {
                             Column(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
@@ -236,14 +243,14 @@ fun SettingsScreen(
                             ) {
                                 Text(
                                     "$d",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = if (selected) DriftBg else DriftText,
+                                    style = MonoLabel,
+                                    color = if (selected) DriftText else DriftTextMuted,
                                     textAlign = TextAlign.Center,
                                 )
                                 Text(
-                                    "Tage",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (selected) DriftBg else DriftTextMuted,
+                                    "TAGE",
+                                    style = MonoMicro,
+                                    color = if (selected) DriftAccent else DriftTextMuted,
                                     textAlign = TextAlign.Center,
                                 )
                             }
@@ -253,7 +260,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Nächte, die älter als $retention Tage sind, werden beim App-Start und auf Knopfdruck mit Clips, Transkripten und Notizen gelöscht.",
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MonoMicro,
                     color = DriftTextMuted,
                 )
                 Spacer(Modifier.height(10.dp))
@@ -276,7 +283,7 @@ fun SettingsScreen(
                 )
                 if (cleanupMsg != null) {
                     Spacer(Modifier.height(8.dp))
-                    Text(cleanupMsg.orEmpty(), style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+                    Text(cleanupMsg.orEmpty(), style = MonoMicro, color = DriftTextMuted)
                 }
             }
         }
@@ -329,7 +336,7 @@ fun SettingsScreen(
                 )
                 if (deleteError != null) {
                     Spacer(Modifier.height(8.dp))
-                    Text(deleteError.orEmpty(), style = MaterialTheme.typography.labelMedium, color = DriftDanger)
+                    Text(deleteError.orEmpty(), style = MonoMicro, color = DriftDanger)
                 }
             }
         }
@@ -339,14 +346,14 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 color = DriftSurface,
                 shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, DriftSurface2),
+                border = BorderStroke(1.dp, DriftAccent.copy(alpha = 0.24f)),
             ) {
                 Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("DRIFT ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge, color = DriftAccentDim)
+                    Text("DRIFT ${BuildConfig.VERSION_NAME}", style = MonoLabel, color = DriftAccentDim)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         "Lokal. Ehrlich. Ruhig. Keine medizinische Diagnose.",
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MonoMicro,
                         color = DriftTextMuted,
                         textAlign = TextAlign.Center,
                     )

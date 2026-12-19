@@ -1,6 +1,7 @@
 package com.alaaalali.drift.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,10 +43,12 @@ import com.alaaalali.drift.data.UiNight
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftDanger
+import com.alaaalali.drift.ui.theme.DriftMono
 import com.alaaalali.drift.ui.theme.DriftSnore
-import com.alaaalali.drift.ui.theme.DriftSurface
 import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
+import com.alaaalali.drift.ui.theme.MonoLabel
+import com.alaaalali.drift.ui.theme.MonoMicro
 import java.util.Locale
 
 @Composable
@@ -130,7 +133,7 @@ fun TrendsScreen(
                     Spacer(Modifier.height(8.dp))
                     Text(
                         "Gesamt: ${complete.sumOf { it.snoreCount }}× Schnarchen · ${complete.sumOf { it.speechCount }}× Sprechen · ${complete.count { it.transcriptsOk > 0 }} Nächte mit Transkript",
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MonoMicro,
                         color = DriftTextMuted,
                     )
                 }
@@ -152,14 +155,14 @@ fun TrendsScreen(
                             val first = chartNights.first()
                             val mid = chartNights[chartNights.size / 2]
                             val last = chartNights.last()
-                            Text(fmtDate(first.startedAtMs), style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
-                            if (chartNights.size >= 3) Text(fmtDate(mid.startedAtMs), style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
-                            if (chartNights.size >= 2) Text(fmtDate(last.startedAtMs), style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+                            Text(fmtDate(first.startedAtMs), style = MonoMicro, color = DriftTextMuted)
+                            if (chartNights.size >= 3) Text(fmtDate(mid.startedAtMs), style = MonoMicro, color = DriftTextMuted)
+                            if (chartNights.size >= 2) Text(fmtDate(last.startedAtMs), style = MonoMicro, color = DriftTextMuted)
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(
                             "Höchster Wert: ${String.format(Locale.GERMAN, "%.1f", maxMin)} Min · letzte ${chartNights.size} Nächte",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MonoMicro,
                             color = DriftTextMuted,
                         )
                     }
@@ -167,7 +170,7 @@ fun TrendsScreen(
             }
 
             item(key = "list-header") {
-                Text("Nächte", style = MaterialTheme.typography.labelLarge, color = DriftTextMuted)
+                Text("NÄCHTE", style = MonoLabel, color = DriftTextMuted)
             }
 
             items(list, key = { it.id }) { night ->
@@ -184,8 +187,9 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        color = DriftSurface,
+        color = DriftAccent.copy(alpha = 0.05f),
         shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, DriftAccent.copy(alpha = 0.24f)),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -195,7 +199,7 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "${fmtDate(night.startedAtMs)} · ${fmtTime(night.startedAtMs)}–${fmtTime(night.endedAtMs)}",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontFamily = DriftMono),
                         color = DriftText,
                     )
                 }
@@ -203,13 +207,13 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
                 if (complete) {
                     Text(
                         "${fmtDurationMs(dur)} · ${night.snoreCount}× Schnarchen (${night.snoreMs / 60_000L} Min) · ${night.speechCount}× Sprechen",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MonoMicro,
                         color = DriftTextMuted,
                     )
                 } else {
                     Text(
                         "Aufnahme nicht abgeschlossen · ${night.snoreCount}× Schnarchen · ${night.speechCount}× Sprechen",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MonoMicro,
                         color = DriftTextMuted,
                     )
                 }
@@ -217,7 +221,7 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
                     Spacer(Modifier.height(4.dp))
                     Text(
                         "Notiz: ${night.notes}",
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MonoMicro,
                         color = DriftTextMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

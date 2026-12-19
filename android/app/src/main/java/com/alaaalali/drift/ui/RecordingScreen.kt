@@ -4,6 +4,7 @@ import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -31,13 +32,18 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftDanger
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftSurface
+import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
+import com.alaaalali.drift.ui.theme.MonoLabel
+import com.alaaalali.drift.ui.theme.MonoMicro
 
 @Composable
 fun RecordingScreen(
@@ -63,7 +69,7 @@ fun RecordingScreen(
         Text(
             text = "Aufnahme läuft lokal",
             style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = DriftText,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(10.dp))
@@ -77,15 +83,23 @@ fun RecordingScreen(
         Spacer(Modifier.height(24.dp))
         Surface(
             color = DriftSurface,
-            shape = RoundedCornerShape(24.dp)
+            shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.dp, DriftAccent.copy(alpha = 0.24f)),
         ) {
             Column(
                 modifier = Modifier.padding(horizontal = 28.dp, vertical = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(text = elapsedLabel, style = MaterialTheme.typography.headlineLarge, color = DriftAccent)
+                Text(
+                    text = elapsedLabel,
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = (-0.04f).em,
+                    ),
+                    color = DriftAccent,
+                )
                 Spacer(Modifier.height(4.dp))
-                Text(text = "laufende Nacht", style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+                Text(text = "LAUFENDE NACHT", style = MonoMicro, color = DriftTextMuted)
             }
         }
 
@@ -114,9 +128,9 @@ fun RecordingScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Stopp", style = MaterialTheme.typography.headlineMedium, color = DriftDanger)
+                    Text("STOPP", style = MonoLabel, color = DriftDanger)
                     Spacer(Modifier.height(4.dp))
-                    Text("Aufnahme beenden", style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+                    Text("AUFNAHME BEENDEN", style = MonoMicro, color = DriftTextMuted)
                 }
             }
         }

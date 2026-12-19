@@ -28,6 +28,8 @@ import com.alaaalali.drift.ui.theme.DriftPhaseLight
 import com.alaaalali.drift.ui.theme.DriftPhaseRem
 import com.alaaalali.drift.ui.theme.DriftSurface2
 import com.alaaalali.drift.ui.theme.DriftText
+import com.alaaalali.drift.ui.theme.DriftTextMuted
+import com.alaaalali.drift.ui.theme.MonoMicro
 
 fun phaseColor(stage: String): Color = when (stage) {
     "Leichtschlaf" -> DriftPhaseLight
@@ -142,8 +144,8 @@ fun NightTimeline(
 @Composable
 fun TimelineTimeLabels(startMs: Long, endMs: Long, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        androidx.compose.material3.Text(fmtTime(startMs), style = androidx.compose.material3.MaterialTheme.typography.labelMedium, color = com.alaaalali.drift.ui.theme.DriftTextMuted)
-        androidx.compose.material3.Text(fmtTime((startMs + endMs) / 2), style = androidx.compose.material3.MaterialTheme.typography.labelMedium, color = com.alaaalali.drift.ui.theme.DriftTextMuted)
-        androidx.compose.material3.Text(fmtTime(endMs), style = androidx.compose.material3.MaterialTheme.typography.labelMedium, color = com.alaaalali.drift.ui.theme.DriftTextMuted)
+        androidx.compose.material3.Text(fmtTime(startMs), style = MonoMicro, color = DriftTextMuted)
+        androidx.compose.material3.Text(fmtTime((startMs + endMs) / 2), style = MonoMicro, color = DriftTextMuted)
+        androidx.compose.material3.Text(fmtTime(endMs), style = MonoMicro, color = DriftTextMuted)
     }
 }

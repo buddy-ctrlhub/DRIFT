@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
@@ -59,6 +60,8 @@ import com.alaaalali.drift.ui.theme.DriftSurface
 import com.alaaalali.drift.ui.theme.DriftSurface2
 import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
+import com.alaaalali.drift.ui.theme.MonoLabel
+import com.alaaalali.drift.ui.theme.MonoMicro
 import com.alaaalali.drift.util.AudioClipPlayer
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -187,7 +190,7 @@ fun ReportScreen(
                         },
                         trailing = {
                             TextButton(onClick = { showDelete = true }) {
-                                Text("Löschen", color = DriftDanger, style = MaterialTheme.typography.labelLarge)
+                                Text("LÖSCHEN", style = MonoLabel, color = DriftDanger)
                             }
                         },
                     )
@@ -201,8 +204,12 @@ fun ReportScreen(
 
             item(key = "summary") {
                 SectionCard(title = "Zusammenfassung") {
-                    Text(fmtDurationMs(dur), style = MaterialTheme.typography.headlineMedium, color = DriftText)
-                    Text("Aufnahmedauer", style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+                    Text(
+                        fmtDurationMs(dur),
+                        style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = (-0.04f).em),
+                        color = DriftText,
+                    )
+                    Text("AUFNAHMEDAUER", style = MonoLabel, color = DriftTextMuted)
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         StatTile(
@@ -270,7 +277,7 @@ fun ReportScreen(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Dot(eventTypeColor(t))
                                         Spacer(Modifier.width(5.dp))
-                                        Text(eventTypeLabel(t), style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+                                        Text(eventTypeLabel(t), style = MonoMicro, color = DriftTextMuted)
                                     }
                                 }
                             }
@@ -278,7 +285,7 @@ fun ReportScreen(
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "Marker antippen zum Abspielen · Zeiten relativ zum Aufnahmebeginn",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MonoMicro,
                             color = DriftTextMuted,
                         )
                     }
@@ -290,14 +297,14 @@ fun ReportScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Dot(phaseColor(st), size = 8)
                                     Spacer(Modifier.width(4.dp))
-                                    Text(st, style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+                                    Text(st, style = MonoMicro, color = DriftTextMuted)
                                 }
                             }
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(
                             "Schlafphasen von Health Connect (gelesen, nicht geschätzt)",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MonoMicro,
                             color = DriftTextMuted,
                         )
                     }
@@ -345,6 +352,7 @@ fun ReportScreen(
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 2,
                         maxLines = 5,
+                        textStyle = MaterialTheme.typography.bodyMedium,
                         placeholder = {
                             Text(
                                 "z. B. spät gegessen, Stress, laute Straße …",
@@ -355,7 +363,7 @@ fun ReportScreen(
                         shape = RoundedCornerShape(14.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = DriftAccent,
-                            unfocusedBorderColor = DriftSurface2,
+                            unfocusedBorderColor = DriftAccent.copy(alpha = 0.24f),
                             cursorColor = DriftAccent,
                         ),
                     )
@@ -381,12 +389,12 @@ fun ReportScreen(
                         )
                         if (notesSaved) {
                             Spacer(Modifier.width(10.dp))
-                            Text("Gespeichert ✓", style = MaterialTheme.typography.labelMedium, color = DriftAccent)
+                            Text("GESPEICHERT ✓", style = MonoMicro, color = DriftAccent)
                         }
                     }
                     if (notesError != null) {
                         Spacer(Modifier.height(6.dp))
-                        Text(notesError.orEmpty(), style = MaterialTheme.typography.labelMedium, color = DriftDanger)
+                        Text(notesError.orEmpty(), style = MonoMicro, color = DriftDanger)
                     }
                 }
             }
@@ -417,7 +425,7 @@ fun ReportScreen(
                     )
                     if (actionError != null) {
                         Spacer(Modifier.height(8.dp))
-                        Text(actionError.orEmpty(), style = MaterialTheme.typography.labelMedium, color = DriftDanger)
+                        Text(actionError.orEmpty(), style = MonoMicro, color = DriftDanger)
                     }
                 }
             }
@@ -478,7 +486,7 @@ private fun HealthSection(health: HealthNight?, loading: Boolean, onRequestHealt
                 Spacer(Modifier.height(4.dp))
                 Text(
                     h.source?.let { "Quelle: $it · nur gelesen, bleibt lokal" } ?: "Nur gelesen, bleibt lokal",
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MonoMicro,
                     color = DriftTextMuted,
                 )
                 Spacer(Modifier.height(10.dp))
@@ -501,12 +509,12 @@ private fun HealthSection(health: HealthNight?, loading: Boolean, onRequestHealt
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Hinweis: Health-Connect-Daten sind keine medizinische Diagnose.",
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MonoMicro,
                     color = DriftTextMuted,
                 )
                 if (loading) {
                     Spacer(Modifier.height(6.dp))
-                    Text("Wird aktualisiert …", style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+                    Text("Wird aktualisiert …", style = MonoMicro, color = DriftTextMuted)
                 }
             }
         }
@@ -529,7 +537,7 @@ private fun EventCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         color = DriftSurface,
-        border = if (expanded) BorderStroke(1.dp, color.copy(alpha = 0.7f)) else null,
+        border = BorderStroke(1.dp, color.copy(alpha = if (expanded) 0.7f else 0.18f)),
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -538,14 +546,14 @@ private fun EventCard(
                 Text(ev.label, style = MaterialTheme.typography.titleLarge, color = DriftText, modifier = Modifier.weight(1f))
                 Text(
                     "+${fmtOffset(ev.tStartMs - nightStartMs)}",
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MonoLabel,
                     color = DriftAccent,
                 )
             }
             Spacer(Modifier.height(6.dp))
             Text(
                 "${fmtSeconds(ev.tEndMs - ev.tStartMs)} · Konfidenz ${fmtPercent(ev.confidence)} · Intensität ${fmtPercent(ev.intensity)}",
-                style = MaterialTheme.typography.labelMedium,
+                style = MonoMicro,
                 color = DriftTextMuted,
             )
             Spacer(Modifier.height(8.dp))
@@ -598,11 +606,11 @@ private fun EventCard(
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 "Transkript · ${ev.transcriptLang.uppercase(Locale.US).ifEmpty { "?" }} · lokal mit Whisper, ohne Gewähr",
-                                style = MaterialTheme.typography.labelMedium,
+                                style = MonoMicro,
                                 color = DriftTextMuted,
                             )
                             TextButton(onClick = onRetryTranscribe, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                                Text("Neu transkribieren", color = DriftAccentDim, style = MaterialTheme.typography.labelMedium)
+                                Text("NEU TRANSKRIBIEREN", style = MonoLabel, color = DriftAccentDim)
                             }
                         }
                         "unclear" -> {
@@ -618,7 +626,7 @@ private fun EventCard(
                                 color = DriftTextMuted,
                             )
                             TextButton(onClick = onRetryTranscribe, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                                Text("Erneut versuchen", color = DriftAccent, style = MaterialTheme.typography.labelLarge)
+                                Text("ERNEUT VERSUCHEN", style = MonoLabel, color = DriftAccent)
                             }
                         }
                         else -> {
@@ -626,7 +634,7 @@ private fun EventCard(
                             // or never ran, so claim nothing instead of showing progress.
                             Text("Noch kein Transkript.", style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
                             TextButton(onClick = onRetryTranscribe, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                                Text("Jetzt transkribieren", color = DriftAccent, style = MaterialTheme.typography.labelLarge)
+                                Text("JETZT TRANSKRIBIEREN", style = MonoLabel, color = DriftAccent)
                             }
                         }
                     }

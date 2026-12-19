@@ -17,6 +17,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -36,13 +37,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.ui.fmtMinuteOfDay
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftBg
-import com.alaaalali.drift.ui.theme.DriftSurface
+import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
 import com.alaaalali.drift.ui.theme.DriftTheme
+import com.alaaalali.drift.ui.theme.MonoLabel
+import com.alaaalali.drift.ui.theme.MonoMicro
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -225,39 +229,40 @@ private fun AlarmRingScreen(reason: String, latestLabel: String, onSnooze: () ->
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("Wecker", style = MaterialTheme.typography.labelLarge, color = DriftAccent)
+        Text("WECKER", style = MonoLabel, color = DriftAccent)
         Spacer(Modifier.height(14.dp))
         Text(
             "Guten Morgen",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.headlineLarge.copy(letterSpacing = (-0.04f).em),
+            color = DriftText,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(12.dp))
         Text(reason, style = MaterialTheme.typography.bodyLarge, color = DriftTextMuted, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
-        Text("Spätestens-Zeit: $latestLabel", style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+        Text("Spätestens-Zeit: $latestLabel", style = MonoMicro, color = DriftTextMuted)
         Spacer(Modifier.height(56.dp))
         Button(
             onClick = onWake,
             modifier = Modifier.fillMaxWidth().height(68.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(percent = 50),
             colors = ButtonDefaults.buttonColors(containerColor = DriftAccent),
         ) {
-            Text("Ich bin wach", style = MaterialTheme.typography.titleLarge, color = DriftBg)
+            Text("ICH BIN WACH", style = MonoLabel, color = DriftBg)
         }
         Spacer(Modifier.height(14.dp))
         OutlinedButton(
             onClick = onSnooze,
             modifier = Modifier.fillMaxWidth().height(64.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(percent = 50),
+            border = BorderStroke(1.dp, DriftAccent.copy(alpha = 0.24f)),
         ) {
-            Text("Schlummern · 10 Min", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text("SCHLUMMERN · 10 MIN", style = MonoLabel, color = DriftText)
         }
         Spacer(Modifier.height(28.dp))
         Text(
             "Alles bleibt auf diesem Gerät.",
-            style = MaterialTheme.typography.labelMedium,
+            style = MonoMicro,
             color = DriftTextMuted,
         )
     }

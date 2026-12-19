@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -53,9 +54,12 @@ import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftAccentDim
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftDanger
+import com.alaaalali.drift.ui.theme.DriftMono
 import com.alaaalali.drift.ui.theme.DriftSurface2
 import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
+import com.alaaalali.drift.ui.theme.MonoLabel
+import com.alaaalali.drift.ui.theme.MonoMicro
 import java.util.UUID
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
@@ -141,7 +145,7 @@ fun AlarmScreen(
                 list.forEachIndexed { i, a ->
                     if (i > 0) {
                         Spacer(Modifier.height(8.dp))
-                        Box(Modifier.fillMaxWidth().height(1.dp).background(DriftSurface2))
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(DriftAccent.copy(alpha = 0.18f)))
                         Spacer(Modifier.height(8.dp))
                     }
                     AlarmRow(
@@ -341,12 +345,15 @@ private fun AlarmRow(
             Column(Modifier.weight(1f)) {
                 Text(
                     fmtMinuteOfDay(alarm.startMinute),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontFamily = DriftMono,
+                        letterSpacing = (-0.02f).em,
+                    ),
                     color = if (alarm.enabled) DriftText else DriftTextMuted,
                 )
                 Text(
-                    "${daysLabel(alarm.days)} · Fenster ${alarm.windowMinutes} Min · ${if (alarm.smart) "Smart" else "Spätestens-Zeit"}",
-                    style = MaterialTheme.typography.bodyMedium,
+                    "${daysLabel(alarm.days)} · Fenster ${alarm.windowMinutes} Min · ${if (alarm.smart) "Smart" else "Spätestens-Zeit"}".uppercase(),
+                    style = MonoMicro,
                     color = DriftTextMuted,
                 )
             }
@@ -363,10 +370,10 @@ private fun AlarmRow(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                Text("Bearbeiten", color = DriftAccent, style = MaterialTheme.typography.labelLarge)
+                Text("BEARBEITEN", style = MonoLabel, color = DriftAccent)
             }
             TextButton(onClick = onDelete, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                Text("Löschen", color = DriftDanger, style = MaterialTheme.typography.labelLarge)
+                Text("LÖSCHEN", style = MonoLabel, color = DriftDanger)
             }
         }
     }
@@ -403,7 +410,7 @@ private fun AlarmEditor(
         onPlus = { onChange(draft.copy(tone = tones[(ti + 1) % tones.size].first)) },
     )
     Spacer(Modifier.height(10.dp))
-    Text("Tage", style = MaterialTheme.typography.bodyMedium, color = DriftText)
+    Text("TAGE", style = MonoMicro, color = DriftTextMuted)
     Spacer(Modifier.height(6.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         DayChip("Mo–Fr", draft.days == AlarmDays.WEEKDAYS) { onChange(draft.copy(days = AlarmDays.WEEKDAYS)) }
@@ -453,7 +460,7 @@ private fun DayChip(label: String, selected: Boolean, onClick: () -> Unit) {
         Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
             Text(
                 label,
-                style = MaterialTheme.typography.labelLarge,
+                style = MonoLabel,
                 color = if (selected) DriftBg else DriftText,
                 textAlign = TextAlign.Center,
             )

@@ -1,7 +1,10 @@
 package com.alaaalali.drift.ui
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,24 +25,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftSurface
 import com.alaaalali.drift.ui.theme.DriftSurface2
 import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
+import com.alaaalali.drift.ui.theme.MonoLabel
+import com.alaaalali.drift.ui.theme.MonoMicro
 
 @Composable
 fun SleepSetupScreen(
     onBack: () -> Unit,
     onStart: () -> Unit,
 ) {
-    val pulse by animateFloatAsState(
+    // Ruhiges Atmen wie der Lichtspalt auf Home: nur Opazität, hin und zurück.
+    val pulse by rememberInfiniteTransition(label = "sleepPulse").animateFloat(
+        initialValue = 0.55f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 1400)),
-        label = "sleepPulse",
+        animationSpec = infiniteRepeatable(tween(durationMillis = 1400, easing = EaseInOut), RepeatMode.Reverse),
+        label = "sleepPulseAlpha",
     )
 
     Column(
@@ -52,7 +59,7 @@ fun SleepSetupScreen(
         Spacer(Modifier.height(40.dp))
         Text(
             text = "Nacht vorbereiten",
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = (-0.04f).em),
             color = DriftText,
         )
         Spacer(Modifier.height(8.dp))
@@ -74,7 +81,7 @@ fun SleepSetupScreen(
                 .size(120.dp)
                 .clip(RoundedCornerShape(28.dp))
                 .background(DriftSurface)
-                .border(1.dp, Color(0xFF2A3340)),
+                .border(1.dp, DriftAccent.copy(alpha = 0.24f)),
         ) {
             Column(
                 modifier = Modifier
@@ -90,7 +97,7 @@ fun SleepSetupScreen(
                         .alpha(pulse),
                 )
                 Spacer(Modifier.height(6.dp))
-                Text("Handy", style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+                Text("HANDY", style = MonoMicro, color = DriftTextMuted)
             }
         }
 
@@ -101,7 +108,7 @@ fun SleepSetupScreen(
         )
         Spacer(Modifier.height(12.dp))
         TextButton(onClick = onBack) {
-            Text("Abbrechen", color = DriftAccent, style = MaterialTheme.typography.labelLarge)
+            Text("ABBRECHEN", style = MonoLabel, color = DriftAccent)
         }
     }
 }
