@@ -662,7 +662,10 @@ html:not(.solo) .ov-toast{bottom:auto;top:70px}
     { name: 'Atkinson Hyperlegible', cls: 'font-atkinson' },
     { name: 'Lexend', cls: 'font-lexend' }
   ];
-  let cur = 0, recSec = 0, wakeMin = 6 * 60 + 30, fontIdx = 0;
+  const DAYS = ['Mo–Fr', 'Sa–So', 'Täglich', 'Einmal'];
+  const WINDOWS = [10, 20, 30];
+  let cur = 0, recSec = 0, wakeMin = 6 * 60 + 30, fontIdx = 0, dayIdx = 0, windowIdx = 1, alarmCount = 2;
+  const smartWindow = () => WINDOWS[windowIdx];
   let timer = null, toastT = null, hideT = null, closeT = null, isOpen = false;
 
   const NAV = ['home', 'alarm', 'trends', 'mehr'];
@@ -670,17 +673,20 @@ html:not(.solo) .ov-toast{bottom:auto;top:70px}
   const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function viewFor(state) {
-    const w = fmt(wakeMin), w1 = fmt(wakeMin - 20);
-    if (state === 'wecken') return { eyebrow: 'Wann soll ich dich wecken?', clock: w, sub: 'Smart wecken im Fenster ' + w1 + ' – ' + w + '.', cta: 'Aufnahme starten', stats: [[w, 'Spätestens'], ['20 Min', 'Fenster']], nav: 1 };
-    if (state === 'alarm') return { eyebrow: 'Wecker', clock: w, sub: 'Smart wecken · Mo–Fr · Fenster ' + w1 + ' – ' + w + '.', cta: 'Schlafen', stats: [[w1 + '–' + w, 'Fenster'], ['Mo–Fr', 'Tage']], nav: 1 };
-    if (state === 'rec') return { eyebrow: 'Aufnahme läuft', clock: '00:00', sub: 'Handy hinlegen, Augen zu. Ich bin da.', cta: 'Stopp', stats: [['läuft', 'Aufnahme'], [w, 'Wecker']], nav: 1 };
+    const w = fmt(wakeMin), w1 = fmt(wakeMin - smartWindow());
+    if (state === 'wecken') return { eyebrow: 'Wann soll ich dich wecken?', clock: w, sub: 'Smart wecken im Fenster ' + w1 + ' – ' + w + '.', cta: 'Aufnahme starten', stats: [[w, 'Spätestens'], [smartWindow() + ' Min', 'Fenster']], nav: 0 };
+    if (state === 'alarm') return { eyebrow: 'Wecker', clock: w, sub: DAYS[dayIdx] + ' ' + w + ' · Sa–So 08:00', cta: 'Wecker bearbeiten', stats: [[String(alarmCount), 'Wecker'], [w, 'Nächster']], nav: 1 };
+    if (state === 'alarmEdit') return { eyebrow: 'Wecker bearbeiten', clock: w, sub: 'Smart wecken · ' + smartWindow() + '-Minuten-Fenster · Ton sanft anschwellend', cta: 'Fertig', stats: [[DAYS[dayIdx], 'Tage'], [smartWindow() + ' Min', 'Fenster']], nav: 1 };
+    if (state === 'rec') return { eyebrow: 'Aufnahme läuft', clock: '00:00', sub: 'Handy hinlegen, Augen zu. Ich bin da.', cta: 'Stopp', stats: [['läuft', 'Aufnahme'], [w, 'Wecker']], nav: 0 };
     if (state === 'report') return { eyebrow: 'Bericht', clock: '7 h 12', sub: 'Eingeschlafen um 23:58, geweckt um ' + w + '.', cta: 'Fertig', stats: [['23:58', 'Einschlafen'], [w, 'Geweckt']], nav: 0 };
     if (state === 'trends') return { eyebrow: 'Letzte 7 Nächte', clock: '7 h 12', sub: 'Dein Schnitt. Ruhige Nächte, wenig Unterbrechungen.', cta: 'Nacht starten', stats: [['7 h 12', 'Ø Schlaf'], ['7', 'Nächte']], nav: 2 };
     if (state === 'mehr') return { eyebrow: 'Mehr', clock: 'Drift', sub: 'Sprache, Schrift, Wecker. Das Kleingedruckte steht im Impressum.', cta: 'Schrift wechseln', stats: [[FONTS[fontIdx].name, 'Schrift'], ['Deutsch', 'Sprache']], nav: 3 };
     return null;
   }
   function tipFor(state) {
-    if (state === 'wecken' || state === 'alarm') return 'Uhr antippen: +15 Minuten';
+    if (state === 'wecken') return 'Uhr antippen: +15 Minuten';
+    if (state === 'alarm') return 'Zahl antippen: neuer Wecker · Uhr: +15 Min';
+    if (state === 'alarmEdit') return 'Tage und Fenster antippen · Uhr: +15 Min';
     if (cur === 1 && state === 'home') return 'Dimmring nach oben oder unten ziehen';
     if (state === 'rec') return 'Timer läuft – Stopp drücken oder Tab wechseln';
     if (cur === 7 && state === 'home') return 'Schlafen antippen und die Klanglinie beobachten';
@@ -754,7 +760,16 @@ html:not(.solo) .ov-toast{bottom:auto;top:70px}
       if (v.stats[i]) { if (b) b.textContent = v.stats[i][0]; if (s) s.textContent = v.stats[i][1]; }
     });
     scr.querySelectorAll('.nav span').forEach((n, i) => n.classList.toggle('on', i === v.nav));
-    if ((state === 'wecken' || state === 'alarm') && ck) bindTap(ck, shiftWake);
+    if ((state === 'wecken' || state === 'alarm' || state === 'alarmEdit') && ck) bindTap(ck, shiftWake);
+    if (state === 'alarm') {
+      const stats = scr.querySelectorAll('.stat');
+      if (stats[0]) bindTap(stats[0], () => { alarmCount++; showToast('Wecker hinzugefügt'); render(0); });
+    }
+    if (state === 'alarmEdit') {
+      const stats = scr.querySelectorAll('.stat');
+      if (stats[0]) bindTap(stats[0], () => { dayIdx = (dayIdx + 1) % DAYS.length; render(0); });
+      if (stats[1]) bindTap(stats[1], () => { windowIdx = (windowIdx + 1) % WINDOWS.length; render(0); });
+    }
   }
   function cycleFont() {
     fontIdx = (fontIdx + 1) % FONTS.length;
@@ -816,13 +831,14 @@ html:not(.solo) .ov-toast{bottom:auto;top:70px}
     if (cta) bindTap(cta, () => {
       if (state === 'home') setState('wecken', 1);
       else if (state === 'wecken') setState('rec', 1);
-      else if (state === 'alarm') setState('wecken', 1);
+      else if (state === 'alarm') setState('alarmEdit', 1);
+      else if (state === 'alarmEdit') setState('alarm', -1);
       else if (state === 'rec') setState('report', 1);
       else if (state === 'report') setState('home', -1);
       else if (state === 'trends') setState('wecken', 1);
       else if (state === 'mehr') cycleFont();
     });
-    const from = state === 'wecken' ? 1 : NAV.indexOf(state);
+    const from = state === 'wecken' ? 0 : state === 'alarmEdit' ? 1 : NAV.indexOf(state);
     scr.querySelectorAll('.nav span').forEach((n, i) => bindTap(n, () => {
       if (NAV[i] === states[cur]) return;
       stopTimer();
