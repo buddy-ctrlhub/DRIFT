@@ -68,13 +68,21 @@ object HealthReader {
             null
         }
 
+    private suspend fun grantedAll(c: HealthConnectClient, perms: Set<String>): Boolean = try {
+        c.permissionController.getGrantedPermissions().containsAll(perms)
+    } catch (_: Throwable) {
+        false
+    }
+
     suspend fun hasPermissions(context: Context): Boolean {
         val c = clientOrNull(context) ?: return false
-        return try {
-            c.permissionController.getGrantedPermissions().containsAll(permissions)
-        } catch (_: Throwable) {
-            false
-        }
+        return grantedAll(c, permissions)
+    }
+
+    /** Smart wake only needs sleep stages; the vitals are report-only. */
+    suspend fun hasSleepPermission(context: Context): Boolean {
+        val c = clientOrNull(context) ?: return false
+        return grantedAll(c, setOf(SLEEP_PERMISSION))
     }
 
     fun stageLabel(stage: Int): String = when (stage) {

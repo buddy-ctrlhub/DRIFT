@@ -120,7 +120,14 @@ class DriftRepository(private val appContext: Context) {
             }
             Result.success(id)
         } catch (e: Throwable) {
-            _state.value = HomeUiState.Error(e.message ?: "Start fehlgeschlagen")
+            // A second start while recording throws AlreadyRecording; never replace
+            // the live Recording state with an error for that.
+            val s = try { currentStatus() } catch (_: Throwable) { null }
+            _state.value = if (s is EngineStatus.Recording) {
+                HomeUiState.Recording(s.sessionId, s.startedAtMs)
+            } else {
+                HomeUiState.Error(e.message ?: "Start fehlgeschlagen")
+            }
             Result.failure(e)
         }
     }

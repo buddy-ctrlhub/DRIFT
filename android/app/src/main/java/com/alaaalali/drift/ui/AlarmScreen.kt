@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +64,7 @@ import com.alaaalali.drift.ui.theme.MonoMicro
 import java.util.UUID
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -72,6 +74,7 @@ fun AlarmScreen(
     healthRefreshKey: Int,
 ) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
     var resumeTick by remember { mutableIntStateOf(0) }
     DisposableEffect(lifecycleOwner) {
@@ -92,7 +95,8 @@ fun AlarmScreen(
     fun apply(next: List<Alarm>) {
         alarms = next
         DriftStore.saveAlarms(ctx, next)
-        AlarmScheduler.scheduleNext(ctx)
+        // Re-arming reads Health Connect: keep it off the main thread.
+        scope.launch(Dispatchers.IO) { AlarmScheduler.scheduleNext(ctx) }
     }
 
     val hcAvailable = remember(resumeTick) { HealthReader.available(ctx) }

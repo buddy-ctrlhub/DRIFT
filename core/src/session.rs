@@ -144,6 +144,11 @@ pub fn feed_pcm(samples: Vec<i16>) -> Result<(), DriftError> {
     })
 }
 
+/// Milliseconds per VAD frame: 320 samples at 16 kHz are 20 ms.
+fn frame_ms(frame_samples: usize, sample_rate: u32) -> i64 {
+    frame_samples as i64 * 1000 / sample_rate.max(1) as i64
+}
+
 fn emit_segment(st: &mut EngineState, session_id: &str, start_frame: usize, end_frame: usize) -> Result<(), DriftError> {
     let frame_len = st.vad.cfg_ref().frame_samples;
     // preroll: include up to preroll_frames before start_frame, but we only have ring tail
@@ -162,10 +167,10 @@ fn emit_segment(st: &mut EngineState, session_id: &str, start_frame: usize, end_
 
     // Classify on-device: snore / speech / noise, with confidence + loudness.
     let cls = crate::classify::classify(&samples);
-    let frame_ms = 1000 / 16; // 20 ms frames at 16 kHz (1 frame = 320 samples)
+    let ms_per_frame = frame_ms(frame_len, st.vad.cfg_ref().sample_rate);
     let sess_start = if st.session_started_at_ms > 0 { st.session_started_at_ms } else { now_ms() };
-    let t_start = sess_start + seg_start as i64 * frame_ms;
-    let t_end = sess_start + end_frame as i64 * frame_ms;
+    let t_start = sess_start + seg_start as i64 * ms_per_frame;
+    let t_end = sess_start + end_frame as i64 * ms_per_frame;
     let _ = db::insert_event(
         &st.conn,
         &event_id,
@@ -310,6 +315,13 @@ mod tests {
     }
 
     #[test]
+    fn frame_ms_is_20ms_at_16khz() {
+        // Regression: 1000 / 16 gave 62 ms per 320-sample frame.
+        assert_eq!(frame_ms(320, 16000), 20);
+        assert_eq!(frame_ms(320, 16000) * 50, 1000);
+    }
+
+    #[test]
     fn feed_pcm_classifies_snore_and_writes_clip() {
         let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let _dir = fresh_state();
@@ -328,6 +340,8 @@ mod tests {
         assert!(std::path::Path::new(&ev.clip_path).exists());
         assert!(ev.t_start_ms >= sum.started_at_ms);
         assert!(ev.t_end_ms > ev.t_start_ms);
+        // 3 s of input can never be longer than 3 s of event time (bug: 62 ms/frame).
+        assert!(ev.t_end_ms - ev.t_start_ms <= 3_000, "duration {} ms", ev.t_end_ms - ev.t_start_ms);
         let overviews = list_session_overviews().unwrap();
         assert_eq!(overviews[0].snore_count as usize, events.len());
         assert!(overviews[0].snore_ms > 0);

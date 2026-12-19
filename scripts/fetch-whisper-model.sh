@@ -7,9 +7,27 @@ DEST="$ROOT/android/app/src/main/assets/models"
 mkdir -p "$DEST"
 FILE="ggml-base-q5_1.bin"
 URL="https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$FILE"
+# Pinned hash of the q5_1 base model; a mismatch means a broken or wrong download.
+SHA256="422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"
+
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  else
+    shasum -a 256 "$1" | awk '{print $1}'
+  fi
+}
+
 if [ -f "$HOME/.drift-tc/$FILE" ]; then
   cp -f "$HOME/.drift-tc/$FILE" "$DEST/$FILE"
 else
   curl -L -s -o "$DEST/$FILE" "$URL"
+fi
+
+ACTUAL="$(sha256_of "$DEST/$FILE")"
+if [ "$ACTUAL" != "$SHA256" ]; then
+  rm -f "$DEST/$FILE"
+  echo "ERROR: SHA-256 mismatch for $FILE (got $ACTUAL, want $SHA256) – file deleted." >&2
+  exit 1
 fi
 ls -lh "$DEST/$FILE"

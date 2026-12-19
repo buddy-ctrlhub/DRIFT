@@ -9,7 +9,6 @@ import com.alaaalali.drift.MainActivity
 import com.alaaalali.drift.data.Alarms
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.health.HealthReader
-import kotlinx.coroutines.runBlocking
 
 /**
  * Exact alarm scheduling via setAlarmClock (shows in the status bar and is
@@ -29,13 +28,13 @@ object AlarmScheduler {
     private const val URI_ALARM = "drift://alarm/"
     private const val URI_SNOOZE = "drift://snooze/"
 
-    fun smartCapable(context: Context): Boolean {
+    suspend fun smartCapable(context: Context): Boolean {
         if (!HealthReader.available(context)) return false
-        return runBlocking { HealthReader.hasPermissions(context) }
+        return HealthReader.hasSleepPermission(context)
     }
 
     /** Re-arms every enabled alarm; [skipAlarmId] is used after that alarm rang. */
-    fun scheduleNext(context: Context, skipAlarmId: String? = null) {
+    suspend fun scheduleNext(context: Context, skipAlarmId: String? = null) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val all = DriftStore.alarms(context)
         for (a in all) {

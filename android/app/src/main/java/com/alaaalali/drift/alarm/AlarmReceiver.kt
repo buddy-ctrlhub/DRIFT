@@ -29,12 +29,21 @@ class AlarmReceiver : BroadcastReceiver() {
         }
     }
 
+    // Receivers run on the main thread: a few ms of Health-Connect IPC is fine here,
+    // but Compose callers must never do this (they use Dispatchers.IO).
+    private fun scheduleNextBlocking(context: Context, skipAlarmId: String? = null) {
+        runBlocking { AlarmScheduler.scheduleNext(context, skipAlarmId) }
+    }
+
+    private fun smartCapableBlocking(context: Context): Boolean =
+        runBlocking { AlarmScheduler.smartCapable(context) }
+
     private fun handleRing(context: Context, intent: Intent) {
         val reason = intent.getStringExtra(AlarmScheduler.EXTRA_REASON) ?: "Wecker"
         val id = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
         if (id == null) {
             // Ring intent from before the multi-alarm update: re-arm instead of dropping it silently.
-            AlarmScheduler.scheduleNext(context)
+            scheduleNextBlocking(context)
             return
         }
         val snooze = intent.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE, false)
@@ -55,24 +64,28 @@ class AlarmReceiver : BroadcastReceiver() {
             DriftStore.saveAlarms(context, all.map { if (it.id == alarm.id) it.copy(enabled = false) else it })
         }
         AlarmController.startRinging(context, reason, alarm.id)
+        // If the alarm activity cannot start (background restrictions), the notification
+        // is the only surface left – so the next alarm must be armed here, not only by
+        // the activity's wake button.
+        scheduleNextBlocking(context, skipAlarmId = alarm.id)
     }
 
     private fun handleCheck(context: Context, intent: Intent) {
         val id = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
         val alarm = DriftStore.alarms(context).firstOrNull { it.id == id }
         if (alarm == null || !alarm.enabled) {
-            AlarmScheduler.scheduleNext(context)
+            scheduleNextBlocking(context)
             return
         }
         val now = System.currentTimeMillis()
         val w = Alarms.nextWindow(alarm, now)
         // Stale check outside the current window: just arm the next one.
         if (now < w.startMs - 5 * 60_000L || now > w.latestMs + 5 * 60_000L) {
-            AlarmScheduler.scheduleNext(context)
+            scheduleNextBlocking(context)
             return
         }
         val reason = { suffix: String -> "Wecker ${fmtMinuteOfDay(alarm.startMinute)} · $suffix" }
-        if (!alarm.smart || !AlarmScheduler.smartCapable(context)) {
+        if (!alarm.smart || !smartCapableBlocking(context)) {
             // Honest fallback: never fake a light-sleep wake-up; ring at latest.
             if (now < w.latestMs - 30_000L) {
                 AlarmScheduler.scheduleRingAt(context, alarm.id, w.latestMs, reason("Spätestens-Zeit"))
@@ -108,7 +121,7 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             "android.intent.action.QUICKBOOT_POWERON" -> {
-                AlarmScheduler.scheduleNext(context)
+                runBlocking { AlarmScheduler.scheduleNext(context) }
                 if (DriftStore.ensureInit(context)) {
                     try {
                         enforceRetention(DriftStore.retentionDays(context).toLong())

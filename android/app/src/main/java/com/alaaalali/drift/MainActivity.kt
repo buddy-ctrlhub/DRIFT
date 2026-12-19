@@ -46,7 +46,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.alaaalali.drift.alarm.AlarmScheduler
 import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.HomeUiState
@@ -54,7 +53,6 @@ import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.service.RecordingService
 import com.alaaalali.drift.ui.AlarmScreen
 import com.alaaalali.drift.ui.HomeScreen
-import com.alaaalali.drift.ui.RecordingScreen
 import com.alaaalali.drift.ui.ReportScreen
 import com.alaaalali.drift.ui.SettingsScreen
 import com.alaaalali.drift.ui.SleepSetupScreen
@@ -245,7 +243,6 @@ private fun DriftApp(repo: DriftRepository) {
                     onRequestHealth = requestHealth,
                     healthRefreshKey = healthKey,
                     onDataDeleted = {
-                        AlarmScheduler.cancel(ctx)
                         alarmKey++
                         route = "home"
                     },

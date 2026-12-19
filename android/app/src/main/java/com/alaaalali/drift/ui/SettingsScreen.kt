@@ -41,6 +41,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.alaaalali.drift.BuildConfig
+import com.alaaalali.drift.alarm.AlarmScheduler
 import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.health.HealthReader
@@ -371,6 +372,8 @@ fun SettingsScreen(
                 showDeleteAll = false
                 deleteAllBusy = true
                 deleteError = null
+                // Cancel while the alarm ids still exist in the store; afterwards they are gone.
+                AlarmScheduler.cancel(ctx)
                 scope.launch {
                     repo.deleteAll()
                         .onSuccess {

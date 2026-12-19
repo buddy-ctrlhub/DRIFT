@@ -55,6 +55,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class AlarmActivity : ComponentActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -91,8 +92,12 @@ class AlarmActivity : ComponentActivity() {
                     onSnooze = { snooze(alarmId); finish() },
                     onWake = {
                         stopAll()
-                        AlarmScheduler.scheduleNext(this, skipAlarmId = alarmId)
-                        finish()
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                AlarmScheduler.scheduleNext(this@AlarmActivity, skipAlarmId = alarmId)
+                            }
+                            finish()
+                        }
                     },
                 )
             }
