@@ -37,9 +37,17 @@ object AlarmScheduler {
     // really done; a window that merely started must keep its remaining edge.
     private val lastRingMs = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
-    fun markRang(alarmId: String) {
-        lastRingMs[alarmId] = System.currentTimeMillis()
+    private fun ringKey(alarmId: String) = "alarm_last_ring_$alarmId"
+
+    fun markRang(context: Context, alarmId: String) {
+        val now = System.currentTimeMillis()
+        lastRingMs[alarmId] = now
+        // Persisted: a reboot or update inside the window must not re-arm a dismissed alarm.
+        DriftStore.set(context, ringKey(alarmId), now.toString())
     }
+
+    private fun lastRing(context: Context, alarmId: String): Long =
+        lastRingMs[alarmId] ?: DriftStore.get(context, ringKey(alarmId))?.toLongOrNull() ?: 0L
 
     /** Re-arms every enabled alarm; [skipAlarmId] is used after that alarm rang. */
     suspend fun scheduleNext(context: Context, skipAlarmId: String? = null) {
@@ -54,7 +62,7 @@ object AlarmScheduler {
         for (a in all) {
             if (!a.enabled) continue
             var w = Alarms.nextWindow(a, now)
-            val alreadyRang = (lastRingMs[a.id] ?: 0L) >= w.startMs
+            val alreadyRang = lastRing(context, a.id) >= w.startMs
             when {
                 // Rang already (or just did): the window is done, arm the next one.
                 a.id == skipAlarmId || alreadyRang -> w = Alarms.nextWindow(a, now, skipCurrent = true)
@@ -92,13 +100,8 @@ object AlarmScheduler {
     }
 
     fun cancel(context: Context) {
-        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val all = DriftStore.alarms(context) ?: return
-        for (a in all) {
-            am.cancel(checkIntent(context, a.id))
-            am.cancel(ringIntent(context, a.id, ""))
-            am.cancel(snoozeIntent(context, a.id))
-        }
+        for (a in all) cancelAlarm(context, a.id)
     }
 
     private fun setExact(context: Context, triggerAtMs: Long, pi: PendingIntent) {

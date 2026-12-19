@@ -143,7 +143,9 @@ class DriftRepository(private val appContext: Context) {
             refresh()
             Result.success(Unit)
         } catch (e: Throwable) {
-            _state.value = HomeUiState.Error(e.message ?: "Stopp fehlgeschlagen")
+            // Already stopped elsewhere (notification action, double tap): keep the
+            // real engine state instead of showing a raw English error.
+            refresh()
             Result.failure(e)
         }
     }

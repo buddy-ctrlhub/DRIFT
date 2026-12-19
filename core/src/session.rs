@@ -17,6 +17,8 @@ pub struct EngineState {
     /// Tail shorter than one VAD frame; prepended to the next chunk so frame
     /// indices keep matching the audio (AudioRecord may return short reads).
     pub pcm_remainder: Vec<i16>,
+    /// Clip bytes written for the running night; caps disk use (see MAX_CLIP_BYTES_PER_SESSION).
+    pub stored_bytes: u64,
 }
 
 static STATE: Mutex<Option<EngineState>> = Mutex::new(None);
@@ -72,6 +74,7 @@ fn init_impl(data_dir: String, recover: bool) -> Result<(), DriftError> {
         segment_counter: 0,
         session_started_at_ms: 0,
         pcm_remainder: Vec::new(),
+        stored_bytes: 0,
     });
     Ok(())
 }
@@ -89,6 +92,7 @@ pub fn start_session() -> Result<String, DriftError> {
         st.segment_counter = 0;
         st.frame_cursor = 0;
         st.pcm_remainder.clear();
+        st.stored_bytes = 0;
         st.vad.reset();
         st.ring = crate::audio::RingBuffer::new(16000 * 60 * 2);
         Ok(id)
@@ -118,6 +122,8 @@ pub fn stop_session() -> Result<SessionSummary, DriftError> {
         st.segment_counter = 0;
         st.session_started_at_ms = 0;
         st.pcm_remainder.clear();
+        st.stored_bytes = 0;
+        st.stored_bytes = 0;
         let result = db::finalize_session(&st.conn, &id, ended);
         // Even a failed finalize must not leave the engine half-stopped in `Stopping`.
         st.status = EngineStatus::Idle;
@@ -158,18 +164,26 @@ pub fn feed_pcm(samples: Vec<i16>) -> Result<(), DriftError> {
         // so the ring ends exactly at end_frame when a segment closes (the clip
         // content must line up with the stored timestamps).
         let mut offset = 0usize;
+        let mut storage_err: Option<DriftError> = None;
         while offset + frame_len <= buf.len() {
             st.ring.push_samples(&buf[offset..offset+frame_len]);
             let frame = &buf[offset..offset+frame_len];
             let ev = st.vad.push_frame(frame);
             if let Some(crate::vad::VadEvent::Segment { start_frame, end_frame }) = ev {
-                emit_segment(st, &session_id, start_frame, end_frame)?;
+                // Keep the whole chunk processed even on a storage error, so frame
+                // indices stay aligned with the audio; report the first error after.
+                if let Err(e) = emit_segment(st, &session_id, start_frame, end_frame) {
+                    if storage_err.is_none() { storage_err = Some(e); }
+                }
             }
             st.frame_cursor += 1;
             offset += frame_len;
         }
         st.pcm_remainder = buf[offset..].to_vec();
-        Ok(())
+        match storage_err {
+            Some(e) => Err(e),
+            None => Ok(()),
+        }
     })
 }
 
@@ -177,6 +191,11 @@ pub fn feed_pcm(samples: Vec<i16>) -> Result<(), DriftError> {
 fn frame_ms(frame_samples: usize, sample_rate: u32) -> i64 {
     frame_samples as i64 * 1000 / sample_rate.max(1) as i64
 }
+
+/// Per-night cap for stored clips. A noisy night closes a 30 s segment every
+/// 30 s (~110 MB/h), so without a cap one night can fill the phone; retention
+/// would keep it for days. Past the cap only event rows are kept.
+const MAX_CLIP_BYTES_PER_SESSION: u64 = 32 * 1024 * 1024;
 
 fn emit_segment(st: &mut EngineState, session_id: &str, start_frame: usize, end_frame: usize) -> Result<(), DriftError> {
     let frame_len = st.vad.cfg_ref().frame_samples;
@@ -192,7 +211,6 @@ fn emit_segment(st: &mut EngineState, session_id: &str, start_frame: usize, end_
     let event_id = format!("{}-{}", &session_id[..8.min(session_id.len())], st.segment_counter);
     let clips_dir = st.data_dir.join("clips");
     let path = crate::clip::clip_path(&clips_dir, session_id, &event_id);
-    let _ = crate::clip::write_wav(&path, &crate::clip::ClipSpec::default(), &samples);
 
     // Classify on-device: snore / speech / noise, with confidence + loudness.
     let cls = crate::classify::classify(&samples);
@@ -200,7 +218,30 @@ fn emit_segment(st: &mut EngineState, session_id: &str, start_frame: usize, end_
     let sess_start = if st.session_started_at_ms > 0 { st.session_started_at_ms } else { now_ms() };
     let t_start = sess_start + seg_start as i64 * ms_per_frame;
     let t_end = sess_start + end_frame as i64 * ms_per_frame;
-    let _ = db::insert_event(
+
+    // Over the budget (or a full disk): keep the event, drop only the audio.
+    let mut clip_path: Option<String> = None;
+    if st.stored_bytes < MAX_CLIP_BYTES_PER_SESSION {
+        match crate::clip::write_wav(&path, &crate::clip::ClipSpec::default(), &samples) {
+            Ok(()) => {
+                st.stored_bytes = st.stored_bytes.saturating_add(
+                    std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0),
+                );
+                clip_path = Some(path.to_string_lossy().into_owned());
+            }
+            Err(msg) => {
+                // Full disk: stop writing clips for this night, keep the event row
+                // and report the error so the caller can warn the user.
+                st.stored_bytes = MAX_CLIP_BYTES_PER_SESSION;
+                let _ = db::insert_event(
+                    &st.conn, &event_id, session_id, cls.class.as_str(),
+                    t_start, t_end, cls.confidence as f64, cls.intensity as f64, None,
+                );
+                return Err(DriftError::Io { msg: format!("Clip nicht schreibbar: {msg}") });
+            }
+        }
+    }
+    db::insert_event(
         &st.conn,
         &event_id,
         session_id,
@@ -209,8 +250,8 @@ fn emit_segment(st: &mut EngineState, session_id: &str, start_frame: usize, end_
         t_end,
         cls.confidence as f64,
         cls.intensity as f64,
-        Some(&path.to_string_lossy()),
-    );
+        clip_path.as_deref(),
+    )?;
     Ok(())
 }
 
@@ -500,6 +541,37 @@ mod tests {
         // The engine stays usable instead of a phantom Stopping.
         start_session().unwrap();
         let _ = stop_session();
+    }
+
+    #[test]
+    fn clip_budget_keeps_events_without_audio() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _dir = fresh_state();
+        let id = start_session().unwrap();
+        with_state(|st| { st.stored_bytes = MAX_CLIP_BYTES_PER_SESSION; Ok(()) }).unwrap();
+        feed_pcm(snore_pcm(3)).unwrap();
+        feed_pcm(vec![0i16; 16000]).unwrap(); // closes the segment
+        let _ = stop_session().unwrap();
+        let events = list_events(id).unwrap();
+        assert!(!events.is_empty());
+        assert!(events.iter().all(|e| e.clip_path.is_empty()), "budget must only skip the audio");
+    }
+
+    #[test]
+    fn clip_write_failure_is_reported_and_event_kept() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = fresh_state();
+        let id = start_session().unwrap();
+        // A file where the session's clip folder should be makes every write fail.
+        let blocked = dir.path().join("clips").join(&id);
+        std::fs::write(&blocked, b"not a dir").unwrap();
+        feed_pcm(snore_pcm(3)).unwrap();
+        let err = feed_pcm(vec![0i16; 16000]).unwrap_err(); // hangover closes the segment
+        assert!(matches!(err, DriftError::Io { .. }), "unexpected {err:?}");
+        let _ = stop_session().unwrap();
+        let events = list_events(id).unwrap();
+        assert!(!events.is_empty());
+        assert!(events.iter().all(|e| e.clip_path.is_empty()));
     }
 
     #[test]

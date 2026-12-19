@@ -84,9 +84,16 @@ fun SettingsScreen(
 
     val hcAvailable = remember(resumeTick) { HealthReader.available(ctx) }
     var hcGranted by remember { mutableStateOf(false) }
+    var hcMissing by remember { mutableStateOf<List<String>>(emptyList()) }
     LaunchedEffect(healthRefreshKey, resumeTick) {
         // Health Connect is IPC: never block the UI thread with it.
-        hcGranted = hcAvailable && withContext(Dispatchers.IO) { HealthReader.hasPermissions(ctx) }
+        val granted = if (hcAvailable) {
+            withContext(Dispatchers.IO) { HealthReader.grantedPermissions(ctx) }
+        } else {
+            emptySet()
+        }
+        hcGranted = granted.isNotEmpty()
+        hcMissing = if (hcAvailable) HealthReader.missingNames(granted) else emptyList()
     }
 
     var retention by remember { mutableStateOf(DriftStore.retentionDays(ctx)) }
@@ -211,7 +218,15 @@ fun SettingsScreen(
                                 modifier = Modifier.weight(1f),
                             )
                             Spacer(Modifier.width(8.dp))
-                            InfoDot("DRIFT liest Schlafphasen, Puls, SpO₂ und Atemrate – und schreibt nichts zurück. Nichts wird hochgeladen.")
+                            InfoDot("DRIFT liest nur die Datentypen, die du in Health Connect erlaubst – und schreibt nichts zurück. Nichts wird hochgeladen.")
+                        }
+                        if (hcMissing.isNotEmpty()) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                "Nicht erlaubt: ${hcMissing.joinToString(", ")} – in Health Connect freigeben.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = DriftTextMuted,
+                            )
                         }
                         Spacer(Modifier.height(10.dp))
                         DriftSecondaryButton("Berechtigungen ändern", onRequestHealth)

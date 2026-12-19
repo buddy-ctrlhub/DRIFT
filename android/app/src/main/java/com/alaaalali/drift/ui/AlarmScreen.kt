@@ -118,19 +118,20 @@ fun AlarmScreen(
     var pendingDelete by remember { mutableStateOf<Alarm?>(null) }
     var saveError by remember { mutableStateOf<String?>(null) }
 
-    fun apply(next: List<Alarm>) {
+    fun apply(next: List<Alarm>): Boolean {
         // Saving an edit built on an unread list would erase the stored alarms.
-        if (loadFailed) return
+        if (loadFailed) return false
         if (!DriftStore.saveAlarms(ctx, next)) {
             // Never show an alarm that was not stored (or one that stays stored while off).
             saveError = "Wecker konnte nicht gespeichert werden. Bitte erneut versuchen."
-            return
+            return false
         }
         saveError = null
         alarms = next
         if (next.any { it.enabled }) ensureNotifPermission()
         // Re-arming reads Health Connect: keep it off the main thread.
         scope.launch(Dispatchers.IO) { AlarmScheduler.scheduleNext(ctx) }
+        return true
     }
 
     val hcAvailable = remember(resumeTick) { HealthReader.available(ctx) }
@@ -432,8 +433,11 @@ fun AlarmScreen(
             text = "${fmtMinuteOfDay(toDelete.startMinute)} · ${daysLabel(toDelete.days)} wird entfernt.",
             confirmLabel = "Löschen",
             onConfirm = {
-                AlarmScheduler.cancelAlarm(ctx, toDelete.id)
-                apply(alarms.filterNot { it.id == toDelete.id })
+                // Only cancel after the save succeeded: a failed save keeps the alarm
+                // in the store, and it must keep ringing.
+                if (apply(alarms.filterNot { it.id == toDelete.id })) {
+                    AlarmScheduler.cancelAlarm(ctx, toDelete.id)
+                }
                 if (draft?.id == toDelete.id) draft = null
                 pendingDelete = null
             },

@@ -79,20 +79,27 @@ object HealthReader {
         false
     }
 
-    /** Any record type readable: the system dialog grants each type separately. */
-    suspend fun hasPermissions(context: Context): Boolean {
-        val c = clientOrNull(context) ?: return false
-        return try {
-            c.permissionController.getGrantedPermissions().any { it in permissions }
-        } catch (_: Throwable) {
-            false
-        }
-    }
-
     /** Smart wake only needs sleep stages; the vitals are report-only. */
     suspend fun hasSleepPermission(context: Context): Boolean {
         val c = clientOrNull(context) ?: return false
         return grantedAll(c, setOf(SLEEP_PERMISSION))
+    }
+
+    fun missingNames(granted: Set<String>): List<String> = buildList {
+        if (SLEEP_PERMISSION !in granted) add("Schlafphasen")
+        if (HEART_RATE_PERMISSION !in granted) add("Puls")
+        if (OXYGEN_PERMISSION !in granted) add("SpO₂")
+        if (RESPIRATORY_PERMISSION !in granted) add("Atemrate")
+    }
+
+    /** Granted subset of [permissions]; empty when nothing is allowed or readable. */
+    suspend fun grantedPermissions(context: Context): Set<String> {
+        val c = clientOrNull(context) ?: return emptySet()
+        return try {
+            c.permissionController.getGrantedPermissions().intersect(permissions)
+        } catch (_: Throwable) {
+            emptySet()
+        }
     }
 
     fun stageLabel(stage: Int): String = when (stage) {
@@ -122,12 +129,7 @@ object HealthReader {
         }
         // Each record type is granted separately: read what is allowed instead of nothing.
         if (granted.none { it in permissions }) return HealthNight(available = true, granted = false)
-        val missing = buildList {
-            if (SLEEP_PERMISSION !in granted) add("Schlafphasen")
-            if (HEART_RATE_PERMISSION !in granted) add("Puls")
-            if (OXYGEN_PERMISSION !in granted) add("SpO₂")
-            if (RESPIRATORY_PERMISSION !in granted) add("Atemrate")
-        }
+        val missing = missingNames(granted)
 
         val filter = TimeRangeFilter.between(
             Instant.ofEpochMilli(startMs - 60 * 60 * 1000L),

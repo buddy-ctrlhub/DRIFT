@@ -72,7 +72,7 @@ class AlarmReceiver : BroadcastReceiver() {
         AlarmController.startRinging(context, reason, alarmId)
         // Record the ring so a later re-arm (edit, another alarm) skips this window
         // instead of ringing it again - or pushing it to tomorrow.
-        if (alarmId != null) AlarmScheduler.markRang(alarmId)
+        if (alarmId != null) AlarmScheduler.markRang(context, alarmId)
         scheduleNextBlocking(context, skipAlarmId = alarmId)
     }
 

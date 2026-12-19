@@ -49,6 +49,7 @@ class RecordingService : Service() {
 
     private fun startRecording() {
         if (recordJob != null) return
+        storageWarned = false
         ensureChannel()
         startForeground(NOTIF_ID, buildNotification())
 
@@ -104,7 +105,9 @@ class RecordingService : Service() {
                             try {
                                 feedPcm(buf.copyOf(n).toList())
                             } catch (_: Throwable) {
-                                // keep recording loop alive; core decides
+                                // The core reports storage errors once; warn instead of
+                                // recording into nothing, and keep the loop alive.
+                                warnStorage()
                             }
                         }
                     }
@@ -171,7 +174,7 @@ class RecordingService : Service() {
         }
     }
 
-    private fun buildNotification(): Notification {
+    private fun buildNotification(text: String = getString(R.string.recording_hint)): Notification {
         val openIntent = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -183,13 +186,25 @@ class RecordingService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentTitle(getString(R.string.notif_recording))
-            .setContentText(getString(R.string.recording_hint))
+            .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openIntent)
             .addAction(0, getString(R.string.notif_action_stop), stopIntent)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
+    }
+
+    @Volatile private var storageWarned = false
+
+    private fun warnStorage() {
+        if (storageWarned) return
+        storageWarned = true
+        try {
+            val mgr = getSystemService(NotificationManager::class.java)
+            mgr.notify(NOTIF_ID, buildNotification("Speicher voll – neue Ereignisse werden ohne Clip gespeichert. Bitte Platz schaffen."))
+        } catch (_: Throwable) {
+        }
     }
 
     companion object {
