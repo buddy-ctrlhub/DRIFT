@@ -741,6 +741,8 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -763,6 +765,8 @@ internal interface UniffiLib : Library {
     fun uniffi_drift_core_fn_func_delete_session(`sessionId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     fun uniffi_drift_core_fn_func_drift_init(`dataDir`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_drift_core_fn_func_drift_init_worker(`dataDir`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     fun uniffi_drift_core_fn_func_enforce_retention(`keepDays`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
@@ -906,6 +910,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_drift_core_checksum_func_drift_init(
     ): Short
+    fun uniffi_drift_core_checksum_func_drift_init_worker(
+    ): Short
     fun uniffi_drift_core_checksum_func_enforce_retention(
     ): Short
     fun uniffi_drift_core_checksum_func_feed_pcm(
@@ -955,6 +961,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_drift_core_checksum_func_drift_init() != 40247.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_drift_core_checksum_func_drift_init_worker() != 19907.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_drift_core_checksum_func_enforce_retention() != 56401.toShort()) {
@@ -1829,6 +1838,19 @@ public object FfiConverterSequenceTypeSessionRow: FfiConverterRustBuffer<List<Se
         = 
     uniffiRustCallWithError(DriftException) { _status ->
     UniffiLib.INSTANCE.uniffi_drift_core_fn_func_drift_init(
+        FfiConverterString.lower(`dataDir`),_status)
+}
+    
+    
+
+        /**
+         * Worker-process init (:whisper): opens the shared DB without marking a live
+         * recording as interrupted.
+         */
+    @Throws(DriftException::class) fun `driftInitWorker`(`dataDir`: kotlin.String)
+        = 
+    uniffiRustCallWithError(DriftException) { _status ->
+    UniffiLib.INSTANCE.uniffi_drift_core_fn_func_drift_init_worker(
         FfiConverterString.lower(`dataDir`),_status)
 }
     

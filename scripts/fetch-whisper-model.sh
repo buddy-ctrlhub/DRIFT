@@ -32,4 +32,7 @@ if [ "$ACTUAL" != "$SHA256" ]; then
   echo "ERROR: SHA-256 mismatch for $FILE (got $ACTUAL, want $SHA256) – file deleted." >&2
   exit 1
 fi
+# Keep the verified file so the next build does not download it again.
+mkdir -p "$HOME/.drift-tc"
+cp -f "$DEST/$FILE" "$CACHED"
 ls -lh "$DEST/$FILE"

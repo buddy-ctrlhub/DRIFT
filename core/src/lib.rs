@@ -14,6 +14,13 @@ pub fn drift_init(data_dir: String) -> Result<(), DriftError> {
     session::drift_init(data_dir)
 }
 
+/// Worker-process init (:whisper): opens the shared DB without marking a live
+/// recording as interrupted.
+#[uniffi::export]
+pub fn drift_init_worker(data_dir: String) -> Result<(), DriftError> {
+    session::drift_init_worker(data_dir)
+}
+
 #[uniffi::export]
 pub fn start_session() -> Result<String, DriftError> {
     session::start_session()

@@ -32,6 +32,16 @@ fn with_state<T>(f: impl FnOnce(&mut EngineState) -> Result<T, DriftError>) -> R
 }
 
 pub fn drift_init(data_dir: String) -> Result<(), DriftError> {
+    init_impl(data_dir, true)
+}
+
+/// Entry point for worker processes (:whisper): they share the DB but must not
+/// repair sessions, or a live recording would be marked interrupted.
+pub fn drift_init_worker(data_dir: String) -> Result<(), DriftError> {
+    init_impl(data_dir, false)
+}
+
+fn init_impl(data_dir: String, recover: bool) -> Result<(), DriftError> {
     let dir = PathBuf::from(&data_dir);
     std::fs::create_dir_all(&dir)?;
     std::fs::create_dir_all(dir.join("clips"))?;
@@ -42,13 +52,16 @@ pub fn drift_init(data_dir: String) -> Result<(), DriftError> {
     let conn = db::open(&dir.join("drift.db"))?;
     // A session still marked 'recording' at process start was interrupted by a
     // kill; mark it honestly instead of showing it as an active recording. Its
-    // last event end is a real upper bound for the end time.
-    let _ = conn.execute(
-        "UPDATE session SET status='interrupted', ended_at_ms = CASE WHEN ended_at_ms > 0 THEN ended_at_ms
-            ELSE COALESCE((SELECT MAX(t_end_ms) FROM event WHERE session_id = session.id), started_at_ms) END
-         WHERE status='recording'",
-        [],
-    );
+    // last event end is a real upper bound for the end time. Workers skip this:
+    // the recording may still be running in the main process.
+    if recover {
+        let _ = conn.execute(
+            "UPDATE session SET status='interrupted', ended_at_ms = CASE WHEN ended_at_ms > 0 THEN ended_at_ms
+                ELSE COALESCE((SELECT MAX(t_end_ms) FROM event WHERE session_id = session.id), started_at_ms) END
+             WHERE status='recording'",
+            [],
+        );
+    }
     *g = Some(EngineState {
         data_dir: dir,
         conn,
@@ -458,6 +471,18 @@ mod tests {
         assert_eq!(row.status, "interrupted");
         assert_eq!(row.ended_at_ms, last_end);
         assert!(row.ended_at_ms > row.started_at_ms);
+    }
+
+    #[test]
+    fn worker_init_does_not_touch_a_running_session() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = fresh_state();
+        let id = start_session().unwrap();
+        // Simulate the :whisper process opening the same database.
+        *STATE.lock().unwrap() = None;
+        drift_init_worker(dir.path().to_string_lossy().into()).unwrap();
+        let row = list_sessions().unwrap().into_iter().find(|r| r.id == id).unwrap();
+        assert_eq!(row.status, "recording");
     }
 
     #[test]

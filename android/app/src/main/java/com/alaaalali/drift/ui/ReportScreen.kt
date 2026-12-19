@@ -516,6 +516,14 @@ private fun HealthSection(health: HealthNight?, loading: Boolean, onRequestHealt
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftTextMuted,
                 )
+                if (h.missing.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Nicht erlaubt: ${h.missing.joinToString(", ")} – in Health Connect freigeben, um sie hier zu sehen.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = DriftTextMuted,
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Hinweis: Health-Connect-Daten sind keine medizinische Diagnose.",

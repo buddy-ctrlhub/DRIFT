@@ -174,7 +174,7 @@ object AlarmController {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val notif = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_drift)
                 .setContentTitle("DRIFT – Wecker")
                 .setContentText(reason)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)

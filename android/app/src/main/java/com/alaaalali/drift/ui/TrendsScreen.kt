@@ -216,7 +216,11 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
                     )
                 } else {
                     Text(
-                        "Aufnahme nicht abgeschlossen · ${night.snoreCount}× Schnarchen · ${night.speechCount}× Sprechen",
+                        if (night.status == "recording") {
+                            "Aufnahme läuft · ${night.snoreCount}× Schnarchen · ${night.speechCount}× Sprechen"
+                        } else {
+                            "Aufnahme nicht abgeschlossen · ${night.snoreCount}× Schnarchen · ${night.speechCount}× Sprechen"
+                        },
                         style = MonoMicro,
                         color = DriftTextMuted,
                     )

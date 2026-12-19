@@ -22,6 +22,8 @@ data class HealthNight(
     val spo2: Double? = null,
     val respiratoryRate: Double? = null,
     val source: String? = null,
+    /** Record types the user did not allow, by German name. */
+    val missing: List<String> = emptyList(),
 )
 
 data class SleepStageNow(val stage: String, val endMs: Long, val ageMinutes: Long)
@@ -44,13 +46,16 @@ object HealthReader {
     const val STAGE_REM = 6
 
     private val SLEEP_PERMISSION: String get() = HealthPermission.getReadPermission(SleepSessionRecord::class)
+    private val HEART_RATE_PERMISSION: String get() = HealthPermission.getReadPermission(HeartRateRecord::class)
+    private val OXYGEN_PERMISSION: String get() = HealthPermission.getReadPermission(OxygenSaturationRecord::class)
+    private val RESPIRATORY_PERMISSION: String get() = HealthPermission.getReadPermission(RespiratoryRateRecord::class)
 
     val permissions: Set<String>
         get() = setOf(
             SLEEP_PERMISSION,
-            HealthPermission.getReadPermission(HeartRateRecord::class),
-            HealthPermission.getReadPermission(OxygenSaturationRecord::class),
-            HealthPermission.getReadPermission(RespiratoryRateRecord::class),
+            HEART_RATE_PERMISSION,
+            OXYGEN_PERMISSION,
+            RESPIRATORY_PERMISSION,
         )
 
     fun sdkStatus(context: Context): Int = try {
@@ -74,9 +79,14 @@ object HealthReader {
         false
     }
 
+    /** Any record type readable: the system dialog grants each type separately. */
     suspend fun hasPermissions(context: Context): Boolean {
         val c = clientOrNull(context) ?: return false
-        return grantedAll(c, permissions)
+        return try {
+            c.permissionController.getGrantedPermissions().any { it in permissions }
+        } catch (_: Throwable) {
+            false
+        }
     }
 
     /** Smart wake only needs sleep stages; the vitals are report-only. */
@@ -106,11 +116,18 @@ object HealthReader {
         if (!available(context)) return HealthNight(available = false, granted = false)
         val c = clientOrNull(context) ?: return HealthNight(available = false, granted = false)
         val granted = try {
-            c.permissionController.getGrantedPermissions().containsAll(permissions)
+            c.permissionController.getGrantedPermissions()
         } catch (_: Throwable) {
-            false
+            emptySet()
         }
-        if (!granted) return HealthNight(available = true, granted = false)
+        // Each record type is granted separately: read what is allowed instead of nothing.
+        if (granted.none { it in permissions }) return HealthNight(available = true, granted = false)
+        val missing = buildList {
+            if (SLEEP_PERMISSION !in granted) add("Schlafphasen")
+            if (HEART_RATE_PERMISSION !in granted) add("Puls")
+            if (OXYGEN_PERMISSION !in granted) add("SpO₂")
+            if (RESPIRATORY_PERMISSION !in granted) add("Atemrate")
+        }
 
         val filter = TimeRangeFilter.between(
             Instant.ofEpochMilli(startMs - 60 * 60 * 1000L),
@@ -159,6 +176,7 @@ object HealthReader {
             spo2 = spo2,
             respiratoryRate = resp,
             source = source,
+            missing = missing,
         )
     }
 

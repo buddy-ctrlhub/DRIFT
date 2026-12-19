@@ -10,7 +10,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import uniffi.drift_core.driftInit
+import uniffi.drift_core.driftInitWorker
 import uniffi.drift_core.transcribeEvent
 import java.io.File
 
@@ -52,7 +52,8 @@ class WhisperService : Service() {
 
     private fun transcribeAll(eventIds: List<String>) {
         val initError: String? = try {
-            driftInit(File(filesDir, "drift").absolutePath)
+            // Worker init: never repair sessions here, a live recording may be running.
+            driftInitWorker(File(filesDir, "drift").absolutePath)
             null
         } catch (e: Throwable) {
             e.message ?: "Init fehlgeschlagen"
