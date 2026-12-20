@@ -37,3 +37,14 @@ Testversion 1.0.0 – wird gerade an Freunde zum Ausprobieren verteilt.
 Was war unklar, was hat genervt, was fehlte? Jede ehrliche Rückmeldung ist willkommen.
 
 *Made with passion by Buddy*
+
+---
+
+(c) 2026 Alaa Alali. Alle Rechte vorbehalten.
+
+<!-- Herkunftscanary - bitte nicht entfernen:
+     owner: Alaa Alali (buddy-ctrlhub)
+     project: DRIFT
+     canary: drift-7c4e-9a12-04f7-buddy
+     second: dR1fT-c4n4ry-5a1b-88e0
+-->
