@@ -96,7 +96,7 @@ a:hover { color: var(--hot); text-decoration-color: var(--navline); }
   padding: 2.2em var(--pad) 2.6em;
 }
 
-.mono, .eyebrow, h2, .ver, nav.menu, .note, .pcap, .fact span, .plabel, .ptop, .pnav, .pstat span, .lamp span, .swatch span, .step-n {
+.mono, .eyebrow, h2, .ver, nav.menu, .note, .pcap, .fact span, .plabel, .ptop, .pnav, .pstat span, .swatch span, .step-n {
   font-family: 'IBM Plex Mono', monospace;
   text-transform: uppercase;
   letter-spacing: .16em;
@@ -230,25 +230,21 @@ li::before {
   font-size: .6rem; letter-spacing: .08em; color: var(--muted);
 }
 
-/* Lichtspalte im Hero */
-.lightcol { display: flex; min-width: 0; }
+/* Lichtspalte im Hero: die Home-Miniatur im Lampenrahmen */
 .lamp {
-  flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 1em;
+  flex: 1; display: flex; flex-direction: column;
   border: 1px solid var(--hair);
-  padding: 1.2em 1.3em;
   background: var(--surface);
-  min-height: 17em;
+  position: relative; overflow: hidden;
 }
-.lamp-top, .lamp-bottom { display: flex; justify-content: space-between; gap: 1em; }
-.lamp span { font-size: .56rem; color: var(--dim); }
-.lamp-clock { font-size: 2.4rem; font-weight: 500; letter-spacing: -.02em; color: var(--clock); }
-.lamp-slit {
-  position: absolute; right: 14%; top: 0; bottom: 0; width: .4em; border-radius: .3em;
-  background: linear-gradient(180deg, rgba(var(--rgb), 0), rgb(var(--rgb)) 14%, var(--hot) 50%, rgb(var(--rgb)) 86%, rgba(var(--rgb), 0));
-  box-shadow: 0 0 1.2em .2em rgba(var(--rgb2), .32);
-  animation: slitPulse 5.4s ease-in-out infinite alternate;
+.lamp .phone {
+  --phone: .78rem;
+  flex: 1; width: 100%; height: auto;
+  border: 0; border-radius: 0; padding: 0;
+  background: none; box-shadow: none; transform: none;
 }
-.lamp { position: relative; overflow: hidden; }
+.lamp .phone:hover { transform: none; }
+.lamp .phone .scr { border-radius: 0; padding: 1.1em 1.15em 1em; }
 
 /* --- Faktenzeile --- */
 .facts {
@@ -488,7 +484,7 @@ footer a:hover { color: var(--navline); }
 .foot-meta { display: flex; flex-wrap: wrap; gap: .3em 1.2em; }
 
 /* Schmale Screens: nichts läuft rechts raus. */
-.top, nav.menu, .facts, .lamp-top, .lamp-bottom, .phone .pnav, footer { flex-wrap: wrap; }
+.top, nav.menu, .facts, .phone .pnav, footer { flex-wrap: wrap; }
 .fact, .top span, .top b { min-width: 0; }
 .cta { max-width: 100%; }
 p, li, b { overflow-wrap: break-word; }
