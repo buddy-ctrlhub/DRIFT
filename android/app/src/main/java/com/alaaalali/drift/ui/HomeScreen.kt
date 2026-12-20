@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -421,9 +423,16 @@ private fun SpaltAmbient(palette: SpaltPalette, breath: Float) {
     )
 }
 
-/** Leuchtender Rahmen um die ganze App, ruhig atmend, ohne Interaktion. */
+/** Leuchtender Rahmen um die ganze App: atmende Basis, weiche Aurora-Ebene und ein wandernder Impuls. */
 @Composable
 private fun SpaltLight(palette: SpaltPalette, breath: Float) {
+    // Eine Umdrehung in 8 s, linear; die System-Dauer-Skala (Reduced Motion) greift automatisch.
+    val sweep by rememberInfiniteTransition(label = "sweep").animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(8000, easing = LinearEasing), RepeatMode.Restart),
+        label = "sweepDeg",
+    )
     Box(
         Modifier
             .fillMaxSize()
@@ -453,6 +462,28 @@ private fun SpaltLight(palette: SpaltPalette, breath: Float) {
                     alpha = alpha,
                     style = Stroke(width = 1.25.dp.toPx()),
                 )
+                // Aurora: breite, sehr weiche Ebene davor, die ruhig mitatmet.
+                drawRoundRect(
+                    color = palette.rgb3.copy(alpha = 0.10f + 0.08f * breath),
+                    topLeft = topLeft,
+                    size = frame,
+                    cornerRadius = radius,
+                    style = Stroke(width = 5.dp.toPx()),
+                )
+                // Leuchtfeuer: ein heller Bogen wandert langsam um die Kante.
+                val center = Offset(size.width / 2, size.height / 2)
+                rotate(sweep, center) {
+                    drawRoundRect(
+                        brush = Brush.sweepGradient(
+                            listOf(Color.Transparent, palette.hot.copy(alpha = 0.65f), Color.Transparent),
+                            center,
+                        ),
+                        topLeft = topLeft,
+                        size = frame,
+                        cornerRadius = radius,
+                        style = Stroke(width = 1.75.dp.toPx()),
+                    )
+                }
             }
     )
 }
