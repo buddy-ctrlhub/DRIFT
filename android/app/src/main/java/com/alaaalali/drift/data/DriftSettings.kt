@@ -26,6 +26,7 @@ object DriftStore {
     const val KEY_ALARM_START = "alarm_start_min"
     const val KEY_ALARM_LATEST = "alarm_latest_min"
     const val KEY_ALARM_SMART = "alarm_smart"
+    const val KEY_WHISPER_LANG = "whisper_lang"
     const val DEFAULT_RETENTION_DAYS = 14
 
     fun dataDir(context: Context) = java.io.File(context.filesDir, "drift").absolutePath
@@ -60,6 +61,13 @@ object DriftStore {
 
     fun setRetentionDays(context: Context, days: Int) {
         set(context, KEY_RETENTION_DAYS, days.coerceIn(1, 365).toString())
+    }
+
+    /** "" means whisper detects the language itself; nothing stored follows the phone language. */
+    fun whisperLang(context: Context): String = WhisperLanguages.normalize(get(context, KEY_WHISPER_LANG))
+
+    fun setWhisperLang(context: Context, code: String) {
+        set(context, KEY_WHISPER_LANG, code)
     }
 
     fun alarmConfig(context: Context): AlarmConfig {

@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
+import com.alaaalali.drift.DriftApp
 import com.alaaalali.drift.MainActivity
 import com.alaaalali.drift.R
 import kotlinx.coroutines.CoroutineScope
@@ -118,7 +119,11 @@ class RecordingService : Service() {
 
     private fun stopRecording() {
         scope.launch {
-            try { stopSession() } catch (_: Throwable) {}
+            val sessionId = try { stopSession().sessionId } catch (_: Throwable) { null }
+            val repo = (application as DriftApp).repo
+            repo.refreshAsync()
+            // Same as the in-app stop: transcribe right away instead of waiting for the report.
+            if (sessionId != null) repo.transcribeMissing(sessionId)
             cleanup()
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()

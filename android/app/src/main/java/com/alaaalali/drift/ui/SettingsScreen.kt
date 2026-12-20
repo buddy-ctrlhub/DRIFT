@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.PowerManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -42,6 +45,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.alaaalali.drift.BuildConfig
 import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
+import com.alaaalali.drift.data.WhisperLanguages
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftBg
@@ -50,7 +54,9 @@ import com.alaaalali.drift.ui.theme.DriftSurface
 import com.alaaalali.drift.ui.theme.DriftSurface2
 import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val RETENTION_PRESETS = listOf(7, 14, 30, 90)
 
@@ -81,6 +87,11 @@ fun SettingsScreen(
     }
 
     var retention by remember { mutableStateOf(DriftStore.retentionDays(ctx)) }
+    var whisperLang by remember { mutableStateOf(WhisperLanguages.systemDefault()) }
+    LaunchedEffect(Unit) {
+        // The store is SQLite shared with :whisper - read it off the UI thread.
+        withContext(Dispatchers.IO) { whisperLang = DriftStore.whisperLang(ctx) }
+    }
     var cleanupMsg by remember { mutableStateOf<String?>(null) }
     var cleanupBusy by remember { mutableStateOf(false) }
     var showDeleteAll by remember { mutableStateOf(false) }
@@ -254,10 +265,41 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Whisper base (q5_1, ca. 60 MB), Deutsch zuerst, läuft nur auf Sprach-Clips direkt auf dem Gerät. Das Modell ist austauschbar (${DriftRepository.MODEL_FILE}); Transkripte sind Best-Effort und werden bei Unsicherheit als „unklar“ angezeigt.",
+                    "Whisper small (q5_1, ca. 190 MB), läuft nur auf Sprach-Clips direkt auf dem Gerät. Das Modell ist austauschbar (${DriftRepository.MODEL_FILE}); Transkripte sind Best-Effort und werden bei Unsicherheit als „unklar“ angezeigt.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftTextMuted,
                 )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    "Transkriptions-Sprache",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = DriftText,
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    for (l in WhisperLanguages.all) {
+                        val chosen = whisperLang == l.code
+                        Surface(
+                            onClick = {
+                                whisperLang = l.code
+                                scope.launch(Dispatchers.IO) { DriftStore.setWhisperLang(ctx, l.code) }
+                            },
+                            color = if (chosen) DriftAccent else DriftSurface2,
+                            shape = RoundedCornerShape(14.dp),
+                            border = if (chosen) BorderStroke(2.dp, DriftBg) else null,
+                        ) {
+                            Text(
+                                stringResource(l.nameRes),
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (chosen) DriftBg else DriftText,
+                            )
+                        }
+                    }
+                }
             }
         }
 

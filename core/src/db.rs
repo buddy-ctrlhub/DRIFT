@@ -10,7 +10,9 @@ pub struct EventInfo {
 pub fn open(path: &Path) -> Result<Connection, rusqlite::Error> {
     let conn = Connection::open(path)?;
     conn.execute_batch(
-        "PRAGMA journal_mode=WAL;
+        // App and :whisper process share this DB; wait instead of losing a write on busy.
+        "PRAGMA busy_timeout=5000;
+         PRAGMA journal_mode=WAL;
          CREATE TABLE IF NOT EXISTS session (
             id TEXT PRIMARY KEY,
             started_at_ms INTEGER NOT NULL,

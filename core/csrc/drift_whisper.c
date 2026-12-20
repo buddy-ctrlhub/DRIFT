@@ -24,12 +24,18 @@ int dw_open(const char *model_path) {
 }
 
 int dw_transcribe(const float *samples, int n_samples, char *out_text, int out_cap,
-                  float *out_conf, int *out_lang_id) {
+                  float *out_conf, int *out_lang_id, const char *language) {
     if (!g_ctx || !samples || n_samples <= 0 || !out_text || out_cap <= 0) return -1;
     out_text[0] = 0;
     struct whisper_full_params p = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
     p.n_threads = 4;
-    p.language = "de"; // DE-first; clips in other languages are still best effort
+    if (language && language[0]) {
+        p.language = language;
+    } else {
+        // "" from the settings means auto-detect. language = NULL detects first and
+        // then transcribes; detect_language = true would return right after detecting.
+        p.language = NULL;
+    }
     p.translate = false;
     p.no_context = true;
     p.no_timestamps = true;

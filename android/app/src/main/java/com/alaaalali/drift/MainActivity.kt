@@ -58,11 +58,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val repo = DriftRepository(applicationContext)
+        val repo = (application as DriftApp).repo
 
         setContent {
             DriftTheme {
-                DriftApp(repo)
+                DriftRoot(repo)
             }
         }
     }
@@ -80,7 +80,7 @@ private fun alarmSummary(ctx: Context): String {
 }
 
 @Composable
-private fun DriftApp(repo: DriftRepository) {
+private fun DriftRoot(repo: DriftRepository) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by repo.state.collectAsStateWithLifecycle()

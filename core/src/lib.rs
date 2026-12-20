@@ -15,6 +15,11 @@ pub fn drift_init(data_dir: String) -> Result<(), DriftError> {
 }
 
 #[uniffi::export]
+pub fn drift_init_worker(data_dir: String) -> Result<(), DriftError> {
+    session::drift_init_worker(data_dir)
+}
+
+#[uniffi::export]
 pub fn start_session() -> Result<String, DriftError> {
     session::start_session()
 }

@@ -574,7 +574,7 @@ private fun EventCard(
                 val preview = when {
                     ev.transcriptStatus == "ok" && !ev.transcriptText.isNullOrBlank() -> "„${ev.transcriptText}“"
                     ev.transcriptStatus == "unclear" -> "Transkript unklar"
-                    else -> "Transkript wird erstellt …"
+                    else -> "Noch kein Transkript"
                 }
                 Text(
                     preview,
@@ -635,11 +635,9 @@ private fun EventCard(
                             }
                         }
                         else -> {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                CircularProgressIndicator(color = DriftAccent, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text("Transkript wird erstellt …", style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
-                            }
+                            // No status yet: the :whisper process may have died (native crash)
+                            // or never ran, so claim nothing instead of showing progress.
+                            Text("Noch kein Transkript.", style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
                             TextButton(onClick = onRetryTranscribe, contentPadding = PaddingValues(horizontal = 4.dp)) {
                                 Text("Jetzt transkribieren", color = DriftAccent, style = MaterialTheme.typography.labelLarge)
                             }

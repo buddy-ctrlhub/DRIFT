@@ -14,7 +14,7 @@ export PATH="/bin:C:\Users\Alaa/.cargo/bin:"
 bash scripts/build-android.sh
 ``
 
-uild-android.sh baut bei Bedarf den whisper.cpp-Android-Shim (scripts/build-whisper.sh) und lädt das lokale Whisper-Modell (scripts/fetch-whisper-model.sh, ggml-base-q5_1.bin, nicht committed) nach ndroid/app/src/main/assets/models/.
+uild-android.sh baut bei Bedarf den whisper.cpp-Android-Shim (scripts/build-whisper.sh) und lädt das lokale Whisper-Modell (scripts/fetch-whisper-model.sh, ggml-small-q5_1.bin, nicht committed) nach ndroid/app/src/main/assets/models/.
 
 ## Hinweise
 

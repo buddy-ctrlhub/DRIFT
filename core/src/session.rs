@@ -29,6 +29,16 @@ fn with_state<T>(f: impl FnOnce(&mut EngineState) -> Result<T, DriftError>) -> R
 }
 
 pub fn drift_init(data_dir: String) -> Result<(), DriftError> {
+    init_impl(data_dir, true)
+}
+
+/// Entry point for worker processes (:whisper): they share the DB but must not
+/// repair sessions, or a live recording would be marked interrupted.
+pub fn drift_init_worker(data_dir: String) -> Result<(), DriftError> {
+    init_impl(data_dir, false)
+}
+
+fn init_impl(data_dir: String, recover: bool) -> Result<(), DriftError> {
     let dir = PathBuf::from(&data_dir);
     std::fs::create_dir_all(&dir)?;
     std::fs::create_dir_all(dir.join("clips"))?;
@@ -39,10 +49,13 @@ pub fn drift_init(data_dir: String) -> Result<(), DriftError> {
     let conn = db::open(&dir.join("drift.db"))?;
     // A session still marked 'recording' at process start was interrupted by a
     // kill; mark it honestly instead of showing it as an active recording.
-    let _ = conn.execute(
-        "UPDATE session SET status='interrupted', ended_at_ms = CASE WHEN ended_at_ms > 0 THEN ended_at_ms ELSE started_at_ms END WHERE status='recording'",
-        [],
-    );
+    // Workers skip this: the recording may still be running in the main process.
+    if recover {
+        let _ = conn.execute(
+            "UPDATE session SET status='interrupted', ended_at_ms = CASE WHEN ended_at_ms > 0 THEN ended_at_ms ELSE started_at_ms END WHERE status='recording'",
+            [],
+        );
+    }
     *g = Some(EngineState {
         data_dir: dir,
         conn,
@@ -184,10 +197,10 @@ pub fn list_events(session_id: String) -> Result<Vec<EventRow>, DriftError> {
     with_state(|st| Ok(db::list_events(&st.conn, &session_id)?))
 }
 
-/// Transcribes one speech clip on-device (whisper.cpp, DE-first). Long clips run
-/// without holding the engine lock so recording could continue meanwhile.
+/// Transcribes one speech clip on-device (whisper.cpp, language from settings). Long
+/// clips run without holding the engine lock so recording could continue meanwhile.
 pub fn transcribe_event(event_id: String) -> Result<(), DriftError> {
-    let (clip, data_dir) = with_state(|st| {
+    let (clip, data_dir, language) = with_state(|st| {
         let info = db::get_event_info(&st.conn, &event_id)?
             .ok_or_else(|| DriftError::NotFound { msg: "Ereignis nicht gefunden".into() })?;
         if info.event_type == "snore" || info.event_type == "noise" {
@@ -196,7 +209,8 @@ pub fn transcribe_event(event_id: String) -> Result<(), DriftError> {
         if info.clip_path.is_empty() {
             return Err(DriftError::NotFound { msg: "Clip fehlt".into() });
         }
-        Ok((info.clip_path, st.data_dir.clone()))
+        let language = crate::transcribe::language_or_default(db::get_setting(&st.conn, "whisper_lang")?);
+        Ok((info.clip_path, st.data_dir.clone(), language))
     })?;
     let model = data_dir.join("models").join(crate::transcribe::MODEL_FILE_NAME);
     // Honest failure: an attempted but impossible transcription is stored as
@@ -204,7 +218,7 @@ pub fn transcribe_event(event_id: String) -> Result<(), DriftError> {
     let res = if !model.exists() {
         Err("Sprachmodell fehlt auf dem Gerät".to_string())
     } else {
-        crate::transcribe::transcribe_wav(&model, std::path::Path::new(&clip))
+        crate::transcribe::transcribe_wav(&model, std::path::Path::new(&clip), &language)
     };
     match res {
         Ok(t) => {
@@ -331,6 +345,18 @@ mod tests {
         let overviews = list_session_overviews().unwrap();
         assert_eq!(overviews[0].snore_count as usize, events.len());
         assert!(overviews[0].snore_ms > 0);
+    }
+
+    #[test]
+    fn worker_init_does_not_touch_a_running_session() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = fresh_state();
+        let id = start_session().unwrap();
+        // Simulate the :whisper process opening the same database.
+        *STATE.lock().unwrap() = None;
+        drift_init_worker(dir.path().to_string_lossy().into()).unwrap();
+        let row = list_sessions().unwrap().into_iter().find(|r| r.id == id).unwrap();
+        assert_eq!(row.status, "recording");
     }
 
     #[test]
