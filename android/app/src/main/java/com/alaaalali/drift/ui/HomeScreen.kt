@@ -46,6 +46,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -394,14 +395,14 @@ private fun Stat(
     }
 }
 
-/** m1 background + ::before: zwei weiche Radials, die mit der Spalte atmen. */
+/** m1 background + ::before: zwei weiche Radials in der Screen-Mitte, die mit dem Rahmen atmen. */
 @Composable
 private fun SpaltAmbient(palette: SpaltPalette, breath: Float) {
     Box(
         Modifier
             .fillMaxSize()
             .drawBehind {
-                val c = Offset(size.width - 1.92f * EM * density, size.height / 2)
+                val c = Offset(size.width / 2, size.height / 2)
                 drawRect(
                     Brush.radialGradient(
                         listOf(palette.rgb2.copy(alpha = 0.13f), Color.Transparent),
@@ -420,49 +421,37 @@ private fun SpaltAmbient(palette: SpaltPalette, breath: Float) {
     )
 }
 
-/** Die Lichtspalte selbst (2.4em–4.2em wie im CSS), ruhig atmend, ohne Interaktion. */
+/** Leuchtender Rahmen um die ganze App, ruhig atmend, ohne Interaktion. */
 @Composable
 private fun SpaltLight(palette: SpaltPalette, breath: Float) {
     Box(
         Modifier
             .fillMaxSize()
             .drawBehind {
-                val em = EM * density
-                val cx = size.width - 1.92f * em
-                val top = 2.4f * em
-                val bottom = size.height - 4.2f * em
-                val alpha = 0.74f + 0.26f * breath
-                drawRect(
-                    brush = Brush.horizontalGradient(
-                        listOf(Color.Transparent, palette.rgb2.copy(alpha = 0.42f * alpha), Color.Transparent),
-                        startX = cx - 1.5f * em,
-                        endX = cx + 1.5f * em,
-                    ),
-                    topLeft = Offset(cx - 1.5f * em, top),
-                    size = Size(3f * em, bottom - top),
-                )
-                drawRect(
-                    brush = Brush.horizontalGradient(
-                        listOf(Color.Transparent, palette.rgb2.copy(alpha = 0.16f * alpha), Color.Transparent),
-                        startX = cx - 5f * em,
-                        endX = cx + 5f * em,
-                    ),
-                    topLeft = Offset(cx - 5f * em, top),
-                    size = Size(10f * em, bottom - top),
+                val inset = 6.dp.toPx()
+                val topLeft = Offset(inset, inset)
+                val frame = Size(size.width - inset * 2, size.height - inset * 2)
+                val radius = CornerRadius(24.dp.toPx())
+                val alpha = 0.55f + 0.45f * breath
+                // Weicher Glow zuerst, der scharfe Rahmen liegt darüber.
+                drawRoundRect(
+                    color = palette.rgb2.copy(alpha = 0.12f + 0.13f * breath),
+                    topLeft = topLeft,
+                    size = frame,
+                    cornerRadius = radius,
+                    style = Stroke(width = 4.dp.toPx()),
                 )
                 drawRoundRect(
                     brush = Brush.verticalGradient(
-                        0f to palette.rgb.copy(alpha = 0f),
-                        0.16f to palette.rgb,
+                        0f to palette.rgb,
                         0.5f to palette.hot,
-                        0.84f to palette.rgb,
-                        1f to palette.rgb.copy(alpha = 0f),
-                        startY = top,
-                        endY = bottom,
+                        1f to palette.rgb,
                     ),
-                    topLeft = Offset(cx - 0.34f * em / 2, top),
-                    size = Size(0.34f * em, bottom - top),
-                    cornerRadius = CornerRadius(0.34f * em / 2),
+                    topLeft = topLeft,
+                    size = frame,
+                    cornerRadius = radius,
+                    alpha = alpha,
+                    style = Stroke(width = 1.25.dp.toPx()),
                 )
             }
     )
