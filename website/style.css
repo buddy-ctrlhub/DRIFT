@@ -354,8 +354,8 @@ li::before {
 .preview-stage { display: flex; flex-direction: column; align-items: center; gap: 1.1em; min-width: 0; }
 .pcap { font-size: .56rem; letter-spacing: .12em; color: var(--dim); text-align: center; }
 
-/* Bewegte Home als GIF: gleiche Breite wie das Handy-Mock */
-.preview-gif { margin: 0; width: 17.5em; max-width: 100%; }
+/* Bewegte Home als GIF: die einzige App-Vorschau */
+.preview-gif { margin: 0; width: 21em; max-width: 100%; }
 .preview-gif img {
   display: block; width: 100%; height: auto;
   border-radius: 2.4em; border: 1px solid var(--hair-strong);
