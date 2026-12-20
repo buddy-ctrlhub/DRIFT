@@ -41,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,7 +53,6 @@ import com.alaaalali.drift.data.UiNight
 import com.alaaalali.drift.health.HealthNight
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.ui.theme.DriftAccent
-import com.alaaalali.drift.ui.theme.DriftAccentDim
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftDanger
 import com.alaaalali.drift.ui.theme.DriftSnore
@@ -92,6 +93,7 @@ fun ReportScreen(
     var notesError by remember { mutableStateOf<String?>(null) }
     var showDelete by remember { mutableStateOf(false) }
     var actionError by remember { mutableStateOf<String?>(null) }
+    var deleteError by remember { mutableStateOf<String?>(null) }
 
     val listState = rememberLazyListState()
     val player = remember { AudioClipPlayer() }
@@ -186,7 +188,10 @@ fun ReportScreen(
                             onBack()
                         },
                         trailing = {
-                            TextButton(onClick = { showDelete = true }) {
+                            TextButton(
+                                onClick = { showDelete = true },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
                                 Text("Löschen", color = DriftDanger, style = MaterialTheme.typography.labelLarge)
                             }
                         },
@@ -196,6 +201,14 @@ fun ReportScreen(
                         title = "Nacht vom ${fmtDate(n.startedAtMs)}",
                         subtitle = "${fmtTime(n.startedAtMs)} – ${fmtTime(n.endedAtMs)} · ${fmtDurationMs(dur)}",
                     )
+                    if (deleteError != null) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            deleteError.orEmpty(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = DriftDanger,
+                        )
+                    }
                 }
             }
 
@@ -342,7 +355,7 @@ fun ReportScreen(
                             notesSaved = false
                             notesError = null
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Notiz zu dieser Nacht" },
                         minLines = 2,
                         maxLines = 5,
                         placeholder = {
@@ -435,7 +448,7 @@ fun ReportScreen(
                 scope.launch {
                     repo.deleteNight(nightId)
                         .onSuccess { onBack() }
-                        .onFailure { actionError = it.message ?: "Löschen fehlgeschlagen" }
+                        .onFailure { deleteError = it.message ?: "Löschen fehlgeschlagen" }
                 }
             },
             onDismiss = { showDelete = false },
@@ -602,7 +615,7 @@ private fun EventCard(
                                 color = DriftTextMuted,
                             )
                             TextButton(onClick = onRetryTranscribe, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                                Text("Neu transkribieren", color = DriftAccentDim, style = MaterialTheme.typography.labelMedium)
+                                Text("Neu transkribieren", color = DriftAccent, style = MaterialTheme.typography.labelMedium)
                             }
                         }
                         "unclear" -> {

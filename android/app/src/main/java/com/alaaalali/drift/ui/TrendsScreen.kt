@@ -57,8 +57,9 @@ fun TrendsScreen(
     val revision by repo.revision.collectAsStateWithLifecycle()
     var nights by remember { mutableStateOf<List<UiNight>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var retry by remember { mutableStateOf(0) }
 
-    LaunchedEffect(revision) {
+    LaunchedEffect(revision, retry) {
         repo.nightList()
             .onSuccess {
                 nights = it
@@ -98,6 +99,8 @@ fun TrendsScreen(
             item(key = "error") {
                 SectionCard(title = "Fehler") {
                     Text(error.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = DriftDanger)
+                    Spacer(Modifier.height(10.dp))
+                    DriftSecondaryButton("Erneut laden", onClick = { retry++ })
                 }
             }
         } else if (list.isEmpty()) {
@@ -192,13 +195,11 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "${fmtDate(night.startedAtMs)} · ${fmtTime(night.startedAtMs)}–${fmtTime(night.endedAtMs)}",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = DriftText,
-                    )
-                }
+                Text(
+                    "${fmtDate(night.startedAtMs)} · ${fmtTime(night.startedAtMs)}–${fmtTime(night.endedAtMs)}",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = DriftText,
+                )
                 Spacer(Modifier.height(4.dp))
                 if (complete) {
                     Text(

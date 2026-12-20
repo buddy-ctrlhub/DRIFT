@@ -32,6 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -125,6 +127,7 @@ fun AlarmScreen(
                     Switch(
                         checked = cfg.enabled,
                         onCheckedChange = { apply(cfg.copy(enabled = it)) },
+                        modifier = Modifier.semantics { contentDescription = "Wecker aktiv" },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = DriftBg,
                             checkedTrackColor = DriftAccent,
@@ -179,6 +182,7 @@ fun AlarmScreen(
                     Switch(
                         checked = cfg.smart,
                         onCheckedChange = { apply(cfg.copy(smart = it)) },
+                        modifier = Modifier.semantics { contentDescription = "Smart wecken" },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = DriftBg,
                             checkedTrackColor = DriftAccent,

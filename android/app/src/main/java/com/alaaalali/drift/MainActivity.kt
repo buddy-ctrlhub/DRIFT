@@ -163,6 +163,14 @@ private fun DriftApp(repo: DriftRepository) {
 
     BackHandler(enabled = route != "home") { route = "home" }
 
+    fun openLastReport() {
+        val last = (state as? HomeUiState.Ready)?.lastNight
+        if (last != null) {
+            nightId = last.id
+            route = "report"
+        }
+    }
+
     Box(Modifier.fillMaxSize().background(DriftBg).systemBarsPadding()) {
         val s = state
         if (s is HomeUiState.Recording) {
@@ -194,7 +202,7 @@ private fun DriftApp(repo: DriftRepository) {
                             alarmKey = alarmKey,
                             ctx = ctx,
                             onSleepSetup = { route = "sleepSetup" },
-                            onLastReport = {},
+                            onLastReport = { openLastReport() },
                             onTrends = { route = "trends" },
                             onAlarm = { route = "alarm" },
                             onSettings = { route = "settings" },
@@ -242,13 +250,7 @@ private fun DriftApp(repo: DriftRepository) {
                     alarmKey = alarmKey,
                     ctx = ctx,
                     onSleepSetup = { route = "sleepSetup" },
-                    onLastReport = {
-                        val last = (s as? HomeUiState.Ready)?.lastNight
-                        if (last != null) {
-                            nightId = last.id
-                            route = "report"
-                        }
-                    },
+                    onLastReport = { openLastReport() },
                     onTrends = { route = "trends" },
                     onAlarm = { route = "alarm" },
                     onSettings = { route = "settings" },

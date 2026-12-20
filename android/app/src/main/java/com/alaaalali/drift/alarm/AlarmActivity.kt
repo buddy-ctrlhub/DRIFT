@@ -16,13 +16,17 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +42,7 @@ import com.alaaalali.drift.ui.fmtMinuteOfDay
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftSurface
+import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
 import com.alaaalali.drift.ui.theme.DriftTheme
 import kotlinx.coroutines.CoroutineScope
@@ -179,48 +184,51 @@ class AlarmActivity : ComponentActivity() {
 
 @Composable
 private fun AlarmRingScreen(reason: String, latestLabel: String, onSnooze: () -> Unit, onWake: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(DriftBg)
-            .padding(horizontal = 28.dp, vertical = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text("Wecker", style = MaterialTheme.typography.labelLarge, color = DriftAccent)
-        Spacer(Modifier.height(14.dp))
-        Text(
-            "Guten Morgen",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(reason, style = MaterialTheme.typography.bodyLarge, color = DriftTextMuted, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(6.dp))
-        Text("Spätestens-Zeit: $latestLabel", style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
-        Spacer(Modifier.height(56.dp))
-        Button(
-            onClick = onWake,
-            modifier = Modifier.fillMaxWidth().height(68.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = DriftAccent),
+    BoxWithConstraints(Modifier.fillMaxSize().background(DriftBg)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .padding(horizontal = 28.dp, vertical = 48.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
-            Text("Ich bin wach", style = MaterialTheme.typography.titleLarge, color = DriftBg)
+            Text("Wecker", style = MaterialTheme.typography.labelLarge, color = DriftAccent)
+            Spacer(Modifier.height(14.dp))
+            Text(
+                "Guten Morgen",
+                style = MaterialTheme.typography.headlineLarge,
+                color = DriftText,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(reason, style = MaterialTheme.typography.bodyLarge, color = DriftTextMuted, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(6.dp))
+            Text("Spätestens-Zeit: $latestLabel", style = MaterialTheme.typography.labelMedium, color = DriftTextMuted)
+            Spacer(Modifier.height(56.dp))
+            Button(
+                onClick = onWake,
+                modifier = Modifier.fillMaxWidth().height(68.dp),
+                shape = RoundedCornerShape(20.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = DriftAccent),
+            ) {
+                Text("Ich bin wach", style = MaterialTheme.typography.titleLarge, color = DriftBg)
+            }
+            Spacer(Modifier.height(14.dp))
+            OutlinedButton(
+                onClick = onSnooze,
+                modifier = Modifier.fillMaxWidth().height(64.dp),
+                shape = RoundedCornerShape(20.dp),
+            ) {
+                Text("Schlummern · 10 Min", style = MaterialTheme.typography.bodyLarge, color = DriftText)
+            }
+            Spacer(Modifier.height(28.dp))
+            Text(
+                "Alles bleibt auf diesem Gerät.",
+                style = MaterialTheme.typography.labelMedium,
+                color = DriftTextMuted,
+            )
         }
-        Spacer(Modifier.height(14.dp))
-        OutlinedButton(
-            onClick = onSnooze,
-            modifier = Modifier.fillMaxWidth().height(64.dp),
-            shape = RoundedCornerShape(20.dp),
-        ) {
-            Text("Schlummern · 10 Min", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-        }
-        Spacer(Modifier.height(28.dp))
-        Text(
-            "Alles bleibt auf diesem Gerät.",
-            style = MaterialTheme.typography.labelMedium,
-            color = DriftTextMuted,
-        )
     }
 }

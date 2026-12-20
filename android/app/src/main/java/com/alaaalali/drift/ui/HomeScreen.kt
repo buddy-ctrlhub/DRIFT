@@ -3,6 +3,7 @@ package com.alaaalali.drift.ui
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -42,8 +43,8 @@ import androidx.compose.ui.unit.dp
 import com.alaaalali.drift.data.UiNight
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftBg
+import com.alaaalali.drift.ui.theme.DriftDanger
 import com.alaaalali.drift.ui.theme.DriftSurface
-import com.alaaalali.drift.ui.theme.DriftSurface2
 import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
 
@@ -80,7 +81,6 @@ fun HomeScreen(
             text = "DRIFT",
             style = MaterialTheme.typography.labelLarge,
             color = DriftAccent,
-            letterSpacing = MaterialTheme.typography.labelLarge.letterSpacing
         )
         Spacer(Modifier.height(8.dp))
         Text(
@@ -97,13 +97,13 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 color = DriftSurface,
                 shape = RoundedCornerShape(24.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, com.alaaalali.drift.ui.theme.DriftDanger),
+                border = BorderStroke(1.dp, DriftDanger),
             ) {
                 Text(
                     "Fehler: $errorText",
                     modifier = Modifier.padding(14.dp),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = com.alaaalali.drift.ui.theme.DriftDanger,
+                    color = DriftDanger,
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -215,18 +215,16 @@ fun HomeScreen(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onTrends) {
+            TextButton(onClick = onTrends, modifier = Modifier.weight(1f)) {
                 Text("Trends${if (nightsCount > 0) " ($nightsCount)" else ""}", color = DriftAccent, style = MaterialTheme.typography.labelLarge)
             }
-            Box(Modifier.size(4.dp).background(DriftSurface2, CircleShape))
-            TextButton(onClick = onAlarm) {
+            TextButton(onClick = onAlarm, modifier = Modifier.weight(1f)) {
                 Text("Wecker", color = DriftAccent, style = MaterialTheme.typography.labelLarge)
             }
-            Box(Modifier.size(4.dp).background(DriftSurface2, CircleShape))
-            TextButton(onClick = onSettings) {
+            TextButton(onClick = onSettings, modifier = Modifier.weight(1f)) {
                 Text("Einstellungen", color = DriftAccent, style = MaterialTheme.typography.labelLarge)
             }
         }

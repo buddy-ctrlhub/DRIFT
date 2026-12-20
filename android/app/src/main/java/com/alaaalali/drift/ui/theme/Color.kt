@@ -12,7 +12,7 @@ val DriftTextMuted = Color(0xFF93A1B3)
 val DriftDanger = Color(0xFFEF8080)
 
 val DriftSnore = Color(0xFFF0B25E)
-val DriftNoise = Color(0xFF5C6B7B)
+val DriftNoise = Color(0xFF6C7C8E)
 val DriftPhaseLight = Color(0xFF4DD0B8)
 val DriftPhaseDeep = Color(0xFF6E8BEF)
 val DriftPhaseRem = Color(0xFFC79BF2)

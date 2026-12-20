@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -41,7 +44,6 @@ import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.ui.theme.DriftAccent
-import com.alaaalali.drift.ui.theme.DriftAccentDim
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftDanger
 import com.alaaalali.drift.ui.theme.DriftSurface
@@ -176,12 +178,16 @@ fun SettingsScreen(
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (d in RETENTION_PRESETS) {
-                        val selected = retention == d
+                        val chosen = retention == d
                         Surface(
                             onClick = { chooseRetention(d) },
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                            color = if (selected) DriftAccent else DriftSurface2,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .semantics { selected = chosen },
+                            color = if (chosen) DriftAccent else DriftSurface2,
                             shape = RoundedCornerShape(14.dp),
+                            border = if (chosen) BorderStroke(2.dp, DriftBg) else null,
                         ) {
                             Column(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
@@ -191,13 +197,13 @@ fun SettingsScreen(
                                 Text(
                                     "$d",
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = if (selected) DriftBg else DriftText,
+                                    color = if (chosen) DriftBg else DriftText,
                                     textAlign = TextAlign.Center,
                                 )
                                 Text(
                                     "Tage",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = if (selected) DriftBg else DriftTextMuted,
+                                    color = if (chosen) DriftBg else DriftTextMuted,
                                     textAlign = TextAlign.Center,
                                 )
                             }
@@ -239,9 +245,9 @@ fun SettingsScreen(
             SectionCard(title = "Sprachmodell") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Dot(if (modelReady) DriftAccent else DriftDanger, size = 10)
-                    Spacer(Modifier.height(0.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(
-                        if (modelReady) "  Modell bereit · Transkription lokal" else "  Modell fehlt · Transkription nicht verfügbar",
+                        if (modelReady) "Modell bereit · Transkription lokal" else "Modell fehlt · Transkription nicht verfügbar",
                         style = MaterialTheme.typography.titleLarge,
                         color = DriftText,
                     )
@@ -296,7 +302,7 @@ fun SettingsScreen(
                 border = BorderStroke(1.dp, DriftSurface2),
             ) {
                 Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("DRIFT ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge, color = DriftAccentDim)
+                    Text("DRIFT ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge, color = DriftTextMuted)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         "Lokal. Ehrlich. Ruhig. Keine medizinische Diagnose.",
