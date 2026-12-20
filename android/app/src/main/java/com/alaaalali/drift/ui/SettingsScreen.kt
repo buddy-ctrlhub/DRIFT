@@ -446,8 +446,16 @@ fun SettingsScreen(
                     text = "Alle Daten löschen",
                     onClick = { showDeleteAll = true },
                     danger = true,
-                    enabled = !deleteAllBusy,
+                    enabled = !deleteAllBusy && !recording,
                 )
+                if (recording) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Während einer Aufnahme nicht möglich – der Core lehnt das Löschen ab.",
+                        style = MonoMicro,
+                        color = DriftTextMuted,
+                    )
+                }
                 if (deleteError != null) {
                     Spacer(Modifier.height(8.dp))
                     Text(deleteError.orEmpty(), style = MonoMicro, color = DriftDanger)
@@ -476,7 +484,7 @@ fun SettingsScreen(
         }
     }
 
-    if (showDeleteAll) {
+    if (showDeleteAll && !recording) {
         ConfirmDialog(
             title = "Alle Daten löschen?",
             text = "Alles auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",

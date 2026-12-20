@@ -109,8 +109,8 @@ private fun DriftApp(repo: DriftRepository) {
 
     val micPerm = Manifest.permission.RECORD_AUDIO
     val notifPerm = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null
-    var pendingStart by remember { mutableStateOf(false) }
-    var micDenied by remember { mutableStateOf(false) }
+    var pendingStart by rememberSaveable { mutableStateOf(false) }
+    var micDenied by rememberSaveable { mutableStateOf(false) }
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         val micOk = grants[micPerm] == true ||
             ContextCompat.checkSelfPermission(ctx, micPerm) == PackageManager.PERMISSION_GRANTED
