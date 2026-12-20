@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -148,18 +149,46 @@ fun PaneHero(big: String, unit: String, modifier: Modifier = Modifier) {
             color = p.clock,
             maxLines = 1,
         )
-        Spacer(Modifier.width((0.5f * PEM).dp))
-        Text(
-            unit.uppercase(),
-            modifier = Modifier.alignByBaseline(),
-            fontFamily = DriftMono,
-            fontSize = (0.6f * PEM).sp,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = (0.14f * PEM * 0.6f).sp,
-            color = p.sub,
-            maxLines = 1,
-        )
+        if (unit.isNotBlank()) {
+            Spacer(Modifier.width((0.5f * PEM).dp))
+            Text(
+                unit.uppercase(),
+                modifier = Modifier.alignByBaseline(),
+                fontFamily = DriftMono,
+                fontSize = (0.6f * PEM).sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = (0.14f * PEM * 0.6f).sp,
+                color = p.sub,
+                maxLines = 1,
+            )
+        }
     }
+}
+
+/**
+ * .meter: feine Lichtskala aus senkrechten Strichen, rechts ausblendend.
+ * [fraction] hellt nur den Anteil bis zu diesem Wert auf (Event-Intensität),
+ * ohne Angabe bleibt es bei den 62 % aus dem Design.
+ */
+@Composable
+fun PaneMeter(modifier: Modifier = Modifier, fraction: Float? = null) {
+    val p = ActiveSpaltPalette
+    val lit = fraction?.coerceIn(0f, 1f) ?: 0.62f
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height((0.56f * PEM).dp)
+            .drawBehind {
+                val period = 0.4f * PEM * density
+                val stripe = 0.14f * PEM * density
+                var x = 0f
+                while (x < size.width) {
+                    val at = (x + stripe / 2) / size.width
+                    drawRect(p.rgb.copy(alpha = if (at <= lit) 1f else 0.18f), Offset(x, 0f), Size(stripe, size.height))
+                    x += period
+                }
+            }
+    )
 }
 
 @Composable
@@ -496,7 +525,7 @@ fun PaneStepButton(
     }
 }
 
-/** .cta im Pane: Pill aus rgba(rgb,.05) mit Hairline und Lichtpunkt. */
+/** .cta im Pane: Pill aus rgba(rgb,.05) mit Hairline und Lichtpunkt; [filled] als laute Hauptaktion. */
 @Composable
 fun PaneButton(
     text: String,
@@ -506,10 +535,16 @@ fun PaneButton(
     danger: Boolean = false,
     dot: Boolean = true,
     ghost: Boolean = false,
+    filled: Boolean = false,
 ) {
     val p = ActiveSpaltPalette
     val accent = if (danger) DriftDanger else p.rgb
-    val tint = if (danger) DriftDanger else if (ghost) p.muted else p.soft
+    val tint = when {
+        danger -> DriftDanger
+        filled -> p.on
+        ghost -> p.muted
+        else -> p.soft
+    }
     val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
@@ -517,8 +552,12 @@ fun PaneButton(
         interactionSource = interaction,
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).pressScale(interaction),
         shape = RoundedCornerShape(percent = 50),
-        color = if (ghost) Color.Transparent else accent.copy(alpha = 0.05f),
-        border = BorderStroke(
+        color = when {
+            filled -> accent
+            ghost -> Color.Transparent
+            else -> accent.copy(alpha = 0.05f)
+        },
+        border = if (filled) null else BorderStroke(
             1.dp,
             when {
                 !enabled -> accent.copy(alpha = 0.2f)
@@ -533,11 +572,12 @@ fun PaneButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (dot) {
+                val dotColor = if (filled) p.on else accent
                 Box(
                     Modifier
                         .size((0.44f * PEM).dp)
-                        .background(accent, CircleShape)
-                        .drawBehind { drawCircle(accent.copy(alpha = 0.4f), radius = size.minDimension * 1.4f) }
+                        .background(dotColor, CircleShape)
+                        .drawBehind { drawCircle(dotColor.copy(alpha = 0.4f), radius = size.minDimension * 1.4f) }
                 )
                 Spacer(Modifier.width((0.55f * PEM).dp))
             }

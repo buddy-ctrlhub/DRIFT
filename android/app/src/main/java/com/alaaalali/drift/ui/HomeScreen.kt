@@ -152,7 +152,14 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(stringResource(R.string.home_good_night), fontFamily = sans, fontSize = EM.sp, color = palette.kick)
+                Text(
+                    stringResource(R.string.home_good_night).uppercase(),
+                    fontFamily = sans,
+                    fontSize = (0.6f * EM).sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = (0.22f * EM * 0.6f).sp,
+                    color = palette.kick,
+                )
                 Text(
                     clockText,
                     style = DriftDisplay.copy(
@@ -160,6 +167,15 @@ fun HomeScreen(
                         shadow = Shadow(palette.rgb2.copy(alpha = 0.3f), Offset(0f, 0f), 1.1f * EM),
                     ),
                     color = palette.clock,
+                )
+                PaneMeter(Modifier.padding(vertical = (0.5f * EM).dp))
+                Text(
+                    (alarm?.let { stringResource(R.string.home_alarm_window, it.windowMinutes) } ?: stringResource(R.string.home_no_alarm)).uppercase(),
+                    fontFamily = mono,
+                    fontSize = (0.5f * EM).sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = (0.18f * EM * 0.5f).sp,
+                    color = palette.muted,
                 )
                 if (recording) {
                     Text(
@@ -174,14 +190,6 @@ fun HomeScreen(
                     )
                 }
                 VoiceWave(palette = palette, active = recording)
-                Text(
-                    (alarm?.let { stringResource(R.string.home_alarm_window, it.windowMinutes) } ?: stringResource(R.string.home_no_alarm)).uppercase(),
-                    fontFamily = mono,
-                    fontSize = (0.5f * EM).sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = (0.18f * EM * 0.5f).sp,
-                    color = palette.muted,
-                )
                 Spacer(Modifier.height((0.8f * EM).dp))
                 Text(
                     stringResource(R.string.home_tagline),

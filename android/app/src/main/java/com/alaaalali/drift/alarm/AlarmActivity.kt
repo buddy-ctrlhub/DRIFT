@@ -16,23 +16,15 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -41,17 +33,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.alaaalali.drift.R
 import com.alaaalali.drift.data.DriftStore
+import com.alaaalali.drift.ui.PaneButton
+import com.alaaalali.drift.ui.PaneHero
+import com.alaaalali.drift.ui.PaneKicker
+import com.alaaalali.drift.ui.PaneSub
 import com.alaaalali.drift.ui.fmtMinuteOfDay
-import com.alaaalali.drift.ui.theme.DriftAccent
-import com.alaaalali.drift.ui.theme.DriftBg
-import com.alaaalali.drift.ui.theme.DriftText
-import com.alaaalali.drift.ui.theme.DriftTextMuted
+import com.alaaalali.drift.ui.paneBackground
+import com.alaaalali.drift.ui.theme.ActiveSpaltPalette
+import com.alaaalali.drift.ui.theme.DriftMono
 import com.alaaalali.drift.ui.theme.DriftTheme
-import com.alaaalali.drift.ui.theme.MonoLabel
-import com.alaaalali.drift.ui.theme.MonoMicro
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -251,48 +244,29 @@ private fun AlarmRingScreen(reason: String, latestLabel: String, onSnooze: () ->
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DriftBg)
-            .padding(horizontal = 28.dp, vertical = 48.dp)
+            .paneBackground()
+            .padding(horizontal = 24.dp, vertical = 40.dp)
             // Landscape or large fonts must still reach snooze and wake.
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(stringResource(R.string.alarm_ring_label), style = MonoLabel, color = DriftAccent)
-        Spacer(Modifier.height(14.dp))
-        Text(
-            stringResource(R.string.alarm_ring_morning),
-            style = MaterialTheme.typography.headlineLarge.copy(letterSpacing = (-0.04f).em),
-            color = DriftText,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(reason, style = MaterialTheme.typography.bodyLarge, color = DriftTextMuted, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.alarm_ring_latest, latestLabel), style = MonoMicro, color = DriftTextMuted)
-        Spacer(Modifier.height(56.dp))
-        Button(
-            onClick = onWake,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp),
-            shape = RoundedCornerShape(percent = 50),
-            colors = ButtonDefaults.buttonColors(containerColor = DriftAccent),
-        ) {
-            Text(stringResource(R.string.alarm_ring_wake), style = MonoLabel, color = DriftBg)
-        }
-        Spacer(Modifier.height(14.dp))
-        OutlinedButton(
-            onClick = onSnooze,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-            shape = RoundedCornerShape(percent = 50),
-            border = BorderStroke(1.dp, DriftAccent.copy(alpha = 0.24f)),
-        ) {
-            Text(stringResource(R.string.alarm_ring_snooze), style = MonoLabel, color = DriftText)
-        }
-        Spacer(Modifier.height(28.dp))
+        PaneKicker("${stringResource(R.string.alarm_ring_label)} · ${stringResource(R.string.alarm_ring_morning)}")
+        Spacer(Modifier.height(2.dp))
+        PaneHero(latestLabel, "")
+        Spacer(Modifier.height(4.dp))
+        PaneSub(reason, Modifier.fillMaxWidth())
+        Spacer(Modifier.height(40.dp))
+        PaneButton(stringResource(R.string.alarm_ring_wake), onWake, filled = true)
+        Spacer(Modifier.height(10.dp))
+        PaneButton(stringResource(R.string.alarm_ring_snooze), onSnooze, dot = false, ghost = true)
+        Spacer(Modifier.height(24.dp))
         Text(
             stringResource(R.string.alarm_ring_local),
-            style = MonoMicro,
-            color = DriftTextMuted,
+            fontFamily = DriftMono,
+            fontSize = 11.sp,
+            textAlign = TextAlign.Center,
+            color = ActiveSpaltPalette.muted,
         )
     }
 }

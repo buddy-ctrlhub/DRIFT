@@ -24,8 +24,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -42,7 +40,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -62,13 +59,12 @@ import com.alaaalali.drift.data.UiNight
 import com.alaaalali.drift.data.eventLabelRes
 import com.alaaalali.drift.health.HealthNight
 import com.alaaalali.drift.health.HealthReader
+import com.alaaalali.drift.ui.theme.ActiveSpaltPalette
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftAccentDim
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftDanger
 import com.alaaalali.drift.ui.theme.DriftSnore
-import com.alaaalali.drift.ui.theme.DriftSurface
-import com.alaaalali.drift.ui.theme.DriftSurface2
 import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
 import com.alaaalali.drift.ui.theme.MonoLabel
@@ -81,6 +77,9 @@ import java.util.Locale
 
 // LazyColumn slots before the first event card: header, summary, timeline, health.
 private const val EVENT_SLOT_OFFSET = 4
+
+// 1em wie in HomeScreen: die em-Werte aus dem Design bleiben lesbar.
+private const val EM = 16f
 
 @Composable
 fun ReportScreen(
@@ -170,11 +169,11 @@ fun ReportScreen(
                 BackRow(onBack = onBack)
                 Spacer(Modifier.height(24.dp))
                 if (loadError != null) {
-                    DriftScreenTitle(stringResource(R.string.report_not_available))
+                    PaneKicker(stringResource(R.string.report_not_available))
                     Spacer(Modifier.height(8.dp))
-                    Text(loadError.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
+                    PaneSub(loadError.orEmpty())
                     Spacer(Modifier.height(16.dp))
-                    DriftSecondaryButton(stringResource(R.string.common_back), onBack)
+                    PaneButton(stringResource(R.string.common_back), onBack)
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(color = DriftAccent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
@@ -220,10 +219,11 @@ fun ReportScreen(
                         },
                     )
                     Spacer(Modifier.height(4.dp))
-                    DriftScreenTitle(
-                        title = stringResource(R.string.report_title, fmtDate(n.startedAtMs)),
-                        subtitle = stringResource(R.string.report_subtitle, fmtTime(n.startedAtMs), fmtTime(endMs), fmtDurationMs(ctx, dur)),
-                    )
+                    PaneKicker(stringResource(R.string.report_title, fmtDate(n.startedAtMs)))
+                    Spacer(Modifier.height((0.08f * EM).dp))
+                    PaneHero(fmtDurationMs(ctx, dur), "")
+                    Spacer(Modifier.height((0.26f * EM).dp))
+                    PaneSub(stringResource(R.string.report_subtitle, fmtTime(n.startedAtMs), fmtTime(endMs), fmtDurationMs(ctx, dur)))
                 }
             }
 
@@ -395,11 +395,13 @@ fun ReportScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape((0.85f * EM).dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = DriftAccent,
-                            unfocusedBorderColor = DriftAccent.copy(alpha = 0.6f),
+                            unfocusedBorderColor = ActiveSpaltPalette.paneLine2,
                             cursorColor = DriftAccent,
+                            focusedContainerColor = ActiveSpaltPalette.paneSurface,
+                            unfocusedContainerColor = ActiveSpaltPalette.paneSurface,
                         ),
                     )
                     Spacer(Modifier.height(10.dp))
@@ -585,6 +587,7 @@ private fun EventCard(
     onRetryTranscribe: () -> Unit,
 ) {
     val color = eventTypeColor(ev.type)
+    val p = ActiveSpaltPalette
     val expandState = stringResource(if (expanded) R.string.common_expanded else R.string.common_collapsed)
     val chevron by animateFloatAsState(if (expanded) 180f else 0f, tween(200), label = "evChevron")
     Surface(
@@ -592,9 +595,9 @@ private fun EventCard(
         modifier = Modifier
             .fillMaxWidth()
             .semantics { stateDescription = expandState },
-        shape = RoundedCornerShape(24.dp),
-        color = DriftSurface,
-        border = BorderStroke(1.dp, color.copy(alpha = if (expanded) 0.7f else 0.18f)),
+        shape = RoundedCornerShape((1f * EM).dp),
+        color = p.paneSurface,
+        border = BorderStroke(1.dp, color.copy(alpha = if (expanded) 0.7f else 0.24f)),
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -621,12 +624,7 @@ private fun EventCard(
                 color = DriftTextMuted,
             )
             Spacer(Modifier.height(8.dp))
-            LinearProgressIndicator(
-                progress = { ev.intensity.toFloat().coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                color = color,
-                trackColor = DriftSurface2,
-            )
+            PaneMeter(fraction = ev.intensity.toFloat())
 
             if (ev.type == "speech" && !expanded) {
                 Spacer(Modifier.height(8.dp))
@@ -651,7 +649,7 @@ private fun EventCard(
 
             if (expanded) {
                 Spacer(Modifier.height(12.dp))
-                HorizontalDivider(color = DriftSurface2)
+                PaneHairline()
                 Spacer(Modifier.height(12.dp))
 
                 if (ev.clipPath.isEmpty()) {

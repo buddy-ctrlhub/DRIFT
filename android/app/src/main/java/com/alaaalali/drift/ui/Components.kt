@@ -155,15 +155,16 @@ fun SectionCard(
     title: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val p = ActiveSpaltPalette
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = DriftAccent.copy(alpha = SurfaceAlpha),
-        shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, DriftAccent.copy(alpha = BorderAlpha)),
+        color = p.paneSurface,
+        shape = RoundedCornerShape((1.9f * 16).dp),
+        border = BorderStroke(1.dp, p.paneLine2),
     ) {
         Column(Modifier.padding(18.dp)) {
             if (title != null) {
-                Text(title.uppercase(), style = MonoLabel, color = DriftTextMuted)
+                PaneSectionLabel(title)
                 Spacer(Modifier.height(10.dp))
             }
             content()
@@ -463,30 +464,37 @@ fun InfoDot(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Small "label / value" column used in 2-column stat rows. */
+/** Small "value / label" column used in 2-column stat rows, like .tr-fact. */
 @Composable
 fun StatTile(label: String, value: String, sub: String? = null, modifier: Modifier = Modifier) {
+    val p = ActiveSpaltPalette
     Column(modifier.heightIn(min = 56.dp), verticalArrangement = Arrangement.Center) {
         Text(
-            label.uppercase(),
-            style = MonoMicro,
-            color = DriftTextMuted,
+            value,
+            fontFamily = DriftMono,
+            fontSize = (0.95f * 16).sp,
+            fontWeight = FontWeight.Medium,
+            color = p.soft,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.height(2.dp))
         Text(
-            value,
-            style = MaterialTheme.typography.titleLarge,
-            color = DriftText,
+            label.uppercase(),
+            modifier = Modifier.padding(top = (0.28f * 16).dp),
+            fontFamily = DriftMono,
+            fontSize = (0.5f * 16).sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = (0.14f * 16 * 0.5f).sp,
+            color = p.muted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         if (sub != null) {
             Text(
                 sub,
-                style = MonoMicro,
-                color = DriftTextMuted,
+                fontFamily = DriftMono,
+                fontSize = (0.5f * 16).sp,
+                color = p.sub,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
