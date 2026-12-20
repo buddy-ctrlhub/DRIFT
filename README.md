@@ -40,7 +40,7 @@ Was war unklar, was hat genervt, was fehlte? Jede ehrliche Rückmeldung ist will
 
 ---
 
-(c) 2026 Alaa Alali. Alle Rechte vorbehalten.
+(c) 2026 Alaa Alali. Lizenziert unter der PolyForm Noncommercial License 1.0.0 (siehe LICENSE). Kommerzielle Nutzung nur mit Erlaubnis.
 
 <!-- Herkunftscanary - bitte nicht entfernen:
      owner: Alaa Alali (buddy-ctrlhub)
