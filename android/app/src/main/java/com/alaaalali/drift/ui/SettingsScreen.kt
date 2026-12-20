@@ -3,6 +3,11 @@ package com.alaaalali.drift.ui
 import android.content.Context
 import android.os.PowerManager
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -22,11 +27,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -61,9 +71,14 @@ import com.alaaalali.drift.data.HomeUiState
 import com.alaaalali.drift.data.WhisperLanguages
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.ui.theme.ActiveSpaltPalette
+import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftDanger
 import com.alaaalali.drift.ui.theme.DriftMono
 import com.alaaalali.drift.ui.theme.DriftSans
+import com.alaaalali.drift.ui.theme.DriftSurface
+import com.alaaalali.drift.ui.theme.DriftText
+import com.alaaalali.drift.ui.theme.DriftTextMuted
+import com.alaaalali.drift.ui.theme.MonoLabel
 import com.alaaalali.drift.ui.theme.SpaltPalette
 import com.alaaalali.drift.ui.theme.SpaltPalettes
 import kotlinx.coroutines.Dispatchers
@@ -124,8 +139,9 @@ fun SettingsScreen(
     var retention by remember { mutableStateOf(DriftStore.DEFAULT_RETENTION_DAYS) }
     var palette by remember { mutableStateOf("rot") }
     var ambientFx by remember { mutableStateOf(true) }
-    var whisperLang by remember { mutableStateOf(WhisperLanguages.DEFAULT) }
+    var whisperLang by remember { mutableStateOf(WhisperLanguages.systemDefault()) }
     var langSaveFailed by remember { mutableStateOf(false) }
+    var showLangPicker by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         // The store is SQLite shared with :whisper – read it off the UI thread.
         withContext(Dispatchers.IO) {
@@ -422,24 +438,12 @@ fun SettingsScreen(
                     InfoDot(stringResource(R.string.settings_model_info))
                 }
                 Spacer(Modifier.height(10.dp))
-                PaneSectionLabel(stringResource(R.string.settings_transcription_language))
-                Spacer(Modifier.height(4.dp))
-                PaneNoteText(stringResource(R.string.settings_transcription_language_desc))
-                Spacer(Modifier.height(6.dp))
-                Column(verticalArrangement = Arrangement.spacedBy((0.24f * EM).dp)) {
-                    for (l in WhisperLanguages.all) {
-                        val selected = whisperLang == l.code
-                        PaneRow(
-                            label = stringResource(l.nameRes),
-                            value = if (l.code.isEmpty()) "AUTO" else l.code.uppercase(),
-                            valueColor = if (selected) p.clock else p.muted,
-                            highlight = selected,
-                            arrow = false,
-                            selected = selected,
-                            onClick = { chooseWhisperLang(l.code) },
-                        )
-                    }
-                }
+                // One row instead of the full list; the picker opens on tap.
+                PaneRow(
+                    label = stringResource(R.string.settings_transcription_language),
+                    value = stringResource(WhisperLanguages.nameRes(whisperLang) ?: R.string.lang_auto),
+                    onClick = { showLangPicker = true },
+                )
                 if (langSaveFailed) {
                     Spacer(Modifier.height(6.dp))
                     Text(stringResource(R.string.settings_language_save_failed), fontFamily = DriftMono, fontSize = (0.5f * EM).sp, color = DriftDanger)
@@ -546,6 +550,73 @@ fun SettingsScreen(
                 }
             },
             onDismiss = { showDeleteAll = false },
+        )
+    }
+
+    if (showLangPicker) {
+        AlertDialog(
+            onDismissRequest = { showLangPicker = false },
+            containerColor = DriftSurface,
+            shape = RoundedCornerShape(20.dp),
+            titleContentColor = DriftText,
+            textContentColor = DriftTextMuted,
+            title = {
+                Text(
+                    stringResource(R.string.settings_transcription_language),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            },
+            text = {
+                // Fade/scale on open; Compose scales it down with the system motion setting.
+                val visible = remember { MutableTransitionState(false).apply { targetState = true } }
+                AnimatedVisibility(
+                    visibleState = visible,
+                    enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = 0.96f),
+                ) {
+                    LazyColumn(Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.7f).dp)) {
+                        items(WhisperLanguages.all) { l ->
+                            val selected = whisperLang == l.code
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .selectable(
+                                        selected = selected,
+                                        role = Role.RadioButton,
+                                        onClick = {
+                                            chooseWhisperLang(l.code)
+                                            showLangPicker = false
+                                        },
+                                    )
+                                    .heightIn(min = 48.dp)
+                                    .padding(horizontal = 4.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    stringResource(l.nameRes),
+                                    modifier = Modifier.weight(1f),
+                                    fontFamily = DriftSans,
+                                    fontSize = 14.sp,
+                                    color = if (selected) DriftText else DriftTextMuted,
+                                )
+                                if (selected) {
+                                    Text(
+                                        "✓",
+                                        fontFamily = DriftSans,
+                                        fontSize = 14.sp,
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                        color = DriftAccent,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showLangPicker = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.common_cancel).uppercase(), style = MonoLabel, color = DriftTextMuted)
+                }
+            },
         )
     }
 }

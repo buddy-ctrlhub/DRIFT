@@ -32,7 +32,6 @@
     <string name="nav_more">MEHR</string>
 
     <!-- Aufnahme-Leiste / Benachrichtigung -->
-    <string name="recording_bar">Aufnahme läuft · %1$s</string>
     <string name="sleep_button">Schlafen</string>
     <string name="stop_button">Stopp</string>
     <string name="recording_title">Aufnahme läuft lokal</string>
@@ -103,7 +102,6 @@
     <string name="settings_model_missing">Modell fehlt · Transkription nicht verfügbar</string>
     <string name="settings_model_info">Whisper base (q5_1, ca. 60 MB), Deutsch zuerst, nur auf Sprach-Clips. Unsichere Transkripte heißen „unklar“.</string>
     <string name="settings_transcription_language">Transkriptions-Sprache</string>
-    <string name="settings_transcription_language_desc">Sprache, in der Whisper deine Sprach-Clips verschriftlicht.</string>
     <string name="settings_language_save_failed">Sprache konnte nicht gespeichert werden.</string>
     <string name="settings_battery">Akku-Optimierung</string>
     <string name="settings_battery_recommend">Akku-Optimierung aussetzen empfohlen</string>

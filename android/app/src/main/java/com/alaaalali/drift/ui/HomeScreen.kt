@@ -49,11 +49,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalMotionDurationScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -81,6 +81,7 @@ fun HomeScreen(
     lastNight: UiNight?,
     errorText: String? = null,
     recording: Boolean = false,
+    elapsed: String = "00:00:00",
     onSleepClick: () -> Unit,
     onStopRecording: () -> Unit = {},
     onLastReport: () -> Unit,
@@ -160,6 +161,18 @@ fun HomeScreen(
                     ),
                     color = palette.clock,
                 )
+                if (recording) {
+                    Text(
+                        elapsed,
+                        // Tabular figures: the timer must not jitter while it counts.
+                        style = TextStyle(fontFeatureSettings = "tnum"),
+                        fontFamily = mono,
+                        fontSize = (0.62f * EM).sp,
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = (0.16f * EM * 0.62f).sp,
+                        color = palette.muted,
+                    )
+                }
                 VoiceWave(palette = palette, active = recording)
                 Text(
                     (alarm?.let { stringResource(R.string.home_alarm_window, it.windowMinutes) } ?: stringResource(R.string.home_no_alarm)).uppercase(),
@@ -244,7 +257,19 @@ private val WAVE_BARS = floatArrayOf(
  */
 @Composable
 private fun VoiceWave(palette: SpaltPalette, active: Boolean = false) {
-    val motion = LocalMotionDurationScale.current.scaleFactor
+    // Same signal Compose uses for reduced motion; the API to read it as a local is not in this version.
+    val ctx = LocalContext.current
+    val motion = remember(ctx) {
+        try {
+            android.provider.Settings.Global.getFloat(
+                ctx.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            )
+        } catch (_: Throwable) {
+            1f
+        }
+    }
     val phase by rememberInfiniteTransition(label = "wave").animateFloat(
         initialValue = 0f,
         targetValue = 1f,

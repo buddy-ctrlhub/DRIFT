@@ -2,6 +2,7 @@ package com.alaaalali.drift.data
 
 import androidx.annotation.StringRes
 import com.alaaalali.drift.R
+import java.util.Locale
 
 data class WhisperLanguage(val code: String, @StringRes val nameRes: Int)
 
@@ -10,7 +11,6 @@ data class WhisperLanguage(val code: String, @StringRes val nameRes: Int)
  * "" asks whisper to detect the language itself.
  */
 object WhisperLanguages {
-    const val DEFAULT = "de"
     const val AUTO = ""
 
     val all = listOf(
@@ -32,8 +32,15 @@ object WhisperLanguages {
         WhisperLanguage("ja", R.string.lang_ja),
     )
 
-    /** Stored value to effective code: nothing stored means German, "" means auto-detect. */
-    fun normalize(stored: String?): String = stored ?: DEFAULT
+    /** Phone language mapped to an offered code; unsupported languages fall back to English. */
+    fun systemDefault(locale: Locale = Locale.getDefault()): String {
+        val language = locale.language.lowercase(Locale.US)
+        return all.firstOrNull { it.code.isNotEmpty() && it.code == language }?.code ?: "en"
+    }
+
+    /** Stored value to effective code: nothing stored follows the phone, "" means auto-detect. */
+    fun normalize(stored: String?, locale: Locale = Locale.getDefault()): String =
+        stored ?: systemDefault(locale)
 
     @StringRes
     fun nameRes(code: String): Int? = all.firstOrNull { it.code == code }?.nameRes

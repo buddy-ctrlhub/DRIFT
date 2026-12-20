@@ -1,5 +1,6 @@
 package com.alaaalali.drift.data
 
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -7,8 +8,16 @@ import org.junit.Test
 
 class WhisperLanguagesTest {
     @Test
-    fun `missing setting means german`() {
-        assertEquals("de", WhisperLanguages.normalize(null))
+    fun `missing setting follows the phone language`() {
+        assertEquals("de", WhisperLanguages.normalize(null, Locale.GERMAN))
+        assertEquals("ar", WhisperLanguages.normalize(null, Locale.forLanguageTag("ar")))
+        assertEquals("zh", WhisperLanguages.normalize(null, Locale.forLanguageTag("zh-Hans-CN")))
+    }
+
+    @Test
+    fun `unsupported phone language falls back to english`() {
+        assertEquals("en", WhisperLanguages.normalize(null, Locale.forLanguageTag("fil")))
+        assertEquals("en", WhisperLanguages.normalize(null, Locale.forLanguageTag("xx")))
     }
 
     @Test

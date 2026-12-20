@@ -78,7 +78,7 @@ object DriftStore {
         set(context, KEY_PALETTE, id)
     }
 
-    /** "" means whisper detects the language itself; nothing stored means German. */
+    /** "" means whisper detects the language itself; nothing stored follows the phone language. */
     fun whisperLang(context: Context): String = WhisperLanguages.normalize(get(context, KEY_WHISPER_LANG))
 
     fun setWhisperLang(context: Context, code: String): Boolean = set(context, KEY_WHISPER_LANG, code)

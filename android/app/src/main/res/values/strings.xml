@@ -35,7 +35,6 @@
     <string name="nav_more">MORE</string>
 
     <!-- Recording bar / notification -->
-    <string name="recording_bar">Recording · %1$s</string>
     <string name="sleep_button">Sleep</string>
     <string name="stop_button">Stop</string>
     <string name="recording_title">Recording runs locally</string>
@@ -106,7 +105,6 @@
     <string name="settings_model_missing">Model missing · transcription unavailable</string>
     <string name="settings_model_info">Whisper base (q5_1, about 60 MB), German first, only on speech clips. Uncertain transcripts are called “unclear”.</string>
     <string name="settings_transcription_language">Transcription language</string>
-    <string name="settings_transcription_language_desc">Language Whisper uses to write down your speech clips.</string>
     <string name="settings_language_save_failed">Language could not be saved.</string>
     <string name="settings_battery">Battery optimization</string>
     <string name="settings_battery_recommend">Disabling battery optimization recommended</string>
