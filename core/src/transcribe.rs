@@ -13,6 +13,11 @@ pub struct Transcription {
 
 pub const CONFIDENCE_FLOOR: f32 = 0.35;
 
+/// Stored transcription language: nothing stored means German, "" means auto-detect.
+pub fn language_or_default(raw: Option<String>) -> String {
+    raw.unwrap_or_else(|| "de".to_string())
+}
+
 pub fn finalize(text: String, confidence: f32) -> (&'static str, String) {
     let cleaned = text.trim().to_string();
     if cleaned.is_empty() || confidence < CONFIDENCE_FLOOR {
@@ -21,6 +26,7 @@ pub fn finalize(text: String, confidence: f32) -> (&'static str, String) {
         ("ok", cleaned)
     }
 }
+
 
 #[cfg(target_os = "android")]
 mod imp {
@@ -37,11 +43,12 @@ mod imp {
             out_cap: c_int,
             out_conf: *mut c_float,
             out_lang_id: *mut c_int,
+            language: *const c_char,
         ) -> c_int;
         fn dw_lang(lang_id: c_int) -> *const c_char;
     }
 
-    pub fn transcribe_wav(model_path: &Path, clip_path: &Path) -> Result<Transcription, String> {
+    pub fn transcribe_wav(model_path: &Path, clip_path: &Path, language: &str) -> Result<Transcription, String> {
         let mut reader = hound::WavReader::open(clip_path).map_err(|e| format!("Clip nicht lesbar: {e}"))?;
         let spec = reader.spec();
         if spec.sample_rate != 16000 || spec.channels != 1 {
@@ -55,6 +62,7 @@ mod imp {
             return Err("Clip ist leer".into());
         }
         let model_c = CString::new(model_path.to_string_lossy().as_bytes()).map_err(|_| "Modellpfad ungültig".to_string())?;
+        let language_c = CString::new(language).map_err(|_| "Sprachcode ungültig".to_string())?;
         if unsafe { dw_open(model_c.as_ptr()) } != 1 {
             return Err("Sprachmodell konnte nicht geladen werden".into());
         }
@@ -69,6 +77,7 @@ mod imp {
                 buf.len() as c_int,
                 &mut conf,
                 &mut lang_id,
+                language_c.as_ptr(),
             )
         };
         if rc != 0 {
@@ -90,13 +99,13 @@ mod imp {
 #[cfg(not(target_os = "android"))]
 mod imp {
     use super::*;
-    pub fn transcribe_wav(_model_path: &Path, _clip_path: &Path) -> Result<Transcription, String> {
+    pub fn transcribe_wav(_model_path: &Path, _clip_path: &Path, _language: &str) -> Result<Transcription, String> {
         Err("Transkription ist nur auf Android verfügbar".into())
     }
 }
 
-pub fn transcribe_wav(model_path: &Path, clip_path: &Path) -> Result<Transcription, String> {
-    imp::transcribe_wav(model_path, clip_path)
+pub fn transcribe_wav(model_path: &Path, clip_path: &Path, language: &str) -> Result<Transcription, String> {
+    imp::transcribe_wav(model_path, clip_path, language)
 }
 
 #[cfg(test)]
@@ -108,5 +117,12 @@ mod tests {
         assert_eq!(finalize("".into(), 0.9).0, "unclear");
         assert_eq!(finalize("hallo".into(), 0.2).0, "unclear");
         assert_eq!(finalize(" hallo ".into(), 0.8), ("ok", "hallo".to_string()));
+    }
+
+    #[test]
+    fn language_defaults_to_german_and_empty_means_auto() {
+        assert_eq!(language_or_default(None), "de");
+        assert_eq!(language_or_default(Some("".into())), "");
+        assert_eq!(language_or_default(Some("tr".into())), "tr");
     }
 }

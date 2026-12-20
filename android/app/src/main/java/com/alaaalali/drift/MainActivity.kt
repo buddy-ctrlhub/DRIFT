@@ -37,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
@@ -45,6 +46,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.alaaalali.drift.R
 import com.alaaalali.drift.alarm.AlarmScheduler
 import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
@@ -200,7 +202,7 @@ private fun DriftApp(repo: DriftRepository) {
                     Box(Modifier.size(8.dp).background(com.alaaalali.drift.ui.theme.DriftAccent, CircleShape))
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        "Aufnahme · $elapsed",
+                        stringResource(R.string.recording_bar, elapsed),
                         style = MaterialTheme.typography.labelLarge,
                         color = com.alaaalali.drift.ui.theme.DriftText,
                         modifier = Modifier.weight(1f),
@@ -214,7 +216,7 @@ private fun DriftApp(repo: DriftRepository) {
                             }
                         }
                         route = "home"
-                    }) { Text("Stopp", color = com.alaaalali.drift.ui.theme.DriftDanger) }
+                    }) { Text(stringResource(R.string.stop_button), color = com.alaaalali.drift.ui.theme.DriftDanger) }
                 }
             }
             Box(Modifier.weight(1f)) {

@@ -1,5 +1,8 @@
 package com.alaaalali.drift.data
 
+import androidx.annotation.StringRes
+import com.alaaalali.drift.R
+
 data class UiNight(
     val id: String,
     val startedAtMs: Long,
@@ -26,15 +29,14 @@ data class UiEvent(
     val transcriptText: String?,
     val transcriptStatus: String,
     val transcriptLang: String,
-) {
-    val label: String get() = eventLabel(type)
-}
+)
 
-/** German name of an event type; the one mapping used by cards, legend and share text. */
-fun eventLabel(type: String): String = when (type) {
-    "snore" -> "Schnarchen"
-    "speech" -> "Sprechen"
-    else -> "Geräusch"
+/** Resource of an event type; the one mapping used by cards, legend and share text. */
+@StringRes
+fun eventLabelRes(type: String): Int = when (type) {
+    "snore" -> R.string.event_snore
+    "speech" -> R.string.event_speech
+    else -> R.string.event_noise
 }
 
 sealed class HomeUiState {

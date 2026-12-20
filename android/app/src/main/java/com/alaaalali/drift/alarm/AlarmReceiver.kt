@@ -18,6 +18,7 @@ import com.alaaalali.drift.data.Alarms
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.ui.fmtMinuteOfDay
+import com.alaaalali.drift.ui.phaseNameRes
 import kotlinx.coroutines.runBlocking
 import uniffi.drift_core.enforceRetention
 
@@ -53,7 +54,7 @@ class AlarmReceiver : BroadcastReceiver() {
         runBlocking { AlarmScheduler.smartCapable(context) }
 
     private fun handleRing(context: Context, intent: Intent) {
-        val reason = intent.getStringExtra(AlarmScheduler.EXTRA_REASON) ?: "Wecker"
+        val reason = intent.getStringExtra(AlarmScheduler.EXTRA_REASON) ?: context.getString(R.string.alarm_reason_default)
         val id = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
         if (id == null) {
             // Ring intent from before the multi-alarm update: re-arm instead of dropping it silently.
@@ -92,7 +93,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val all = DriftStore.alarms(context)
         if (all == null) {
             // Unreadable store: do not drop the check, ring honestly.
-            ring(context, id, "Wecker · Spätestens-Zeit", null)
+            ring(context, id, context.getString(R.string.alarm_reason_latest), null)
             return
         }
         val alarm = all.firstOrNull { it.id == id }
@@ -102,13 +103,13 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         val now = System.currentTimeMillis()
         val w = Alarms.nextWindow(alarm, now)
-        val reason = { suffix: String -> "Wecker ${fmtMinuteOfDay(alarm.startMinute)} · $suffix" }
+        val reason = { suffix: String -> context.getString(R.string.alarm_reason_with_time, fmtMinuteOfDay(alarm.startMinute), suffix) }
         // Stale check outside the current window. nextWindow already rolled over, so a
         // check delayed by doze (no exact-alarm permission) looks one grace back and
         // rings instead of silently skipping the whole day.
         if (now < w.startMs - 5 * 60_000L || now > w.latestMs + 5 * 60_000L) {
             if (Alarms.justPassedWindow(alarm, now, LATE_GRACE_MS) != null) {
-                ring(context, alarm.id, reason("Spätestens-Zeit"), all)
+                ring(context, alarm.id, reason(context.getString(R.string.alarm_latest_time)), all)
             } else {
                 scheduleNextBlocking(context)
             }
@@ -117,9 +118,9 @@ class AlarmReceiver : BroadcastReceiver() {
         if (!alarm.smart || !smartCapableBlocking(context)) {
             // Honest fallback: never fake a light-sleep wake-up; ring at latest.
             if (now < w.latestMs - 30_000L) {
-                AlarmScheduler.scheduleRingAt(context, alarm.id, w.latestMs, reason("Spätestens-Zeit"))
+                AlarmScheduler.scheduleRingAt(context, alarm.id, w.latestMs, reason(context.getString(R.string.alarm_latest_time)))
             } else {
-                ring(context, alarm.id, reason("Spätestens-Zeit"), all)
+                ring(context, alarm.id, reason(context.getString(R.string.alarm_latest_time)), all)
             }
             return
         }
@@ -130,15 +131,15 @@ class AlarmReceiver : BroadcastReceiver() {
                 // Must fire before the latest edge: at latestMs nextWindow already rolls to tomorrow.
                 AlarmScheduler.scheduleCheckAt(context, alarm.id, w.latestMs - 30_000L)
             } else {
-                ring(context, alarm.id, reason("kein frisches Health-Connect-Signal"), all)
+                ring(context, alarm.id, reason(context.getString(R.string.alarm_reason_no_signal)), all)
             }
             return
         }
-        if (stage.stage == "Tiefschlaf" && now + 10 * 60_000L < w.latestMs) {
+        if (stage.stage == "deep" && now + 10 * 60_000L < w.latestMs) {
             AlarmScheduler.scheduleCheckAt(context, alarm.id, now + 10 * 60_000L)
             return
         }
-        ring(context, alarm.id, "Geweckt im ${stage.stage} · Health Connect", all)
+        ring(context, alarm.id, context.getString(R.string.alarm_reason_woken_phase, context.getString(phaseNameRes(stage.stage))), all)
     }
 }
 
@@ -193,7 +194,7 @@ object AlarmController {
             )
             val notif = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_drift)
-                .setContentTitle("DRIFT – Wecker")
+                .setContentTitle(context.getString(R.string.alarm_notif_title))
                 .setContentText(reason)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -218,8 +219,8 @@ object AlarmController {
     private fun ensureChannel(context: Context) {
         val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (mgr.getNotificationChannel(CHANNEL_ID) != null) return
-        val ch = NotificationChannel(CHANNEL_ID, "Wecker", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "DRIFT Wecker"
+        val ch = NotificationChannel(CHANNEL_ID, context.getString(R.string.alarm_notif_channel), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = context.getString(R.string.alarm_notif_channel_desc)
             setBypassDnd(false)
             enableVibration(true)
             lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC

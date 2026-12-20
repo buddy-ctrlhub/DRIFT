@@ -1,23 +1,399 @@
 <resources>
-    <string name="app_name">DRIFT</string>
-    <string name="sleep_button">Schlafen</string>
-    <string name="stop_button">Stopp</string>
-    <string name="recording_title">Aufnahme läuft lokal</string>
-    <string name="recording_hint">DRIFT hört nur auf diesem Gerät zu. Keine Cloud.</string>
-    <string name="notif_channel_name">Schlafaufnahme</string>
-    <string name="notif_channel_desc">Zeigt an, dass DRIFT lokal aufnimmt</string>
-    <string name="notif_recording">DRIFT nimmt lokal auf</string>
-    <string name="notif_action_stop">Stopp</string>
-    <string name="empty_sessions">Noch keine Nacht aufgenommen</string>
-    <string name="permission_mic_rationale">DRIFT braucht das Mikrofon, um Schnarchen und Sprechen in der Nacht lokal zu erkennen. Audio bleibt nur auf deinem Gerät.</string>
-    <string name="permission_notif_rationale">Die Benachrichtigung zeigt dir ehrlich an, solange die Aufnahme läuft.</string>
-    <string name="settings_title">Einstellungen</string>
-    <string name="privacy_title">Privatsphäre</string>
-    <string name="privacy_body">Alles bleibt auf diesem Gerät. Kein Konto, keine Cloud, kein Upload.</string>
-    <string name="delete_all">Alle Daten löschen</string>
-    <string name="delete_confirm">Alle Aufnahmen, Clips und Auswertungen auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.</string>
-    <string name="cancel">Abbrechen</string>
-    <string name="delete">Löschen</string>
-    <string name="last_night">Letzte Nacht</string>
-    <string name="no_data">Keine Daten</string>
+    <string name="app_name" translatable="false">DRIFT</string>
+    <string name="health_connect_name" translatable="false">Health Connect</string>
+
+    <!-- Shared building blocks -->
+    <string name="common_back">‹ BACK</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_more_info">Learn more: %1$s</string>
+    <string name="common_decrease">Decrease</string>
+    <string name="common_increase">Increase</string>
+    <string name="common_save">Save</string>
+    <string name="common_edit">EDIT</string>
+    <string name="common_delete_upper">DELETE</string>
+    <string name="common_off">off</string>
+    <string name="common_unknown_error">unknown error</string>
+    <string name="store_unavailable">Store not available</string>
+
+    <!-- Home -->
+    <string name="home_good_night">Good night</string>
+    <string name="home_battery">BATTERY</string>
+    <string name="home_battery_percent">BATTERY %1$d%%</string>
+    <string name="home_alarm_window">Alarm window · %1$d min</string>
+    <string name="home_no_alarm">No alarm</string>
+    <string name="home_tagline">Just a sliver of light. The day is over.</string>
+    <string name="home_error">Error: %1$s</string>
+    <string name="home_sleep_button">SLEEP</string>
+    <string name="home_stat_alarm">Alarm</string>
+    <string name="home_stat_last_night">Last night</string>
+    <string name="nav_home">HOME</string>
+    <string name="nav_alarm">ALARMS</string>
+    <string name="nav_trends">TRENDS</string>
+    <string name="nav_more">MORE</string>
+
+    <!-- Recording bar / notification -->
+    <string name="recording_bar">Recording · %1$s</string>
+    <string name="sleep_button">Sleep</string>
+    <string name="stop_button">Stop</string>
+    <string name="recording_title">Recording runs locally</string>
+    <string name="recording_hint">DRIFT only listens on this device. No cloud.</string>
+    <string name="notif_channel_name">Sleep recording</string>
+    <string name="notif_channel_desc">Shows that DRIFT is recording locally</string>
+    <string name="notif_recording">DRIFT is recording locally</string>
+    <string name="notif_action_stop">Stop</string>
+    <string name="service_storage_full">Storage full – new events are saved without a clip. Please free up space.</string>
+    <string name="permission_mic_rationale">DRIFT needs the microphone to detect snoring and speech locally during the night. Audio stays on your device.</string>
+    <string name="permission_notif_rationale">The notification honestly shows you while recording is running.</string>
+
+    <!-- Prepare the night -->
+    <string name="sleep_setup_title">Prepare the night</string>
+    <string name="sleep_setup_place">Lay the phone flat.</string>
+    <string name="sleep_setup_place_info">Put the phone flat on the table or the edge of the nightstand. Best plugged into the charger.</string>
+    <string name="sleep_setup_phone">PHONE</string>
+    <string name="sleep_setup_start">Start recording</string>
+    <string name="sleep_setup_mic_denied">No recording without the microphone – allow it in the Android settings.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Privacy, Health Connect, retention</string>
+    <string name="settings_light">Light</string>
+    <string name="settings_light_question">Which colour should your light have?</string>
+    <string name="palette_rot">Ember</string>
+    <string name="palette_bernstein">Amber</string>
+    <string name="palette_mond">Moon blue</string>
+    <string name="palette_salbei">Sage</string>
+    <string name="palette_amethyst">Amethyst</string>
+    <string name="palette_kerze">Candle</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_calm_fx">Calm effects</string>
+    <string name="settings_calm_fx_desc">Ambient light on the home screen.</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_body">Everything stays on this device. No account, no cloud, no upload.</string>
+    <string name="settings_privacy_line">Everything stays on this device.</string>
+    <string name="settings_privacy_info">Everything stays on this device. No account, no cloud, no upload – neither audio nor health data.\n\nDRIFT only records while you are “Sleeping” – and stores short event clips instead of raw recordings. Data is shared only when you tap it.</string>
+    <string name="settings_health_unavailable">Not available on this device</string>
+    <string name="settings_health_unavailable_info">Health Connect is missing on this device – no sleep stages, no heart rate. The smart alarm honestly uses the latest time.</string>
+    <string name="settings_health_connected">Connected – read only</string>
+    <string name="settings_health_connected_info">DRIFT only reads the data types you allow in Health Connect – and writes nothing back. Nothing is uploaded.</string>
+    <string name="settings_health_missing">Not allowed: %1$s – grant it in Health Connect.</string>
+    <string name="settings_health_change">Change permissions</string>
+    <string name="settings_health_not_granted">Read access not granted</string>
+    <string name="settings_health_not_granted_info">Allow DRIFT read access: sleep stages and vitals in the report, light sleep for the smart alarm. Read only.</string>
+    <string name="settings_health_connect">Connect Health Connect</string>
+    <string name="settings_retention">Retention</string>
+    <string name="settings_retention_auto_delete">Delete recordings automatically after</string>
+    <string name="settings_retention_days_unit">DAYS</string>
+    <string name="settings_retention_older">Nights older than %1$d days are deleted.</string>
+    <string name="settings_retention_older_info">Nights older than %1$d days are deleted on app start and on demand, together with their clips, transcripts and notes.</string>
+    <string name="settings_cleanup_busy">Cleaning up …</string>
+    <string name="settings_cleanup_now">Clean up now</string>
+    <plurals name="settings_retention_deleted">
+        <item quantity="one">%d older night deleted.</item>
+        <item quantity="other">%d older nights deleted.</item>
+    </plurals>
+    <string name="settings_cleanup_nothing">Nothing to delete – all nights are within %1$d days.</string>
+    <string name="settings_cleanup_failed">Cleanup failed: %1$s</string>
+    <string name="settings_cleanup_not_recording">Not possible while recording – cleanup stops the recording.</string>
+    <string name="settings_retention_save_failed">Retention could not be saved.</string>
+    <string name="settings_language_model">Speech model</string>
+    <string name="settings_model_ready">Model ready · transcription on device</string>
+    <string name="settings_model_missing">Model missing · transcription unavailable</string>
+    <string name="settings_model_info">Whisper base (q5_1, about 60 MB), German first, only on speech clips. Uncertain transcripts are honestly called “unclear”.</string>
+    <string name="settings_transcription_language">Transcription language</string>
+    <string name="settings_transcription_language_desc">Language Whisper uses to write down your speech clips.</string>
+    <string name="settings_language_save_failed">Language could not be saved.</string>
+    <string name="settings_battery">Battery optimization</string>
+    <string name="settings_battery_recommend">Disabling battery optimization recommended</string>
+    <string name="settings_battery_info">Android can throttle DRIFT in the background. For reliable recordings and alarms: disable battery optimization – button on the alarm screen.</string>
+    <string name="settings_delete_all">Delete all data</string>
+    <string name="settings_delete_all_desc">Deletes everything except Health Connect.</string>
+    <string name="settings_delete_all_info">Deletes all nights, clips, notes and settings – including alarms. Health Connect stays untouched.</string>
+    <string name="settings_delete_not_recording">Not possible while recording – the core refuses the deletion.</string>
+    <string name="settings_tagline">Local. Honest. Calm. Not a medical diagnosis.</string>
+    <string name="settings_version">DRIFT %1$s</string>
+    <string name="settings_delete_dialog_title">Delete all data?</string>
+    <string name="settings_delete_dialog_text">Delete everything on this device? This cannot be undone.</string>
+    <string name="settings_delete_dialog_confirm">Delete all</string>
+    <string name="settings_delete_failed">Delete failed: %1$s</string>
+
+    <!-- Trends -->
+    <string name="trends_title">Trends</string>
+    <string name="trends_subtitle">Your nights at a glance – all local on this device</string>
+    <string name="trends_load_failed">Trends could not be loaded</string>
+    <string name="trends_loading">Loading trends …</string>
+    <string name="trends_error_section">Error</string>
+    <string name="trends_empty_section">No data yet</string>
+    <string name="trends_empty_hint">As soon as you record a night, it appears here with duration, snoring time and events.</string>
+    <string name="trends_to_home">Go to home</string>
+    <string name="trends_avg_section">Average per night</string>
+    <string name="trends_nights">Nights</string>
+    <string name="trends_incomplete">%1$d incomplete</string>
+    <string name="trends_recorded">recorded</string>
+    <string name="trends_avg_duration">Ø duration</string>
+    <string name="trends_avg_snore">Ø snoring</string>
+    <string name="trends_avg_snore_value">%1$s min</string>
+    <string name="trends_total">Total: %1$d× snoring · %2$d× speech · %3$d nights with transcript</string>
+    <string name="trends_chart_section">Snoring time per night (minutes)</string>
+    <string name="trends_chart_empty">No finished night yet – the chart appears as soon as a recording ends.</string>
+    <string name="trends_chart_none">No snoring time detected in recent nights.</string>
+    <string name="trends_chart_max">Highest value: %1$s min · last %2$d nights</string>
+    <string name="trends_nights_header">NIGHTS</string>
+    <string name="trends_night_meta">%1$s · %2$d× snoring (%3$d min) · %4$d× speech</string>
+    <string name="trends_night_recording">Recording · %1$d× snoring · %2$d× speech</string>
+    <string name="trends_night_incomplete">Recording not finished · %1$d× snoring · %2$d× speech</string>
+    <string name="trends_note">Note: %1$s</string>
+    <string name="trends_chart_desc">Bar chart snoring time per night: %1$s</string>
+    <string name="trends_chart_desc_item">%1$s: %2$s minutes</string>
+
+    <!-- Report -->
+    <string name="report_not_available">Report not available</string>
+    <string name="report_loading">Loading report …</string>
+    <string name="report_back">Back</string>
+    <string name="report_night_not_found">Night not found</string>
+    <string name="report_events_load_failed">Events could not be loaded</string>
+    <string name="report_title">Night of %1$s</string>
+    <string name="report_subtitle">%1$s – %2$s · %3$s</string>
+    <string name="report_summary">Summary</string>
+    <string name="report_duration_label">RECORDING LENGTH</string>
+    <string name="report_snore">Snoring</string>
+    <string name="report_speech">Speech</string>
+    <string name="report_snore_sub">%1$d min</string>
+    <string name="report_speech_sub">%1$d min · %2$d transcripts</string>
+    <string name="report_noise">Noises</string>
+    <string name="report_noise_sub">not scored</string>
+    <string name="report_alarm">Alarm</string>
+    <string name="report_alarm_latest">Latest time</string>
+    <string name="report_alarm_inactive">not active</string>
+    <string name="report_no_events_hint">No events detected – the night stayed below the detection threshold.</string>
+    <string name="report_timeline">Timeline</string>
+    <string name="report_no_events">No events detected.</string>
+    <string name="report_timeline_hint">Tap a marker to play · times relative to recording start</string>
+    <string name="report_phases_hint">Sleep stages from Health Connect (read, not estimated)</string>
+    <string name="report_events">Events</string>
+    <string name="report_no_clips">No clips for this night.</string>
+    <string name="report_notes_title">Note for this night</string>
+    <string name="report_notes_placeholder">e.g. ate late, stress, loud street …</string>
+    <string name="report_notes_saving">Saving …</string>
+    <string name="report_notes_save">Save note</string>
+    <string name="report_notes_saved">SAVED ✓</string>
+    <string name="report_notes_save_failed">Saving failed</string>
+    <string name="report_share">Share &amp; export</string>
+    <string name="report_share_desc">Share the report as text.</string>
+    <string name="report_share_info">Creates a text report (summary, events, transcripts, Health Connect note, note) and opens the share menu. Data leaves the device only through you.</string>
+    <string name="report_share_button">Share report</string>
+    <string name="report_share_subject">DRIFT – Night of %1$s</string>
+    <string name="report_share_no_menu">No share menu available</string>
+    <string name="report_delete_title">Delete night?</string>
+    <string name="report_delete_text">This night will be deleted from this device.</string>
+    <string name="report_delete_info">This night will be deleted from this device together with all clips, transcripts and notes. This cannot be undone.</string>
+    <string name="report_delete_failed">Delete failed</string>
+
+    <!-- Health Connect -->
+    <string name="health_reading">Reading Health Connect …</string>
+    <string name="health_unavailable">Not available on this device</string>
+    <string name="health_unavailable_info">Health Connect is not installed on this device. Sleep stages, heart rate, SpO₂ and breathing rate therefore cannot appear in the report – no values are estimated or invented.</string>
+    <string name="health_not_granted">Read access not granted</string>
+    <string name="health_not_granted_info">Health Connect is installed. Allow DRIFT read access to show sleep stages and vitals from your watch in this report. It only reads – nothing is written, nothing is uploaded.</string>
+    <string name="health_connect">Connect Health Connect</string>
+    <string name="health_phases_vitals">Sleep stages &amp; vitals</string>
+    <string name="health_source">Source: %1$s · read only, stays local</string>
+    <string name="health_local_only">Read only, stays local</string>
+    <string name="health_pulse">Heart rate Ø %1$d bpm</string>
+    <string name="health_pulse_none">Heart rate: no data</string>
+    <string name="health_spo2">SpO₂ Ø %1$s %%</string>
+    <string name="health_spo2_none">SpO₂: no data</string>
+    <string name="health_respiratory">Breathing rate Ø %1$s /min</string>
+    <string name="health_respiratory_none">Breathing rate: no data</string>
+    <string name="health_no_phases">No sleep stages found in the period – the timeline therefore shows no stage band.</string>
+    <string name="health_phase_count">%1$d sleep stages in the period · shown as a band in the timeline</string>
+    <string name="health_missing">Not allowed: %1$s – grant it in Health Connect to see it here.</string>
+    <string name="health_disclaimer">Note: Health Connect data is not a medical diagnosis.</string>
+    <string name="health_updating">Updating …</string>
+    <string name="health_missing_sleep">Sleep stages</string>
+    <string name="health_missing_heart_rate">Heart rate</string>
+    <string name="health_missing_spo2">SpO₂</string>
+    <string name="health_missing_respiratory">Breathing rate</string>
+
+    <!-- Event cards -->
+    <string name="event_snore">Snoring</string>
+    <string name="event_speech">Speech</string>
+    <string name="event_noise">Noise</string>
+    <string name="event_offset">+%1$s</string>
+    <string name="event_meta">%1$s · confidence %2$s · intensity %3$s</string>
+    <string name="event_transcript_unclear">Transcript unclear</string>
+    <string name="event_no_transcript">No transcript yet</string>
+    <string name="event_no_clip">No clip saved.</string>
+    <string name="event_clip_stop">■ Stop clip</string>
+    <string name="event_clip_play">▶ Play clip</string>
+    <string name="event_transcript_meta">Transcript · %1$s · local with Whisper, no guarantee</string>
+    <string name="event_retranscribe">TRANSCRIBE AGAIN</string>
+    <string name="event_unclear_info">The clip was too quiet, too short or unclear. The original stays as the source.</string>
+    <string name="event_retry">TRY AGAIN</string>
+    <string name="event_no_transcript_dot">No transcript yet.</string>
+    <string name="event_transcribe_now">TRANSCRIBE NOW</string>
+
+    <!-- Sleep stages -->
+    <string name="phase_awake">Awake</string>
+    <string name="phase_sleep">Sleep</string>
+    <string name="phase_out_of_bed">Out of bed</string>
+    <string name="phase_light">Light sleep</string>
+    <string name="phase_deep">Deep sleep</string>
+    <string name="phase_rem">REM</string>
+
+    <!-- Timeline -->
+    <string name="timeline_desc">Timeline with %1$d events</string>
+    <string name="timeline_desc_phases">Timeline with %1$d events and %2$d sleep stages</string>
+    <string name="timeline_action">Select %1$s +%2$s</string>
+
+    <!-- Share text -->
+    <string name="share_title">DRIFT – Night of %1$s</string>
+    <string name="share_subtitle">%1$s – %2$s · %3$s</string>
+    <string name="share_snore">Snoring: %1$d events · %2$d min</string>
+    <string name="share_speech">Speech: %1$d events · %2$d min</string>
+    <string name="share_noise">Noises: %1$d events</string>
+    <string name="share_alarm">Alarm: %1$s</string>
+    <string name="share_notes">Note: %1$s</string>
+    <string name="share_events">Events:</string>
+    <string name="share_events_error">- events could not be loaded: %1$s</string>
+    <string name="share_no_events">- no events detected</string>
+    <string name="share_event_line">- +%1$s %2$s · %3$s · confidence %4$s</string>
+    <string name="share_transcript">    Transcript: %1$s</string>
+    <string name="share_transcript_unclear">unclear</string>
+    <string name="share_transcript_pending">pending</string>
+    <string name="share_health">Health Connect:</string>
+    <string name="share_health_not_loaded">- not loaded</string>
+    <string name="share_health_unavailable">- not available on this device (no values estimated)</string>
+    <string name="share_health_not_granted">- read access not granted</string>
+    <string name="share_health_pulse">- Heart rate: %1$s</string>
+    <string name="share_health_pulse_avg">%1$d bpm (Ø)</string>
+    <string name="share_health_spo2">- SpO₂: %1$s</string>
+    <string name="share_health_spo2_avg">%1$s %% (Ø)</string>
+    <string name="share_health_respiratory">- Breathing rate: %1$s</string>
+    <string name="share_health_respiratory_avg">%1$s /min (Ø)</string>
+    <string name="share_health_no_data">no data</string>
+    <string name="share_health_phases">- Sleep stages: %1$s</string>
+    <string name="share_health_phases_count">%1$d stages (%2$s)</string>
+    <string name="share_footer">Made with DRIFT. Everything stays local on the device.</string>
+
+    <!-- Alarm screen -->
+    <string name="alarm_title">Alarms</string>
+    <string name="alarm_subtitle">Several alarms – smart within the window or honest at the latest time</string>
+    <string name="alarm_your_alarms">Your alarms</string>
+    <string name="alarm_load_failed">Alarms could not be loaded. Please reopen the screen.</string>
+    <string name="alarm_loading">Loading alarms …</string>
+    <string name="alarm_empty">No alarm yet. Create the first one below.</string>
+    <string name="alarm_save_failed">Alarm could not be saved. Please try again.</string>
+    <string name="alarm_new">+ New alarm</string>
+    <string name="alarm_edit_section">Edit alarm</string>
+    <string name="alarm_new_section">New alarm</string>
+    <string name="alarm_smart_section">Smart wake</string>
+    <string name="alarm_hc_unavailable">Health Connect not available</string>
+    <string name="alarm_hc_unavailable_info">Health Connect is not available on this device. Sleep stages cannot be read – nothing is estimated, all alarms ring at the latest time.</string>
+    <string name="alarm_hc_no_access">Health Connect: no read access</string>
+    <string name="alarm_hc_no_access_info">Health Connect is installed, but DRIFT may not read sleep data. Without read access the alarms use the honest fallback at the latest time.</string>
+    <string name="alarm_hc_connected">Health Connect connected</string>
+    <string name="alarm_hc_connected_info">Health Connect connected – read only, stays local. Without a signal or in deep sleep: latest time.</string>
+    <string name="alarm_smart_info">Window 10/20/30 min. Smart: wakes in light sleep when Health Connect has fresh data – otherwise at the latest time.\n\n%1$s</string>
+    <string name="alarm_next_section">Next alarm</string>
+    <string name="alarm_none_active">No alarm active.</string>
+    <string name="alarm_none_info">Turn on an alarm so DRIFT can set the exact alarm – even when the process is closed and in standby.</string>
+    <string name="alarm_checking">Alarm is being checked now (window running)</string>
+    <string name="alarm_next_at">Next alarm: %1$s</string>
+    <string name="alarm_next_smart_detail">%1$s · %2$s · window %3$d min · Smart (Health Connect), window until %4$s</string>
+    <string name="alarm_next_latest_detail">%1$s · %2$s · window %3$d min · latest %4$s</string>
+    <string name="alarm_next_fallback_detail">%1$s · %2$s · window %3$d min · latest %4$s (honest fallback without Health Connect data)</string>
+    <string name="alarm_exact_section">Exact alarms</string>
+    <string name="alarm_exact_denied">Not allowed – alarms may be delayed.</string>
+    <string name="alarm_exact_info">Android currently does not allow DRIFT to use exact alarms. Alarms may therefore be delayed.</string>
+    <string name="alarm_exact_allow">Allow exact alarms</string>
+    <string name="alarm_fullscreen_section">Full-screen alarm</string>
+    <string name="alarm_fullscreen_denied">Not allowed – the alarm might stay silent.</string>
+    <string name="alarm_fullscreen_info">Android currently does not allow DRIFT to use full-screen notifications. If the alarm screen cannot start, the alarm would stay silent.</string>
+    <string name="alarm_fullscreen_allow">Allow full-screen alarm</string>
+    <string name="alarm_battery_section">Battery optimization</string>
+    <string name="alarm_battery_active">Active – Android can throttle DRIFT.</string>
+    <string name="alarm_battery_info">Android can restrict DRIFT in the background (doze). For reliable alarms and night recordings, battery optimization should be disabled for DRIFT.</string>
+    <string name="alarm_battery_allow">Disable battery optimization</string>
+    <string name="alarm_sound_section">Ringtone &amp; behaviour</string>
+    <string name="alarm_sound_line">System alarm · ramp 25 s · snooze 10 min</string>
+    <string name="alarm_sound_info">Ringtone: system alarm. The volume rises slowly (ramp over about 25 seconds) with vibration in the same rhythm. “Snooze” postpones the alarm by 10 minutes, “I\'m awake” ends it. One-time alarms switch themselves off after ringing. The alarm screen appears over the lock screen.</string>
+    <string name="alarm_delete_title">Delete alarm?</string>
+    <string name="alarm_delete_text">%1$s · %2$s will be removed.</string>
+    <string name="alarm_days_weekdays">Mon–Fri</string>
+    <string name="alarm_days_weekend">Sat–Sun</string>
+    <string name="alarm_days_daily">Daily</string>
+    <string name="alarm_days_once">Once</string>
+    <string name="alarm_row_meta">%1$s · window %2$d min · %3$s</string>
+    <string name="alarm_smart">Smart</string>
+    <string name="alarm_latest_time">Latest time</string>
+    <string name="alarm_editor_time">Alarm time</string>
+    <string name="alarm_editor_window">Window</string>
+    <string name="alarm_editor_window_value">%1$d min</string>
+    <string name="alarm_editor_tone">Tone</string>
+    <string name="alarm_tone_alarm">Alarm</string>
+    <string name="alarm_tone_bell">Ringing</string>
+    <string name="alarm_tone_chime">Chime</string>
+    <string name="alarm_editor_days">DAYS</string>
+    <string name="alarm_editor_smart_title">Smart wake</string>
+    <string name="alarm_editor_smart_desc">Rings in light sleep, otherwise at the latest time.</string>
+    <string name="alarm_notif_channel">Alarms</string>
+    <string name="alarm_notif_channel_desc">DRIFT alarms</string>
+    <string name="alarm_notif_title">DRIFT – Alarm</string>
+
+    <!-- Ring screen -->
+    <string name="alarm_ring_label">ALARM</string>
+    <string name="alarm_ring_morning">Good morning</string>
+    <string name="alarm_ring_latest">Latest time: %1$s</string>
+    <string name="alarm_ring_wake">I\'M AWAKE</string>
+    <string name="alarm_ring_snooze">SNOOZE · 10 MIN</string>
+    <string name="alarm_ring_local">Everything stays on this device.</string>
+    <string name="alarm_reason_default">Alarm</string>
+    <string name="alarm_snooze_reason">Snooze · 10 min</string>
+    <string name="alarm_reason_latest">Alarm · latest time</string>
+    <string name="alarm_reason_with_time">Alarm %1$s · %2$s</string>
+    <string name="alarm_reason_no_signal">no fresh Health Connect signal</string>
+    <string name="alarm_reason_woken_phase">Woken in %1$s · Health Connect</string>
+
+    <!-- Whisper -->
+    <string name="whisper_channel_name">Local transcription</string>
+    <string name="whisper_channel_desc">Speech recognition on the device, without sound</string>
+    <string name="whisper_notif_title">Transcription runs locally</string>
+    <string name="whisper_notif_text">Clips are transcribed on the device.</string>
+    <string name="whisper_init_failed">Init failed</string>
+    <string name="whisper_failed">Transcription failed</string>
+
+    <!-- Repository messages -->
+    <string name="repo_init_failed">Init failed</string>
+    <string name="repo_status_failed">Status failed</string>
+    <string name="repo_start_failed">Start failed</string>
+    <string name="repo_stopping">The recording is being finished – please wait a moment.</string>
+
+    <!-- Languages (Whisper codes) -->
+    <string name="lang_auto">Detect automatically</string>
+    <string name="lang_de">German</string>
+    <string name="lang_en">English</string>
+    <string name="lang_es">Spanish</string>
+    <string name="lang_fr">French</string>
+    <string name="lang_it">Italian</string>
+    <string name="lang_pt">Portuguese</string>
+    <string name="lang_nl">Dutch</string>
+    <string name="lang_pl">Polish</string>
+    <string name="lang_tr">Turkish</string>
+    <string name="lang_ru">Russian</string>
+    <string name="lang_uk">Ukrainian</string>
+    <string name="lang_ar">Arabic</string>
+    <string name="lang_hi">Hindi</string>
+    <string name="lang_zh">Chinese</string>
+    <string name="lang_ja">Japanese</string>
+
+    <!-- Formatting -->
+    <string name="format_duration_hours">%1$d h %2$d min</string>
+    <string name="format_duration_minutes">%1$d min</string>
+    <string name="format_duration_under_minute">&lt; 1 min</string>
+
+    <string name="empty_sessions">No night recorded yet</string>
+    <string name="last_night">Last night</string>
+    <string name="no_data">No data</string>
 </resources>

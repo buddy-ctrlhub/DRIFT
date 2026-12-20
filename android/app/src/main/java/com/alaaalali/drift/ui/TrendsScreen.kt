@@ -32,6 +32,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -39,7 +42,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.alaaalali.drift.R
 import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.UiNight
 import com.alaaalali.drift.ui.theme.ActiveSpaltPalette
@@ -59,6 +64,7 @@ fun TrendsScreen(
     onOpenNight: (String) -> Unit,
 ) {
     val revision by repo.revision.collectAsStateWithLifecycle()
+    val ctx = LocalContext.current
     // Recording start/stop changes the state, not the revision: reload on both.
     val appState by repo.state.collectAsStateWithLifecycle()
     var nights by remember { mutableStateOf<List<UiNight>?>(null) }
@@ -70,7 +76,7 @@ fun TrendsScreen(
                 nights = it
                 error = null
             }
-            .onFailure { error = it.message ?: "Trends konnten nicht geladen werden" }
+            .onFailure { error = it.message ?: ctx.getString(R.string.trends_load_failed) }
     }
 
     val list = nights.orEmpty()
@@ -88,7 +94,7 @@ fun TrendsScreen(
             Column {
                 BackRow(onBack = onBack)
                 Spacer(Modifier.height(4.dp))
-                DriftScreenTitle("Trends", "Deine Nächte im Überblick – alles lokal auf diesem Gerät")
+                DriftScreenTitle(stringResource(R.string.trends_title), stringResource(R.string.trends_subtitle))
             }
         }
 
@@ -97,40 +103,40 @@ fun TrendsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(color = DriftAccent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text("Trends werden geladen …", style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
+                    Text(stringResource(R.string.trends_loading), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
                 }
             }
         } else if (error != null) {
             item(key = "error") {
-                SectionCard(title = "Fehler") {
+                SectionCard(title = stringResource(R.string.trends_error_section)) {
                     Text(error.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = DriftDanger)
                 }
             }
         } else if (list.isEmpty()) {
             item(key = "empty") {
-                SectionCard(title = "Noch keine Daten") {
-                    Text("Noch keine Nacht aufgenommen", style = MaterialTheme.typography.titleLarge, color = DriftText)
+                SectionCard(title = stringResource(R.string.trends_empty_section)) {
+                    Text(stringResource(R.string.empty_sessions), style = MaterialTheme.typography.titleLarge, color = DriftText)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Sobald du eine Nacht aufnimmst, erscheint sie hier mit Dauer, Schnarchzeit und Ereignissen.",
+                        stringResource(R.string.trends_empty_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = DriftTextMuted,
                     )
                     Spacer(Modifier.height(14.dp))
-                    DriftSecondaryButton("Zur Startseite", onBack)
+                    DriftSecondaryButton(stringResource(R.string.trends_to_home), onBack)
                 }
             }
         } else {
             item(key = "summary") {
-                SectionCard(title = "Durchschnitt pro Nacht") {
+                SectionCard(title = stringResource(R.string.trends_avg_section)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        StatTile("Nächte", "${complete.size}", if (complete.size != list.size) "${list.size - complete.size} unvollständig" else "aufgenommen", Modifier.weight(1f))
-                        StatTile("Ø Dauer", fmtDurationShort(avgDurMs), null, Modifier.weight(1f))
-                        StatTile("Ø Schnarchen", String.format(Locale.GERMAN, "%.1f Min", avgSnoreMin), null, Modifier.weight(1f))
+                        StatTile(stringResource(R.string.trends_nights), "${complete.size}", if (complete.size != list.size) stringResource(R.string.trends_incomplete, list.size - complete.size) else stringResource(R.string.trends_recorded), Modifier.weight(1f))
+                        StatTile(stringResource(R.string.trends_avg_duration), fmtDurationShort(avgDurMs), null, Modifier.weight(1f))
+                        StatTile(stringResource(R.string.trends_avg_snore), stringResource(R.string.trends_avg_snore_value, String.format(Locale.getDefault(), "%.1f", avgSnoreMin)), null, Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Gesamt: ${complete.sumOf { it.snoreCount }}× Schnarchen · ${complete.sumOf { it.speechCount }}× Sprechen · ${complete.count { it.transcriptsOk > 0 }} Nächte mit Transkript",
+                        stringResource(R.string.trends_total, complete.sumOf { it.snoreCount }, complete.sumOf { it.speechCount }, complete.count { it.transcriptsOk > 0 }),
                         style = MaterialTheme.typography.bodyMedium,
                         color = DriftTextMuted,
                         maxLines = 2,
@@ -140,10 +146,10 @@ fun TrendsScreen(
             }
 
             item(key = "chart") {
-                SectionCard(title = "Schnarchzeit pro Nacht (Minuten)") {
+                SectionCard(title = stringResource(R.string.trends_chart_section)) {
                     if (chartNights.isEmpty()) {
                         Text(
-                            "Noch keine abgeschlossene Nacht – sobald eine Aufnahme endet, erscheint hier das Diagramm.",
+                            stringResource(R.string.trends_chart_empty),
                             style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
                         )
@@ -153,9 +159,9 @@ fun TrendsScreen(
                         Spacer(Modifier.height(10.dp))
                         Text(
                             if (maxMin <= 0.0) {
-                                "Keine Schnarchzeit in den letzten Nächten erkannt."
+                                stringResource(R.string.trends_chart_none)
                             } else {
-                                "Höchster Wert: ${String.format(Locale.GERMAN, "%.1f", maxMin)} Min · letzte ${chartNights.size} Nächte"
+                                stringResource(R.string.trends_chart_max, String.format(Locale.getDefault(), "%.1f", maxMin), chartNights.size)
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
@@ -167,7 +173,7 @@ fun TrendsScreen(
             }
 
             item(key = "list-header") {
-                Text("NÄCHTE", style = MonoLabel, color = DriftTextMuted)
+                Text(stringResource(R.string.trends_nights_header), style = MonoLabel, color = DriftTextMuted)
             }
 
             items(list, key = { it.id }) { night ->
@@ -179,6 +185,7 @@ fun TrendsScreen(
 
 @Composable
 private fun NightRow(night: UiNight, onClick: () -> Unit) {
+    val ctx = LocalContext.current
     val complete = night.status == "done"
     // A live night has no end yet: show now instead of a fake 01:00.
     val endMs = if (night.endedAtMs > 0) night.endedAtMs else System.currentTimeMillis()
@@ -204,11 +211,11 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.height(4.dp))
                 val meta = if (complete) {
-                    "${fmtDurationMs(dur)} · ${night.snoreCount}× Schnarchen (${night.snoreMs / 60_000L} Min) · ${night.speechCount}× Sprechen"
+                    stringResource(R.string.trends_night_meta, fmtDurationMs(ctx, dur), night.snoreCount, night.snoreMs / 60_000L, night.speechCount)
                 } else if (night.status == "recording") {
-                    "Aufnahme läuft · ${night.snoreCount}× Schnarchen · ${night.speechCount}× Sprechen"
+                    stringResource(R.string.trends_night_recording, night.snoreCount, night.speechCount)
                 } else {
-                    "Aufnahme nicht abgeschlossen · ${night.snoreCount}× Schnarchen · ${night.speechCount}× Sprechen"
+                    stringResource(R.string.trends_night_incomplete, night.snoreCount, night.speechCount)
                 }
                 Text(
                     meta,
@@ -220,7 +227,7 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
                 if (night.notes.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Notiz: ${night.notes}",
+                        stringResource(R.string.trends_note, night.notes),
                         style = MonoMicro,
                         color = DriftTextMuted,
                         maxLines = 1,
@@ -229,7 +236,7 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
                 }
             }
             Spacer(Modifier.width(12.dp))
-            Text("›", style = MaterialTheme.typography.titleLarge, color = DriftAccent, maxLines = 1)
+            Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "‹" else "›", style = MaterialTheme.typography.titleLarge, color = DriftAccent, maxLines = 1)
         }
     }
 }
@@ -240,9 +247,10 @@ private fun SnoreBarChart(nights: List<UiNight>, maxMin: Double) {
     val minutes = nights.map { it.snoreMs / 60_000.0 }
     val labels = chartDayLabels(nights.map { it.startedAtMs })
     val topIndex = minutes.indices.maxByOrNull { minutes[it] }
-    val desc = "Balkendiagramm Schnarchzeit pro Nacht: " + nights.indices.joinToString(", ") {
-        "${labels[it].replace('\n', ' ')}: ${String.format(Locale.GERMAN, "%.1f", minutes[it])} Minuten"
+    val descItems = nights.indices.map {
+        stringResource(R.string.trends_chart_desc_item, labels[it].replace('\n', ' '), String.format(Locale.getDefault(), "%.1f", minutes[it]))
     }
+    val desc = stringResource(R.string.trends_chart_desc, descItems.joinToString(", "))
     Column(
         Modifier.fillMaxWidth().semantics { contentDescription = desc }
     ) {

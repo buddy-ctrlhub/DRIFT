@@ -10,6 +10,7 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import com.alaaalali.drift.R
 import java.time.Instant
 
 data class HealthPhase(val startMs: Long, val endMs: Long, val stage: String)
@@ -22,7 +23,7 @@ data class HealthNight(
     val spo2: Double? = null,
     val respiratoryRate: Double? = null,
     val source: String? = null,
-    /** Record types the user did not allow, by German name. */
+    /** Record types the user did not allow, by localized name. */
     val missing: List<String> = emptyList(),
 )
 
@@ -85,11 +86,11 @@ object HealthReader {
         return grantedAll(c, setOf(SLEEP_PERMISSION))
     }
 
-    fun missingNames(granted: Set<String>): List<String> = buildList {
-        if (SLEEP_PERMISSION !in granted) add("Schlafphasen")
-        if (HEART_RATE_PERMISSION !in granted) add("Puls")
-        if (OXYGEN_PERMISSION !in granted) add("SpO₂")
-        if (RESPIRATORY_PERMISSION !in granted) add("Atemrate")
+    fun missingNames(context: Context, granted: Set<String>): List<String> = buildList {
+        if (SLEEP_PERMISSION !in granted) add(context.getString(R.string.health_missing_sleep))
+        if (HEART_RATE_PERMISSION !in granted) add(context.getString(R.string.health_missing_heart_rate))
+        if (OXYGEN_PERMISSION !in granted) add(context.getString(R.string.health_missing_spo2))
+        if (RESPIRATORY_PERMISSION !in granted) add(context.getString(R.string.health_missing_respiratory))
     }
 
     /** Granted subset of [permissions]; empty when nothing is allowed or readable. */
@@ -102,14 +103,15 @@ object HealthReader {
         }
     }
 
-    fun stageLabel(stage: Int): String = when (stage) {
-        STAGE_AWAKE -> "Wach"
-        STAGE_SLEEPING -> "Schlaf"
-        STAGE_OUT_OF_BED -> "Außer Bett"
-        STAGE_LIGHT -> "Leichtschlaf"
-        STAGE_DEEP -> "Tiefschlaf"
-        STAGE_REM -> "REM"
-        else -> "Schlaf"
+    /** Stable stage key; the UI maps it to the current language. */
+    fun stageKey(stage: Int): String = when (stage) {
+        STAGE_AWAKE -> "awake"
+        STAGE_SLEEPING -> "sleep"
+        STAGE_OUT_OF_BED -> "out_of_bed"
+        STAGE_LIGHT -> "light"
+        STAGE_DEEP -> "deep"
+        STAGE_REM -> "rem"
+        else -> "sleep"
     }
 
     private fun sourceLabel(origin: DataOrigin?): String? = try {
@@ -129,7 +131,7 @@ object HealthReader {
         }
         // Each record type is granted separately: read what is allowed instead of nothing.
         if (granted.none { it in permissions }) return HealthNight(available = true, granted = false)
-        val missing = missingNames(granted)
+        val missing = missingNames(context, granted)
 
         val filter = TimeRangeFilter.between(
             Instant.ofEpochMilli(startMs - 60 * 60 * 1000L),
@@ -146,7 +148,7 @@ object HealthReader {
             for (rec in sleep.records) {
                 if (source == null) source = sourceLabel(rec.metadata.dataOrigin)
                 for (st in rec.stages) {
-                    phases += HealthPhase(st.startTime.toEpochMilli(), st.endTime.toEpochMilli(), stageLabel(st.stage))
+                    phases += HealthPhase(st.startTime.toEpochMilli(), st.endTime.toEpochMilli(), stageKey(st.stage))
                 }
             }
         } catch (_: Throwable) {
@@ -208,7 +210,7 @@ object HealthReader {
             val stages = res.records.flatMap { it.stages }.sortedBy { it.endTime }
             val last = stages.lastOrNull() ?: return null
             val ageMs = now - last.endTime.toEpochMilli()
-            if (ageMs > 45 * 60_000L) null else SleepStageNow(stageLabel(last.stage), last.endTime.toEpochMilli(), ageMs / 60_000L)
+            if (ageMs > 45 * 60_000L) null else SleepStageNow(stageKey(last.stage), last.endTime.toEpochMilli(), ageMs / 60_000L)
         } catch (_: Throwable) {
             null
         }

@@ -260,10 +260,10 @@ pub fn list_events(session_id: String) -> Result<Vec<EventRow>, DriftError> {
     with_state(|st| Ok(db::list_events(&st.conn, &session_id)?))
 }
 
-/// Transcribes one speech clip on-device (whisper.cpp, DE-first). Long clips run
-/// without holding the engine lock so recording could continue meanwhile.
+/// Transcribes one speech clip on-device (whisper.cpp, language from settings). Long
+/// clips run without holding the engine lock so recording could continue meanwhile.
 pub fn transcribe_event(event_id: String) -> Result<(), DriftError> {
-    let (clip, data_dir) = with_state(|st| {
+    let (clip, data_dir, language) = with_state(|st| {
         let info = db::get_event_info(&st.conn, &event_id)?
             .ok_or_else(|| DriftError::NotFound { msg: "Ereignis nicht gefunden".into() })?;
         if info.event_type == "snore" || info.event_type == "noise" {
@@ -272,7 +272,8 @@ pub fn transcribe_event(event_id: String) -> Result<(), DriftError> {
         if info.clip_path.is_empty() {
             return Err(DriftError::NotFound { msg: "Clip fehlt".into() });
         }
-        Ok((info.clip_path, st.data_dir.clone()))
+        let language = crate::transcribe::language_or_default(db::get_setting(&st.conn, "whisper_lang")?);
+        Ok((info.clip_path, st.data_dir.clone(), language))
     })?;
     let model = data_dir.join("models").join(crate::transcribe::MODEL_FILE_NAME);
     // Honest failure: an attempted but impossible transcription is stored as
@@ -280,7 +281,7 @@ pub fn transcribe_event(event_id: String) -> Result<(), DriftError> {
     let res = if !model.exists() {
         Err("Sprachmodell fehlt auf dem Gerät".to_string())
     } else {
-        crate::transcribe::transcribe_wav(&model, std::path::Path::new(&clip))
+        crate::transcribe::transcribe_wav(&model, std::path::Path::new(&clip), &language)
     };
     match res {
         Ok(t) => store_transcript(&event_id, &t.text, &t.lang, t.confidence as f64, t.status),

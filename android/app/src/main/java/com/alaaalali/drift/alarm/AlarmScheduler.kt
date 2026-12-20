@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.alaaalali.drift.MainActivity
+import com.alaaalali.drift.R
 import com.alaaalali.drift.data.AlarmDays
 import com.alaaalali.drift.data.Alarms
 import com.alaaalali.drift.data.DriftStore
@@ -93,14 +94,14 @@ object AlarmScheduler {
                 a.id == skipAlarmId || alreadyRang -> w = Alarms.nextWindow(a, now, skipCurrent = true)
                 // Window is running but never rang: keep today's alarm, don't push it to tomorrow.
                 w.startMs <= now -> {
-                    setExact(context, w.latestMs, ringIntent(context, a.id, "Wecker · Spätestens-Zeit"))
+                    setExact(context, w.latestMs, ringIntent(context, a.id, context.getString(R.string.alarm_reason_latest)))
                     continue
                 }
             }
             if (a.smart && smartCapable) {
                 setExact(context, w.startMs, checkIntent(context, a.id))
             } else {
-                setExact(context, w.latestMs, ringIntent(context, a.id, "Wecker · Spätestens-Zeit"))
+                setExact(context, w.latestMs, ringIntent(context, a.id, context.getString(R.string.alarm_reason_latest)))
             }
         }
     }
@@ -174,7 +175,7 @@ object AlarmScheduler {
         baseIntent(context, ACTION_RING, "$URI_SNOOZE$alarmId")
             .putExtra(EXTRA_ALARM_ID, alarmId)
             .putExtra(EXTRA_SNOOZE, true)
-            .putExtra(EXTRA_REASON, "Schlummern · 10 Min"),
+            .putExtra(EXTRA_REASON, context.getString(R.string.alarm_snooze_reason)),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 }

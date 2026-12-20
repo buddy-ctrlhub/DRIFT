@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -135,7 +136,7 @@ fun HomeScreen(
             // .top
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 DriftWordmark(color = palette.clock)
-                TopLabel(batteryPct?.let { "AKKU $it%" } ?: "AKKU", mono, palette.kick)
+                TopLabel(batteryPct?.let { stringResource(R.string.home_battery_percent, it) } ?: stringResource(R.string.home_battery), mono, palette.kick)
             }
 
             // .main
@@ -144,7 +145,7 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("Gute Nacht", fontFamily = sans, fontSize = EM.sp, color = palette.kick)
+                Text(stringResource(R.string.home_good_night), fontFamily = sans, fontSize = EM.sp, color = palette.kick)
                 Text(
                     clockText,
                     style = DriftDisplay.copy(
@@ -155,7 +156,7 @@ fun HomeScreen(
                 )
                 VoiceWave(palette = palette)
                 Text(
-                    (alarm?.let { "Weckerfenster · ${it.windowMinutes} Min" } ?: "Kein Wecker").uppercase(),
+                    (alarm?.let { stringResource(R.string.home_alarm_window, it.windowMinutes) } ?: stringResource(R.string.home_no_alarm)).uppercase(),
                     fontFamily = mono,
                     fontSize = (0.5f * EM).sp,
                     fontWeight = FontWeight.Medium,
@@ -164,7 +165,7 @@ fun HomeScreen(
                 )
                 Spacer(Modifier.height((0.8f * EM).dp))
                 Text(
-                    "Nur ein Spalt Licht. Der Tag ist vorbei.",
+                    stringResource(R.string.home_tagline),
                     fontFamily = sans,
                     fontSize = (0.82f * EM).sp,
                     lineHeight = (1.55f * 0.82f * EM).sp,
@@ -177,7 +178,7 @@ fun HomeScreen(
                 if (errorText != null) {
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "Fehler: $errorText",
+                        stringResource(R.string.home_error, errorText),
                         fontFamily = sans,
                         fontSize = (0.7f * EM).sp,
                         color = com.alaaalali.drift.ui.theme.DriftDanger,
@@ -189,7 +190,7 @@ fun HomeScreen(
                     palette = palette,
                     mono = mono,
                     sans = sans,
-                    alarmValue = alarm?.takeIf { it.enabled }?.let { fmtMinuteOfDay(it.latestMinute) } ?: "aus",
+                    alarmValue = alarm?.takeIf { it.enabled }?.let { fmtMinuteOfDay(it.latestMinute) } ?: stringResource(R.string.common_off),
                     nightValue = lastNight?.let { fmtDurationShort(it.endedAtMs - it.startedAtMs) } ?: "–",
                     onAlarm = onAlarm,
                     onLastReport = onLastReport,
@@ -198,10 +199,10 @@ fun HomeScreen(
 
             // .nav
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                NavItem("HOME", palette, mono, on = true) {}
-                NavItem("WECKER", palette, mono) { onAlarm() }
-                NavItem("TRENDS", palette, mono) { onTrends() }
-                NavItem("MEHR", palette, mono) { onSettings() }
+                NavItem(stringResource(R.string.nav_home), palette, mono, on = true) {}
+                NavItem(stringResource(R.string.nav_alarm), palette, mono) { onAlarm() }
+                NavItem(stringResource(R.string.nav_trends), palette, mono) { onTrends() }
+                NavItem(stringResource(R.string.nav_more), palette, mono) { onSettings() }
             }
         }
     }
@@ -295,7 +296,7 @@ private fun TorchCta(palette: SpaltPalette, mono: FontFamily, onClick: () -> Uni
             )
             Spacer(Modifier.width((0.55f * EM).dp))
             Text(
-                "SCHLAFEN",
+                stringResource(R.string.home_sleep_button),
                 fontFamily = mono,
                 fontSize = (0.74f * EM).sp,
                 fontWeight = FontWeight.SemiBold,
@@ -320,8 +321,8 @@ private fun StatsRow(
         Box(Modifier.fillMaxWidth().height(1.dp).background(palette.rgb.copy(alpha = 0.24f)))
         Spacer(Modifier.height((0.75f * EM).dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy((0.8f * EM).dp)) {
-            Stat(alarmValue, "Wecker", palette, sans, mono, Modifier.weight(1f), onAlarm)
-            Stat(nightValue, "Letzte Nacht", palette, sans, mono, Modifier.weight(1f), onLastReport)
+            Stat(alarmValue, stringResource(R.string.home_stat_alarm), palette, sans, mono, Modifier.weight(1f), onAlarm)
+            Stat(nightValue, stringResource(R.string.home_stat_last_night), palette, sans, mono, Modifier.weight(1f), onLastReport)
         }
     }
 }

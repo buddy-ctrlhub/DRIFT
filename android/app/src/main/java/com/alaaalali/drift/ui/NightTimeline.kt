@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
@@ -21,7 +22,10 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.annotation.StringRes
+import com.alaaalali.drift.R
 import com.alaaalali.drift.data.UiEvent
+import com.alaaalali.drift.data.eventLabelRes
 import com.alaaalali.drift.health.HealthPhase
 import com.alaaalali.drift.ui.theme.DriftNoise
 import com.alaaalali.drift.ui.theme.DriftPhaseAwake
@@ -34,11 +38,22 @@ import com.alaaalali.drift.ui.theme.DriftTextMuted
 import com.alaaalali.drift.ui.theme.MonoMicro
 
 fun phaseColor(stage: String): Color = when (stage) {
-    "Leichtschlaf" -> DriftPhaseLight
-    "Tiefschlaf" -> DriftPhaseDeep
-    "REM" -> DriftPhaseRem
-    "Wach" -> DriftPhaseAwake
+    "light" -> DriftPhaseLight
+    "deep" -> DriftPhaseDeep
+    "rem" -> DriftPhaseRem
+    "awake" -> DriftPhaseAwake
     else -> DriftNoise
+}
+
+/** Localized name of a stable stage key from [com.alaaalali.drift.health.HealthReader]. */
+@StringRes
+fun phaseNameRes(stage: String): Int = when (stage) {
+    "awake" -> R.string.phase_awake
+    "out_of_bed" -> R.string.phase_out_of_bed
+    "light" -> R.string.phase_light
+    "deep" -> R.string.phase_deep
+    "rem" -> R.string.phase_rem
+    else -> R.string.phase_sleep
 }
 
 /**
@@ -57,9 +72,11 @@ fun NightTimeline(
 ) {
     val duration = (endMs - startMs).coerceAtLeast(1L)
     val density = LocalDensity.current
-    val desc = buildString {
-        append("Zeitachse mit ${events.size} Ereignissen")
-        if (phases.isNotEmpty()) append(" und ${phases.size} Schlafphasen")
+    val context = LocalContext.current
+    val desc = if (phases.isEmpty()) {
+        context.getString(R.string.timeline_desc, events.size)
+    } else {
+        context.getString(R.string.timeline_desc_phases, events.size, phases.size)
     }
 
     fun fraction(ms: Long): Float = ((ms - startMs).toDouble() / duration.toDouble()).coerceIn(0.0, 1.0).toFloat()
@@ -73,7 +90,9 @@ fun NightTimeline(
                 // The markers are touch-only otherwise: expose each event as an action
                 // so TalkBack users get the same shortcut as the list below.
                 customActions = events.map { ev ->
-                    CustomAccessibilityAction("${ev.label} +${fmtOffset(ev.tStartMs - startMs)} auswählen") {
+                    CustomAccessibilityAction(
+                        context.getString(R.string.timeline_action, context.getString(eventLabelRes(ev.type)), fmtOffset(ev.tStartMs - startMs)),
+                    ) {
                         onEventTap(ev)
                         true
                     }

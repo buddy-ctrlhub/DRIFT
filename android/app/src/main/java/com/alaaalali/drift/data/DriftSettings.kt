@@ -1,6 +1,7 @@
 package com.alaaalali.drift.data
 
 import android.content.Context
+import com.alaaalali.drift.R
 import uniffi.drift_core.driftInit
 import uniffi.drift_core.getSetting
 import uniffi.drift_core.setSetting
@@ -10,6 +11,7 @@ object DriftStore {
     const val KEY_RETENTION_DAYS = "retention_days"
     const val KEY_ALARMS = "alarms"
     const val KEY_PALETTE = "palette"
+    const val KEY_WHISPER_LANG = "whisper_lang"
     const val DEFAULT_RETENTION_DAYS = 14
 
     // Unreadable alarm JSON is copied here before anything can overwrite it.
@@ -54,7 +56,7 @@ object DriftStore {
 
     /** Like [get], but a failed DB call throws instead of looking like a missing key. */
     private fun getStrict(context: Context, key: String): String? {
-        check(ensureInit(context)) { "Store nicht verfügbar" }
+        check(ensureInit(context)) { context.getString(R.string.store_unavailable) }
         return getSetting(key)
     }
 
@@ -75,6 +77,11 @@ object DriftStore {
     fun setPalette(context: Context, id: String) {
         set(context, KEY_PALETTE, id)
     }
+
+    /** "" means whisper detects the language itself; nothing stored means German. */
+    fun whisperLang(context: Context): String = WhisperLanguages.normalize(get(context, KEY_WHISPER_LANG))
+
+    fun setWhisperLang(context: Context, code: String): Boolean = set(context, KEY_WHISPER_LANG, code)
 
     /**
      * All alarms, or null when the store could not be read – a failed read must

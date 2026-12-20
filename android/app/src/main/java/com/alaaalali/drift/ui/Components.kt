@@ -45,6 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -56,6 +58,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.LayoutDirection
+import com.alaaalali.drift.R
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.ui.theme.ActiveSpaltPalette
 import com.alaaalali.drift.ui.theme.DriftAccent
@@ -125,7 +129,10 @@ fun BackRow(onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
             modifier = Modifier.heightIn(min = 48.dp),
             contentPadding = PaddingValues(horizontal = 4.dp),
         ) {
-            Text("‹ ZURÜCK", style = MonoMicro, color = DriftTextMuted)
+            val back = stringResource(R.string.common_back)
+            // The chevron is an icon: mirror it in RTL like a platform back arrow.
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            Text(if (rtl) back.replace('‹', '›') else back, style = MonoMicro, color = DriftTextMuted)
         }
         Spacer(Modifier.weight(1f))
         trailing?.invoke()
@@ -241,8 +248,8 @@ fun StepperRow(
     onPlus: () -> Unit,
     minusEnabled: Boolean = true,
     plusEnabled: Boolean = true,
-    minusLabel: String = "Verringern",
-    plusLabel: String = "Erhöhen",
+    minusLabel: String = stringResource(R.string.common_decrease),
+    plusLabel: String = stringResource(R.string.common_increase),
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
@@ -322,7 +329,7 @@ fun ConfirmDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("ABBRECHEN", style = MonoLabel, color = DriftTextMuted)
+                Text(stringResource(R.string.common_cancel).uppercase(), style = MonoLabel, color = DriftTextMuted)
             }
         },
     )
@@ -336,13 +343,14 @@ fun ConfirmDialog(
 @Composable
 fun InfoDot(text: String, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
+    val infoDesc = stringResource(R.string.common_more_info, text.substringBefore('.').take(60))
     Box(
         modifier
             .size(48.dp)
             .clickable { open = true }
             .semantics {
                 role = Role.Button
-                contentDescription = "Mehr erfahren: " + text.substringBefore('.').take(60)
+                contentDescription = infoDesc
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -377,7 +385,7 @@ fun InfoDot(text: String, modifier: Modifier = Modifier) {
             },
             confirmButton = {
                 TextButton(onClick = { open = false }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("OK", style = MonoLabel, color = DriftAccent)
+                    Text(stringResource(R.string.common_ok), style = MonoLabel, color = DriftAccent)
                 }
             },
         )

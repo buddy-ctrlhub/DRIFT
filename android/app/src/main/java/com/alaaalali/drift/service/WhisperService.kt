@@ -69,16 +69,16 @@ class WhisperService : Service() {
             val mgr = getSystemService(NotificationManager::class.java)
             if (mgr.getNotificationChannel(CHANNEL_ID) == null) {
                 mgr.createNotificationChannel(
-                    NotificationChannel(CHANNEL_ID, "Lokale Transkription", NotificationManager.IMPORTANCE_LOW).apply {
-                        description = "Spracherkennung auf dem Gerät, ohne Ton"
+                    NotificationChannel(CHANNEL_ID, getString(R.string.whisper_channel_name), NotificationManager.IMPORTANCE_LOW).apply {
+                        description = getString(R.string.whisper_channel_desc)
                         setShowBadge(false)
                     },
                 )
             }
             val notif = NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_drift)
-                .setContentTitle("Transkription läuft lokal")
-                .setContentText("Clips werden auf dem Gerät verschriftlicht.")
+                .setContentTitle(getString(R.string.whisper_notif_title))
+                .setContentText(getString(R.string.whisper_notif_text))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .build()
@@ -98,7 +98,7 @@ class WhisperService : Service() {
             driftInitWorker(File(filesDir, "drift").absolutePath)
             null
         } catch (e: Throwable) {
-            e.message ?: "Init fehlgeschlagen"
+            e.message ?: getString(R.string.whisper_init_failed)
         }
         for (eventId in eventIds) {
             if (initError != null) {
@@ -109,7 +109,7 @@ class WhisperService : Service() {
                 transcribeEvent(eventId)
                 null
             } catch (e: Throwable) {
-                e.message ?: "Transkription fehlgeschlagen"
+                e.message ?: getString(R.string.whisper_failed)
             }
             publish(eventId, if (error == null) WhisperProtocol.RESULT_OK else WhisperProtocol.RESULT_ERROR, error)
         }

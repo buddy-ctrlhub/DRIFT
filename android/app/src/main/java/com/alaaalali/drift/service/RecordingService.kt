@@ -216,7 +216,7 @@ class RecordingService : Service() {
         storageWarned = true
         try {
             val mgr = getSystemService(NotificationManager::class.java)
-            mgr.notify(NOTIF_ID, buildNotification("Speicher voll – neue Ereignisse werden ohne Clip gespeichert. Bitte Platz schaffen."))
+            mgr.notify(NOTIF_ID, buildNotification(getString(R.string.service_storage_full)))
         } catch (_: Throwable) {
         }
     }

@@ -29,7 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.alaaalali.drift.R
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftDanger
@@ -68,19 +70,19 @@ fun SleepSetupScreen(
         DriftWordmark()
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "Nacht vorbereiten",
+            text = stringResource(R.string.sleep_setup_title),
             style = MaterialTheme.typography.headlineMedium,
             color = DriftText,
         )
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "Handy flach hinlegen.",
+                text = stringResource(R.string.sleep_setup_place),
                 style = MaterialTheme.typography.bodyMedium,
                 color = DriftTextMuted,
             )
             Spacer(Modifier.width(6.dp))
-            InfoDot("Leg das Handy flach auf den Tisch oder die Nachttischkante. Am besten an das Ladekabel hängen.")
+            InfoDot(stringResource(R.string.sleep_setup_place_info))
         }
 
         Spacer(Modifier.height(36.dp))
@@ -105,19 +107,19 @@ fun SleepSetupScreen(
                         .alpha(pulse),
                 )
                 Spacer(Modifier.height(6.dp))
-                Text("HANDY", style = MonoMicro, color = DriftTextMuted)
+                Text(stringResource(R.string.sleep_setup_phone), style = MonoMicro, color = DriftTextMuted)
             }
         }
 
         Spacer(Modifier.height(32.dp))
         DriftPrimaryButton(
-            text = "Aufnahme starten",
+            text = stringResource(R.string.sleep_setup_start),
             onClick = onStart,
         )
         if (micDenied) {
             Spacer(Modifier.height(10.dp))
             Text(
-                text = "Ohne Mikrofon keine Aufnahme – erlaube es in den Android-Einstellungen.",
+                text = stringResource(R.string.sleep_setup_mic_denied),
                 style = MaterialTheme.typography.bodyMedium,
                 color = DriftDanger,
             )
@@ -132,7 +134,7 @@ fun SleepSetupScreen(
         }
         Spacer(Modifier.height(12.dp))
         TextButton(onClick = onBack) {
-            Text("ABBRECHEN", style = MonoLabel, color = DriftAccent)
+            Text(stringResource(R.string.common_cancel).uppercase(), style = MonoLabel, color = DriftAccent)
         }
     }
 }

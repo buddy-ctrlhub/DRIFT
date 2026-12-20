@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.alaaalali.drift.R
 import com.alaaalali.drift.service.WhisperProtocol
 import com.alaaalali.drift.service.WhisperService
 import kotlinx.coroutines.CoroutineScope
@@ -70,7 +71,7 @@ class DriftRepository(private val appContext: Context) {
             }
             refresh()
         } catch (e: Throwable) {
-            _state.value = HomeUiState.Error(e.message ?: "Init fehlgeschlagen")
+            _state.value = HomeUiState.Error(e.message ?: appContext.getString(R.string.repo_init_failed))
         }
     }
 
@@ -93,7 +94,6 @@ class DriftRepository(private val appContext: Context) {
             Log.w("Drift", "model asset copy failed: ${e.message}")
         }
     }
-
     fun modelReady(): Boolean {
         val f = File(dataDir, "models/$MODEL_FILE")
         return f.exists() && f.length() > MODEL_MIN_BYTES
@@ -111,7 +111,7 @@ class DriftRepository(private val appContext: Context) {
                 }
             }
         } catch (e: Throwable) {
-            _state.value = HomeUiState.Error(e.message ?: "Status fehlgeschlagen")
+            _state.value = HomeUiState.Error(e.message ?: appContext.getString(R.string.repo_status_failed))
         }
     }
 
@@ -136,8 +136,8 @@ class DriftRepository(private val appContext: Context) {
             _state.value = when (s) {
                 is EngineStatus.Recording -> HomeUiState.Recording(s.sessionId, s.startedAtMs)
                 // The engine still finalizes the last night; the core refuses a start on purpose.
-                is EngineStatus.Stopping -> HomeUiState.Error("Aufnahme wird gerade beendet – bitte kurz warten.")
-                else -> HomeUiState.Error(e.message ?: "Start fehlgeschlagen")
+                is EngineStatus.Stopping -> HomeUiState.Error(appContext.getString(R.string.repo_stopping))
+                else -> HomeUiState.Error(e.message ?: appContext.getString(R.string.repo_start_failed))
             }
             Result.failure(e)
         }

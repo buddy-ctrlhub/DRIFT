@@ -38,18 +38,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.annotation.StringRes
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alaaalali.drift.BuildConfig
+import com.alaaalali.drift.R
 import com.alaaalali.drift.alarm.AlarmScheduler
 import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.HomeUiState
+import com.alaaalali.drift.data.WhisperLanguages
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftAccentDim
@@ -67,6 +72,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val RETENTION_PRESETS = listOf(7, 14, 30, 90)
+
+@StringRes
+private fun paletteNameRes(id: String): Int = when (id) {
+    "rot" -> R.string.palette_rot
+    "bernstein" -> R.string.palette_bernstein
+    "mond" -> R.string.palette_mond
+    "salbei" -> R.string.palette_salbei
+    "amethyst" -> R.string.palette_amethyst
+    else -> R.string.palette_kerze
+}
 
 @Composable
 fun SettingsScreen(
@@ -102,12 +117,14 @@ fun SettingsScreen(
             emptySet()
         }
         hcGranted = granted.isNotEmpty()
-        hcMissing = if (hcAvailable) HealthReader.missingNames(granted) else emptyList()
+        hcMissing = if (hcAvailable) HealthReader.missingNames(ctx, granted) else emptyList()
     }
 
     var retention by remember { mutableStateOf(DriftStore.DEFAULT_RETENTION_DAYS) }
     var palette by remember { mutableStateOf("rot") }
     var ambientFx by remember { mutableStateOf(true) }
+    var whisperLang by remember { mutableStateOf(WhisperLanguages.DEFAULT) }
+    var langSaveFailed by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         // The store is SQLite shared with :whisper – read it off the UI thread.
         withContext(Dispatchers.IO) {
@@ -119,6 +136,7 @@ fun SettingsScreen(
             }
             palette = DriftStore.palette(ctx)
             ambientFx = ambientFxEnabled(ctx)
+            whisperLang = DriftStore.whisperLang(ctx)
         }
     }
     var cleanupMsg by remember { mutableStateOf<String?>(null) }
@@ -143,7 +161,19 @@ fun SettingsScreen(
             if (!DriftStore.setRetentionDays(ctx, days)) {
                 // Roll the chip back: the store still enforces the old value.
                 retention = previous
-                cleanupMsg = "Aufbewahrung konnte nicht gespeichert werden."
+                cleanupMsg = ctx.getString(R.string.settings_retention_save_failed)
+            }
+        }
+    }
+
+    fun chooseWhisperLang(code: String) {
+        val previous = whisperLang
+        whisperLang = code
+        langSaveFailed = false
+        scope.launch(Dispatchers.IO) {
+            if (!DriftStore.setWhisperLang(ctx, code)) {
+                whisperLang = previous
+                langSaveFailed = true
             }
         }
     }
@@ -157,14 +187,14 @@ fun SettingsScreen(
             Column {
                 BackRow(onBack = onBack)
                 Spacer(Modifier.height(4.dp))
-                DriftScreenTitle("Einstellungen", "Privatsphäre, Health Connect, Aufbewahrung")
+                DriftScreenTitle(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle))
             }
         }
 
         item {
-            SectionCard(title = "Licht") {
+            SectionCard(title = stringResource(R.string.settings_light)) {
                 Text(
-                    "Welche Farbe soll dein Licht haben?",
+                    stringResource(R.string.settings_light_question),
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftText,
                 )
@@ -192,7 +222,7 @@ fun SettingsScreen(
                                         Box(Modifier.size(14.dp).background(p.rgb, CircleShape))
                                         Spacer(Modifier.width(8.dp))
                                         Text(
-                                            p.name,
+                                            stringResource(paletteNameRes(p.id)),
                                             style = MonoLabel,
                                             color = if (selected) p.soft else DriftTextMuted,
                                         )
@@ -207,7 +237,7 @@ fun SettingsScreen(
         }
 
         item {
-            SectionCard(title = "Darstellung") {
+            SectionCard(title = stringResource(R.string.settings_appearance)) {
                 val setAmbient: (Boolean) -> Unit = { on ->
                     ambientFx = on
                     scope.launch(Dispatchers.IO) { DriftStore.set(ctx, KEY_AMBIENT_FX, if (on) "1" else "0") }
@@ -218,12 +248,12 @@ fun SettingsScreen(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "Ruhige Effekte",
+                            stringResource(R.string.settings_calm_fx),
                             style = MaterialTheme.typography.titleLarge,
                             color = DriftText,
                         )
                         Text(
-                            "Ambient-Licht auf der Startseite.",
+                            stringResource(R.string.settings_calm_fx_desc),
                             style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
                         )
@@ -243,82 +273,79 @@ fun SettingsScreen(
         }
 
         item {
-            SectionCard(title = "Privatsphäre") {
+            SectionCard(title = stringResource(R.string.privacy_title)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     Text(
-                        "Alles bleibt auf diesem Gerät.",
+                        stringResource(R.string.settings_privacy_line),
                         style = MaterialTheme.typography.bodyLarge,
                         color = DriftText,
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(8.dp))
-                    InfoDot(
-                        "Alles bleibt auf diesem Gerät. Kein Konto, keine Cloud, kein Upload – weder von Audio noch von Gesundheitsdaten.\n\n" +
-                            "DRIFT nimmt nur während „Schlafen“ auf – und speichert kurze Event-Clips statt Rohaufnahmen. Geteilt wird nur, wenn du es antippst."
-                    )
+                    InfoDot(stringResource(R.string.settings_privacy_info))
                 }
             }
         }
 
         item {
-            SectionCard(title = "Health Connect") {
+            SectionCard(title = stringResource(R.string.health_connect_name)) {
                 when {
                     !hcAvailable -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                "Nicht verfügbar auf diesem Gerät",
+                                stringResource(R.string.settings_health_unavailable),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = DriftText,
                                 modifier = Modifier.weight(1f),
                             )
                             Spacer(Modifier.width(8.dp))
-                            InfoDot("Health Connect fehlt auf diesem Gerät – keine Schlafphasen, kein Puls. Der Smart-Wecker nimmt ehrlich die Spätestens-Zeit.")
+                            InfoDot(stringResource(R.string.settings_health_unavailable_info))
                         }
                     }
                     hcGranted -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                "Verbunden – nur Lesen",
+                                stringResource(R.string.settings_health_connected),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = DriftText,
                                 modifier = Modifier.weight(1f),
                             )
                             Spacer(Modifier.width(8.dp))
-                            InfoDot("DRIFT liest nur die Datentypen, die du in Health Connect erlaubst – und schreibt nichts zurück. Nichts wird hochgeladen.")
+                            InfoDot(stringResource(R.string.settings_health_connected_info))
                         }
                         if (hcMissing.isNotEmpty()) {
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "Nicht erlaubt: ${hcMissing.joinToString(", ")} – in Health Connect freigeben.",
+                                stringResource(R.string.settings_health_missing, hcMissing.joinToString(", ")),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = DriftTextMuted,
                             )
                         }
                         Spacer(Modifier.height(10.dp))
-                        DriftSecondaryButton("Berechtigungen ändern", onRequestHealth)
+                        DriftSecondaryButton(stringResource(R.string.settings_health_change), onRequestHealth)
                     }
                     else -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                "Lesezugriff nicht erteilt",
+                                stringResource(R.string.settings_health_not_granted),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = DriftText,
                                 modifier = Modifier.weight(1f),
                             )
                             Spacer(Modifier.width(8.dp))
-                            InfoDot("Erlaube DRIFT den Lesezugriff: Schlafphasen und Vitalwerte im Bericht, Leichtschlaf für den Smart-Wecker. Nur lesen.")
+                            InfoDot(stringResource(R.string.settings_health_not_granted_info))
                         }
                         Spacer(Modifier.height(10.dp))
-                        DriftSecondaryButton("Health Connect verbinden", onRequestHealth)
+                        DriftSecondaryButton(stringResource(R.string.settings_health_connect), onRequestHealth)
                     }
                 }
             }
         }
 
         item {
-            SectionCard(title = "Aufbewahrung") {
+            SectionCard(title = stringResource(R.string.settings_retention)) {
                 Text(
-                    "Aufnahmen automatisch löschen nach",
+                    stringResource(R.string.settings_retention_auto_delete),
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftText,
                 )
@@ -345,7 +372,7 @@ fun SettingsScreen(
                                     textAlign = TextAlign.Center,
                                 )
                                 Text(
-                                    "TAGE",
+                                    stringResource(R.string.settings_retention_days_unit),
                                     style = MonoMicro,
                                     color = if (selected) DriftAccent else DriftTextMuted,
                                     textAlign = TextAlign.Center,
@@ -357,26 +384,26 @@ fun SettingsScreen(
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     Text(
-                        "Nächte älter als $retention Tage werden gelöscht.",
+                        stringResource(R.string.settings_retention_older, retention),
                         style = MonoMicro,
                         color = DriftTextMuted,
                         modifier = Modifier.weight(1f),
                     )
-                    InfoDot("Nächte, die älter als $retention Tage sind, werden beim App-Start und auf Knopfdruck mit Clips, Transkripten und Notizen gelöscht.")
+                    InfoDot(stringResource(R.string.settings_retention_older_info, retention))
                 }
                 Spacer(Modifier.height(10.dp))
                 DriftSecondaryButton(
-                    text = if (cleanupBusy) "Räumt auf …" else "Jetzt aufräumen",
+                    text = if (cleanupBusy) stringResource(R.string.settings_cleanup_busy) else stringResource(R.string.settings_cleanup_now),
                     onClick = {
                         cleanupBusy = true
                         cleanupMsg = null
                         scope.launch {
                             repo.enforceRetention(retention)
                                 .onSuccess { deleted ->
-                                    cleanupMsg = if (deleted > 0) "$deleted ältere ${if (deleted == 1) "Nacht" else "Nächte"} gelöscht."
-                                    else "Nichts zu löschen – alle Nächte sind innerhalb von $retention Tagen."
+                                    cleanupMsg = if (deleted > 0) ctx.resources.getQuantityString(R.plurals.settings_retention_deleted, deleted, deleted)
+                                    else ctx.getString(R.string.settings_cleanup_nothing, retention)
                                 }
-                                .onFailure { cleanupMsg = "Aufräumen fehlgeschlagen: ${it.message ?: "unbekannter Fehler"}" }
+                                .onFailure { cleanupMsg = ctx.getString(R.string.settings_cleanup_failed, it.message ?: ctx.getString(R.string.common_unknown_error)) }
                             cleanupBusy = false
                         }
                     },
@@ -385,7 +412,7 @@ fun SettingsScreen(
                 if (recording) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Während einer Aufnahme nicht möglich – das Aufräumen hält die Aufnahme an.",
+                        stringResource(R.string.settings_cleanup_not_recording),
                         style = MonoMicro,
                         color = DriftTextMuted,
                     )
@@ -398,52 +425,98 @@ fun SettingsScreen(
         }
 
         item {
-            SectionCard(title = "Sprachmodell") {
+            SectionCard(title = stringResource(R.string.settings_language_model)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Dot(if (modelReady) DriftAccent else DriftDanger, size = 10)
+                    Spacer(Modifier.width(8.dp))
                     Text(
-                        if (modelReady) "  Modell bereit · Transkription lokal" else "  Modell fehlt · Transkription nicht verfügbar",
+                        if (modelReady) stringResource(R.string.settings_model_ready) else stringResource(R.string.settings_model_missing),
                         style = MaterialTheme.typography.titleLarge,
                         color = DriftText,
                         modifier = Modifier.weight(1f),
                     )
-                    InfoDot("Whisper base (q5_1, ca. 60 MB), Deutsch zuerst, nur auf Sprach-Clips. Unsichere Transkripte heißen ehrlich „unklar“.")
+                    InfoDot(stringResource(R.string.settings_model_info))
+                }
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.settings_transcription_language),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = DriftText,
+                )
+                Text(
+                    stringResource(R.string.settings_transcription_language_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = DriftTextMuted,
+                )
+                Spacer(Modifier.height(8.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (l in WhisperLanguages.all) {
+                        val selected = whisperLang == l.code
+                        Surface(
+                            onClick = { chooseWhisperLang(l.code) },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            color = if (selected) DriftAccent.copy(alpha = 0.16f) else DriftSurface2,
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, if (selected) DriftAccent else DriftAccent.copy(alpha = 0.24f)),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    stringResource(l.nameRes),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = if (selected) DriftText else DriftTextMuted,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Text(
+                                    if (l.code.isEmpty()) "AUTO" else l.code.uppercase(),
+                                    style = MonoMicro,
+                                    color = if (selected) DriftAccent else DriftTextMuted,
+                                )
+                            }
+                        }
+                    }
+                }
+                if (langSaveFailed) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(stringResource(R.string.settings_language_save_failed), style = MonoMicro, color = DriftDanger)
                 }
             }
         }
 
         if (!batteryOk) {
             item {
-                SectionCard(title = "Akku-Optimierung") {
+                SectionCard(title = stringResource(R.string.settings_battery)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                         Text(
-                            "Akku-Optimierung aussetzen empfohlen",
+                            stringResource(R.string.settings_battery_recommend),
                             style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
                             modifier = Modifier.weight(1f),
                         )
                         Spacer(Modifier.width(8.dp))
-                        InfoDot("Android kann DRIFT im Hintergrund drosseln. Für zuverlässige Aufnahmen und Wecker: Akku-Optimierung aussetzen – Knopf im Wecker-Screen.")
+                        InfoDot(stringResource(R.string.settings_battery_info))
                     }
                 }
             }
         }
 
         item {
-            SectionCard(title = "Alle Daten löschen") {
+            SectionCard(title = stringResource(R.string.settings_delete_all)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     Text(
-                        "Löscht alles außer Health Connect.",
+                        stringResource(R.string.settings_delete_all_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = DriftTextMuted,
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(8.dp))
-                    InfoDot("Löscht alle Nächte, Clips, Notizen und Einstellungen – inklusive Wecker. Health Connect bleibt unberührt.")
+                    InfoDot(stringResource(R.string.settings_delete_all_info))
                 }
                 Spacer(Modifier.height(10.dp))
                 DriftSecondaryButton(
-                    text = "Alle Daten löschen",
+                    text = stringResource(R.string.settings_delete_all),
                     onClick = { showDeleteAll = true },
                     danger = true,
                     enabled = !deleteAllBusy && !recording,
@@ -451,7 +524,7 @@ fun SettingsScreen(
                 if (recording) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Während einer Aufnahme nicht möglich – der Core lehnt das Löschen ab.",
+                        stringResource(R.string.settings_delete_not_recording),
                         style = MonoMicro,
                         color = DriftTextMuted,
                     )
@@ -471,10 +544,10 @@ fun SettingsScreen(
                 border = BorderStroke(1.dp, DriftAccent.copy(alpha = 0.24f)),
             ) {
                 Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("DRIFT ${BuildConfig.VERSION_NAME}", style = MonoLabel, color = DriftAccentDim)
+                    Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), style = MonoLabel, color = DriftAccentDim)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Lokal. Ehrlich. Ruhig. Keine medizinische Diagnose.",
+                        stringResource(R.string.settings_tagline),
                         style = MonoMicro,
                         color = DriftTextMuted,
                         textAlign = TextAlign.Center,
@@ -486,9 +559,9 @@ fun SettingsScreen(
 
     if (showDeleteAll && !recording) {
         ConfirmDialog(
-            title = "Alle Daten löschen?",
-            text = "Alles auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.",
-            confirmLabel = "Alle löschen",
+            title = stringResource(R.string.settings_delete_dialog_title),
+            text = stringResource(R.string.settings_delete_dialog_text),
+            confirmLabel = stringResource(R.string.settings_delete_dialog_confirm),
             onConfirm = {
                 showDeleteAll = false
                 deleteAllBusy = true
@@ -504,7 +577,7 @@ fun SettingsScreen(
                         }
                         .onFailure {
                             deleteAllBusy = false
-                            deleteError = "Löschen fehlgeschlagen: ${it.message ?: "unbekannter Fehler"}"
+                            deleteError = ctx.getString(R.string.settings_delete_failed, it.message ?: ctx.getString(R.string.common_unknown_error))
                             // The alarms were cancelled before the delete; nothing was
                             // deleted, so put them back instead of leaving them silent.
                             AlarmScheduler.scheduleNextAsync(ctx)

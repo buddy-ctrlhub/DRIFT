@@ -1,0 +1,396 @@
+<resources>
+    <!-- Gemeinsame Bausteine -->
+    <string name="common_back">‹ ZURÜCK</string>
+    <string name="common_cancel">Abbrechen</string>
+    <string name="common_ok">OK</string>
+    <string name="common_delete">Löschen</string>
+    <string name="common_more_info">Mehr erfahren: %1$s</string>
+    <string name="common_decrease">Verringern</string>
+    <string name="common_increase">Erhöhen</string>
+    <string name="common_save">Speichern</string>
+    <string name="common_edit">BEARBEITEN</string>
+    <string name="common_delete_upper">LÖSCHEN</string>
+    <string name="common_off">aus</string>
+    <string name="common_unknown_error">unbekannter Fehler</string>
+    <string name="store_unavailable">Store nicht verfügbar</string>
+
+    <!-- Start -->
+    <string name="home_good_night">Gute Nacht</string>
+    <string name="home_battery">AKKU</string>
+    <string name="home_battery_percent">AKKU %1$d%%</string>
+    <string name="home_alarm_window">Weckerfenster · %1$d Min</string>
+    <string name="home_no_alarm">Kein Wecker</string>
+    <string name="home_tagline">Nur ein Spalt Licht. Der Tag ist vorbei.</string>
+    <string name="home_error">Fehler: %1$s</string>
+    <string name="home_sleep_button">SCHLAFEN</string>
+    <string name="home_stat_alarm">Wecker</string>
+    <string name="home_stat_last_night">Letzte Nacht</string>
+    <string name="nav_home">HOME</string>
+    <string name="nav_alarm">WECKER</string>
+    <string name="nav_trends">TRENDS</string>
+    <string name="nav_more">MEHR</string>
+
+    <!-- Aufnahme-Leiste / Benachrichtigung -->
+    <string name="recording_bar">Aufnahme · %1$s</string>
+    <string name="sleep_button">Schlafen</string>
+    <string name="stop_button">Stopp</string>
+    <string name="recording_title">Aufnahme läuft lokal</string>
+    <string name="recording_hint">DRIFT hört nur auf diesem Gerät zu. Keine Cloud.</string>
+    <string name="notif_channel_name">Schlafaufnahme</string>
+    <string name="notif_channel_desc">Zeigt an, dass DRIFT lokal aufnimmt</string>
+    <string name="notif_recording">DRIFT nimmt lokal auf</string>
+    <string name="notif_action_stop">Stopp</string>
+    <string name="service_storage_full">Speicher voll – neue Ereignisse werden ohne Clip gespeichert. Bitte Platz schaffen.</string>
+    <string name="permission_mic_rationale">DRIFT braucht das Mikrofon, um Schnarchen und Sprechen in der Nacht lokal zu erkennen. Audio bleibt nur auf deinem Gerät.</string>
+    <string name="permission_notif_rationale">Die Benachrichtigung zeigt dir ehrlich an, solange die Aufnahme läuft.</string>
+
+    <!-- Nacht vorbereiten -->
+    <string name="sleep_setup_title">Nacht vorbereiten</string>
+    <string name="sleep_setup_place">Handy flach hinlegen.</string>
+    <string name="sleep_setup_place_info">Leg das Handy flach auf den Tisch oder die Nachttischkante. Am besten an das Ladekabel hängen.</string>
+    <string name="sleep_setup_phone">HANDY</string>
+    <string name="sleep_setup_start">Aufnahme starten</string>
+    <string name="sleep_setup_mic_denied">Ohne Mikrofon keine Aufnahme – erlaube es in den Android-Einstellungen.</string>
+
+    <!-- Einstellungen -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_subtitle">Privatsphäre, Health Connect, Aufbewahrung</string>
+    <string name="settings_light">Licht</string>
+    <string name="settings_light_question">Welche Farbe soll dein Licht haben?</string>
+    <string name="palette_rot">Rotglut</string>
+    <string name="palette_bernstein">Bernstein</string>
+    <string name="palette_mond">Mondblau</string>
+    <string name="palette_salbei">Salbei</string>
+    <string name="palette_amethyst">Amethyst</string>
+    <string name="palette_kerze">Kerze</string>
+    <string name="settings_appearance">Darstellung</string>
+    <string name="settings_calm_fx">Ruhige Effekte</string>
+    <string name="settings_calm_fx_desc">Ambient-Licht auf der Startseite.</string>
+    <string name="privacy_title">Privatsphäre</string>
+    <string name="privacy_body">Alles bleibt auf diesem Gerät. Kein Konto, keine Cloud, kein Upload.</string>
+    <string name="settings_privacy_line">Alles bleibt auf diesem Gerät.</string>
+    <string name="settings_privacy_info">Alles bleibt auf diesem Gerät. Kein Konto, keine Cloud, kein Upload – weder von Audio noch von Gesundheitsdaten.\n\nDRIFT nimmt nur während „Schlafen“ auf – und speichert kurze Event-Clips statt Rohaufnahmen. Geteilt wird nur, wenn du es antippst.</string>
+    <string name="settings_health_unavailable">Nicht verfügbar auf diesem Gerät</string>
+    <string name="settings_health_unavailable_info">Health Connect fehlt auf diesem Gerät – keine Schlafphasen, kein Puls. Der Smart-Wecker nimmt ehrlich die Spätestens-Zeit.</string>
+    <string name="settings_health_connected">Verbunden – nur Lesen</string>
+    <string name="settings_health_connected_info">DRIFT liest nur die Datentypen, die du in Health Connect erlaubst – und schreibt nichts zurück. Nichts wird hochgeladen.</string>
+    <string name="settings_health_missing">Nicht erlaubt: %1$s – in Health Connect freigeben.</string>
+    <string name="settings_health_change">Berechtigungen ändern</string>
+    <string name="settings_health_not_granted">Lesezugriff nicht erteilt</string>
+    <string name="settings_health_not_granted_info">Erlaube DRIFT den Lesezugriff: Schlafphasen und Vitalwerte im Bericht, Leichtschlaf für den Smart-Wecker. Nur lesen.</string>
+    <string name="settings_health_connect">Health Connect verbinden</string>
+    <string name="settings_retention">Aufbewahrung</string>
+    <string name="settings_retention_auto_delete">Aufnahmen automatisch löschen nach</string>
+    <string name="settings_retention_days_unit">TAGE</string>
+    <string name="settings_retention_older">Nächte älter als %1$d Tage werden gelöscht.</string>
+    <string name="settings_retention_older_info">Nächte, die älter als %1$d Tage sind, werden beim App-Start und auf Knopfdruck mit Clips, Transkripten und Notizen gelöscht.</string>
+    <string name="settings_cleanup_busy">Räumt auf …</string>
+    <string name="settings_cleanup_now">Jetzt aufräumen</string>
+    <plurals name="settings_retention_deleted">
+        <item quantity="one">%d ältere Nacht gelöscht.</item>
+        <item quantity="other">%d ältere Nächte gelöscht.</item>
+    </plurals>
+    <string name="settings_cleanup_nothing">Nichts zu löschen – alle Nächte sind innerhalb von %1$d Tagen.</string>
+    <string name="settings_cleanup_failed">Aufräumen fehlgeschlagen: %1$s</string>
+    <string name="settings_cleanup_not_recording">Während einer Aufnahme nicht möglich – das Aufräumen hält die Aufnahme an.</string>
+    <string name="settings_retention_save_failed">Aufbewahrung konnte nicht gespeichert werden.</string>
+    <string name="settings_language_model">Sprachmodell</string>
+    <string name="settings_model_ready">Modell bereit · Transkription lokal</string>
+    <string name="settings_model_missing">Modell fehlt · Transkription nicht verfügbar</string>
+    <string name="settings_model_info">Whisper base (q5_1, ca. 60 MB), Deutsch zuerst, nur auf Sprach-Clips. Unsichere Transkripte heißen ehrlich „unklar“.</string>
+    <string name="settings_transcription_language">Transkriptions-Sprache</string>
+    <string name="settings_transcription_language_desc">Sprache, in der Whisper deine Sprach-Clips verschriftlicht.</string>
+    <string name="settings_language_save_failed">Sprache konnte nicht gespeichert werden.</string>
+    <string name="settings_battery">Akku-Optimierung</string>
+    <string name="settings_battery_recommend">Akku-Optimierung aussetzen empfohlen</string>
+    <string name="settings_battery_info">Android kann DRIFT im Hintergrund drosseln. Für zuverlässige Aufnahmen und Wecker: Akku-Optimierung aussetzen – Knopf im Wecker-Screen.</string>
+    <string name="settings_delete_all">Alle Daten löschen</string>
+    <string name="settings_delete_all_desc">Löscht alles außer Health Connect.</string>
+    <string name="settings_delete_all_info">Löscht alle Nächte, Clips, Notizen und Einstellungen – inklusive Wecker. Health Connect bleibt unberührt.</string>
+    <string name="settings_delete_not_recording">Während einer Aufnahme nicht möglich – der Core lehnt das Löschen ab.</string>
+    <string name="settings_tagline">Lokal. Ehrlich. Ruhig. Keine medizinische Diagnose.</string>
+    <string name="settings_version">DRIFT %1$s</string>
+    <string name="settings_delete_dialog_title">Alle Daten löschen?</string>
+    <string name="settings_delete_dialog_text">Alles auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.</string>
+    <string name="settings_delete_dialog_confirm">Alle löschen</string>
+    <string name="settings_delete_failed">Löschen fehlgeschlagen: %1$s</string>
+
+    <!-- Trends -->
+    <string name="trends_title">Trends</string>
+    <string name="trends_subtitle">Deine Nächte im Überblick – alles lokal auf diesem Gerät</string>
+    <string name="trends_load_failed">Trends konnten nicht geladen werden</string>
+    <string name="trends_loading">Trends werden geladen …</string>
+    <string name="trends_error_section">Fehler</string>
+    <string name="trends_empty_section">Noch keine Daten</string>
+    <string name="trends_empty_hint">Sobald du eine Nacht aufnimmst, erscheint sie hier mit Dauer, Schnarchzeit und Ereignissen.</string>
+    <string name="trends_to_home">Zur Startseite</string>
+    <string name="trends_avg_section">Durchschnitt pro Nacht</string>
+    <string name="trends_nights">Nächte</string>
+    <string name="trends_incomplete">%1$d unvollständig</string>
+    <string name="trends_recorded">aufgenommen</string>
+    <string name="trends_avg_duration">Ø Dauer</string>
+    <string name="trends_avg_snore">Ø Schnarchen</string>
+    <string name="trends_avg_snore_value">%1$s Min</string>
+    <string name="trends_total">Gesamt: %1$d× Schnarchen · %2$d× Sprechen · %3$d Nächte mit Transkript</string>
+    <string name="trends_chart_section">Schnarchzeit pro Nacht (Minuten)</string>
+    <string name="trends_chart_empty">Noch keine abgeschlossene Nacht – sobald eine Aufnahme endet, erscheint hier das Diagramm.</string>
+    <string name="trends_chart_none">Keine Schnarchzeit in den letzten Nächten erkannt.</string>
+    <string name="trends_chart_max">Höchster Wert: %1$s Min · letzte %2$d Nächte</string>
+    <string name="trends_nights_header">NÄCHTE</string>
+    <string name="trends_night_meta">%1$s · %2$d× Schnarchen (%3$d Min) · %4$d× Sprechen</string>
+    <string name="trends_night_recording">Aufnahme läuft · %1$d× Schnarchen · %2$d× Sprechen</string>
+    <string name="trends_night_incomplete">Aufnahme nicht abgeschlossen · %1$d× Schnarchen · %2$d× Sprechen</string>
+    <string name="trends_note">Notiz: %1$s</string>
+    <string name="trends_chart_desc">Balkendiagramm Schnarchzeit pro Nacht: %1$s</string>
+    <string name="trends_chart_desc_item">%1$s: %2$s Minuten</string>
+
+    <!-- Bericht -->
+    <string name="report_not_available">Bericht nicht verfügbar</string>
+    <string name="report_loading">Bericht wird geladen …</string>
+    <string name="report_back">Zurück</string>
+    <string name="report_night_not_found">Nacht nicht gefunden</string>
+    <string name="report_events_load_failed">Ereignisse konnten nicht geladen werden</string>
+    <string name="report_title">Nacht vom %1$s</string>
+    <string name="report_subtitle">%1$s – %2$s · %3$s</string>
+    <string name="report_summary">Zusammenfassung</string>
+    <string name="report_duration_label">AUFNAHMEDAUER</string>
+    <string name="report_snore">Schnarchen</string>
+    <string name="report_speech">Sprechen</string>
+    <string name="report_snore_sub">%1$d Min</string>
+    <string name="report_speech_sub">%1$d Min · %2$d Transkripte</string>
+    <string name="report_noise">Geräusche</string>
+    <string name="report_noise_sub">nicht gewertet</string>
+    <string name="report_alarm">Wecker</string>
+    <string name="report_alarm_latest">Spätestens-Zeit</string>
+    <string name="report_alarm_inactive">nicht aktiv</string>
+    <string name="report_no_events_hint">Keine Ereignisse erkannt – die Nacht blieb unter der Erkennungsschwelle.</string>
+    <string name="report_timeline">Timeline</string>
+    <string name="report_no_events">Keine Ereignisse erkannt.</string>
+    <string name="report_timeline_hint">Marker antippen zum Abspielen · Zeiten relativ zum Aufnahmebeginn</string>
+    <string name="report_phases_hint">Schlafphasen von Health Connect (gelesen, nicht geschätzt)</string>
+    <string name="report_events">Ereignisse</string>
+    <string name="report_no_clips">Keine Clips für diese Nacht.</string>
+    <string name="report_notes_title">Notiz zu dieser Nacht</string>
+    <string name="report_notes_placeholder">z. B. spät gegessen, Stress, laute Straße …</string>
+    <string name="report_notes_saving">Speichert …</string>
+    <string name="report_notes_save">Notiz speichern</string>
+    <string name="report_notes_saved">GESPEICHERT ✓</string>
+    <string name="report_notes_save_failed">Speichern fehlgeschlagen</string>
+    <string name="report_share">Teilen &amp; Export</string>
+    <string name="report_share_desc">Bericht als Text teilen.</string>
+    <string name="report_share_info">Erstellt einen Textbericht (Zusammenfassung, Ereignisse, Transkripte, Health-Connect-Hinweis, Notiz) und öffnet das Teilen-Menü. Erst durch dich verlassen Daten das Gerät.</string>
+    <string name="report_share_button">Bericht teilen</string>
+    <string name="report_share_subject">DRIFT – Nacht vom %1$s</string>
+    <string name="report_share_no_menu">Kein Teilen-Menü verfügbar</string>
+    <string name="report_delete_title">Nacht löschen?</string>
+    <string name="report_delete_text">Diese Nacht wird von diesem Gerät gelöscht.</string>
+    <string name="report_delete_info">Diese Nacht wird mit allen Clips, Transkripten und Notizen von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="report_delete_failed">Löschen fehlgeschlagen</string>
+
+    <!-- Health Connect -->
+    <string name="health_reading">Health Connect wird gelesen …</string>
+    <string name="health_unavailable">Nicht verfügbar auf diesem Gerät</string>
+    <string name="health_unavailable_info">Health Connect ist auf diesem Gerät nicht installiert. Schlafphasen, Puls, SpO₂ und Atemfrequenz können deshalb nicht im Bericht erscheinen – es werden keine Werte geschätzt oder erfunden.</string>
+    <string name="health_not_granted">Lesezugriff nicht erteilt</string>
+    <string name="health_not_granted_info">Health Connect ist installiert. Erlaube DRIFT den Lesezugriff, um Schlafphasen und Vitalwerte aus deiner Uhr in diesem Bericht anzuzeigen. Es wird nur gelesen – nichts geschrieben, nichts hochgeladen.</string>
+    <string name="health_connect">Health Connect verbinden</string>
+    <string name="health_phases_vitals">Schlafphasen &amp; Vitalwerte</string>
+    <string name="health_source">Quelle: %1$s · nur gelesen, bleibt lokal</string>
+    <string name="health_local_only">Nur gelesen, bleibt lokal</string>
+    <string name="health_pulse">Puls Ø %1$d bpm</string>
+    <string name="health_pulse_none">Puls: keine Daten</string>
+    <string name="health_spo2">SpO₂ Ø %1$s %%</string>
+    <string name="health_spo2_none">SpO₂: keine Daten</string>
+    <string name="health_respiratory">Atemrate Ø %1$s /min</string>
+    <string name="health_respiratory_none">Atemrate: keine Daten</string>
+    <string name="health_no_phases">Keine Schlafphasen im Zeitraum gefunden – die Timeline zeigt daher kein Phasenband.</string>
+    <string name="health_phase_count">%1$d Schlafphasen im Zeitraum · als Band in der Timeline</string>
+    <string name="health_missing">Nicht erlaubt: %1$s – in Health Connect freigeben, um sie hier zu sehen.</string>
+    <string name="health_disclaimer">Hinweis: Health-Connect-Daten sind keine medizinische Diagnose.</string>
+    <string name="health_updating">Wird aktualisiert …</string>
+    <string name="health_missing_sleep">Schlafphasen</string>
+    <string name="health_missing_heart_rate">Puls</string>
+    <string name="health_missing_spo2">SpO₂</string>
+    <string name="health_missing_respiratory">Atemrate</string>
+
+    <!-- Ereignis-Karten -->
+    <string name="event_snore">Schnarchen</string>
+    <string name="event_speech">Sprechen</string>
+    <string name="event_noise">Geräusch</string>
+    <string name="event_offset">+%1$s</string>
+    <string name="event_meta">%1$s · Konfidenz %2$s · Intensität %3$s</string>
+    <string name="event_transcript_unclear">Transkript unklar</string>
+    <string name="event_no_transcript">Noch kein Transkript</string>
+    <string name="event_no_clip">Kein Clip gespeichert.</string>
+    <string name="event_clip_stop">■ Clip stoppen</string>
+    <string name="event_clip_play">▶ Clip abspielen</string>
+    <string name="event_transcript_meta">Transkript · %1$s · lokal mit Whisper, ohne Gewähr</string>
+    <string name="event_retranscribe">NEU TRANSKRIBIEREN</string>
+    <string name="event_unclear_info">Der Clip war zu leise, zu kurz oder undeutlich. Das Original bleibt als Quelle erhalten.</string>
+    <string name="event_retry">ERNEUT VERSUCHEN</string>
+    <string name="event_no_transcript_dot">Noch kein Transkript.</string>
+    <string name="event_transcribe_now">JETZT TRANSKRIBIEREN</string>
+
+    <!-- Schlafphasen -->
+    <string name="phase_awake">Wach</string>
+    <string name="phase_sleep">Schlaf</string>
+    <string name="phase_out_of_bed">Außer Bett</string>
+    <string name="phase_light">Leichtschlaf</string>
+    <string name="phase_deep">Tiefschlaf</string>
+    <string name="phase_rem">REM</string>
+
+    <!-- Timeline -->
+    <string name="timeline_desc">Zeitachse mit %1$d Ereignissen</string>
+    <string name="timeline_desc_phases">Zeitachse mit %1$d Ereignissen und %2$d Schlafphasen</string>
+    <string name="timeline_action">%1$s +%2$s auswählen</string>
+
+    <!-- Teilen-Text -->
+    <string name="share_title">DRIFT – Nacht vom %1$s</string>
+    <string name="share_subtitle">%1$s – %2$s · %3$s</string>
+    <string name="share_snore">Schnarchen: %1$d Ereignisse · %2$d Min</string>
+    <string name="share_speech">Sprechen: %1$d Ereignisse · %2$d Min</string>
+    <string name="share_noise">Geräusche: %1$d Ereignisse</string>
+    <string name="share_alarm">Wecker: %1$s</string>
+    <string name="share_notes">Notiz: %1$s</string>
+    <string name="share_events">Ereignisse:</string>
+    <string name="share_events_error">- Ereignisse konnten nicht geladen werden: %1$s</string>
+    <string name="share_no_events">- keine Ereignisse erkannt</string>
+    <string name="share_event_line">- +%1$s %2$s · %3$s · Konfidenz %4$s</string>
+    <string name="share_transcript">    Transkript: %1$s</string>
+    <string name="share_transcript_unclear">unklar</string>
+    <string name="share_transcript_pending">ausstehend</string>
+    <string name="share_health">Health Connect:</string>
+    <string name="share_health_not_loaded">- nicht geladen</string>
+    <string name="share_health_unavailable">- nicht verfügbar auf diesem Gerät (keine Werte geschätzt)</string>
+    <string name="share_health_not_granted">- Lesezugriff nicht erteilt</string>
+    <string name="share_health_pulse">- Puls: %1$s</string>
+    <string name="share_health_pulse_avg">%1$d bpm (Ø)</string>
+    <string name="share_health_spo2">- SpO₂: %1$s</string>
+    <string name="share_health_spo2_avg">%1$s %% (Ø)</string>
+    <string name="share_health_respiratory">- Atemrate: %1$s</string>
+    <string name="share_health_respiratory_avg">%1$s /min (Ø)</string>
+    <string name="share_health_no_data">keine Daten</string>
+    <string name="share_health_phases">- Schlafphasen: %1$s</string>
+    <string name="share_health_phases_count">%1$d Phasen (%2$s)</string>
+    <string name="share_footer">Erstellt mit DRIFT. Alles lokal auf dem Gerät.</string>
+
+    <!-- Wecker-Screen -->
+    <string name="alarm_title">Wecker</string>
+    <string name="alarm_subtitle">Mehrere Wecker – smart im Weckfenster oder ehrlich zur Spätestens-Zeit</string>
+    <string name="alarm_your_alarms">Deine Wecker</string>
+    <string name="alarm_load_failed">Wecker konnten nicht geladen werden. Bitte den Screen neu öffnen.</string>
+    <string name="alarm_loading">Wecker werden geladen …</string>
+    <string name="alarm_empty">Noch kein Wecker. Lege unten den ersten an.</string>
+    <string name="alarm_save_failed">Wecker konnte nicht gespeichert werden. Bitte erneut versuchen.</string>
+    <string name="alarm_new">+ Neuer Wecker</string>
+    <string name="alarm_edit_section">Wecker bearbeiten</string>
+    <string name="alarm_new_section">Neuer Wecker</string>
+    <string name="alarm_smart_section">Smart wecken</string>
+    <string name="alarm_hc_unavailable">Health Connect nicht verfügbar</string>
+    <string name="alarm_hc_unavailable_info">Health Connect ist auf diesem Gerät nicht verfügbar. Schlafphasen können nicht gelesen werden – es wird nichts geschätzt, alle Wecker klingeln zur Spätestens-Zeit.</string>
+    <string name="alarm_hc_no_access">Health Connect: kein Lesezugriff</string>
+    <string name="alarm_hc_no_access_info">Health Connect ist installiert, aber DRIFT darf keine Schlafdaten lesen. Ohne Lesezugriff nutzen die Wecker den ehrlichen Fallback zur Spätestens-Zeit.</string>
+    <string name="alarm_hc_connected">Health Connect verbunden</string>
+    <string name="alarm_hc_connected_info">Health Connect verbunden – nur lesen, bleibt lokal. Ohne Signal oder im Tiefschlaf: Spätestens-Zeit.</string>
+    <string name="alarm_smart_info">Fenster 10/20/30 Min. Smart: weckt im Leichtschlaf, wenn Health Connect frische Daten hat – sonst zur Spätestens-Zeit.\n\n%1$s</string>
+    <string name="alarm_next_section">Nächster Alarm</string>
+    <string name="alarm_none_active">Kein Wecker aktiv.</string>
+    <string name="alarm_none_info">Schalte einen Wecker ein, damit DRIFT den exakten Alarm stellt – auch bei geschlossenem Prozess und im Standby.</string>
+    <string name="alarm_checking">Alarm wird jetzt geprüft (Fenster läuft)</string>
+    <string name="alarm_next_at">Nächster Alarm: %1$s</string>
+    <string name="alarm_next_smart_detail">%1$s · %2$s · Fenster %3$d Min · Smart (Health Connect), Fenster bis %4$s</string>
+    <string name="alarm_next_latest_detail">%1$s · %2$s · Fenster %3$d Min · Spätestens %4$s</string>
+    <string name="alarm_next_fallback_detail">%1$s · %2$s · Fenster %3$d Min · Spätestens %4$s (ehrlicher Fallback ohne Health-Connect-Daten)</string>
+    <string name="alarm_exact_section">Exakte Alarme</string>
+    <string name="alarm_exact_denied">Nicht erlaubt – Wecker können sich verzögern.</string>
+    <string name="alarm_exact_info">Android erlaubt DRIFT derzeit keine exakten Alarme. Die Wecker könnten sich dadurch verzögern.</string>
+    <string name="alarm_exact_allow">Exakte Alarme erlauben</string>
+    <string name="alarm_fullscreen_section">Vollbild-Wecker</string>
+    <string name="alarm_fullscreen_denied">Nicht erlaubt – Wecker könnte still bleiben.</string>
+    <string name="alarm_fullscreen_info">Android erlaubt DRIFT derzeit keine Vollbild-Benachrichtigung. Kann der Wecker-Screen nicht starten, bliebe der Wecker sonst still.</string>
+    <string name="alarm_fullscreen_allow">Vollbild-Wecker erlauben</string>
+    <string name="alarm_battery_section">Akku-Optimierung</string>
+    <string name="alarm_battery_active">Aktiv – Android kann DRIFT drosseln.</string>
+    <string name="alarm_battery_info">Android kann DRIFT im Hintergrund einschränken (Doze). Für zuverlässige Wecker und Nachtaufnahmen sollte die Akku-Optimierung für DRIFT ausgesetzt sein.</string>
+    <string name="alarm_battery_allow">Akku-Optimierung aussetzen</string>
+    <string name="alarm_sound_section">Klingelton &amp; Ablauf</string>
+    <string name="alarm_sound_line">System-Wecker · Rampe 25 s · Schlummern 10 Min</string>
+    <string name="alarm_sound_info">Klingelton: System-Wecker. Die Lautstärke steigt langsam an (Rampe über ca. 25 Sekunden), dazu Vibrieren im gleichen Rhythmus. „Schlummern“ verschiebt den Alarm um 10 Minuten, „Ich bin wach“ beendet ihn. Einmal-Wecker schalten sich nach dem Klingeln selbst aus. Der Weckbildschirm erscheint über dem Sperrbildschirm.</string>
+    <string name="alarm_delete_title">Wecker löschen?</string>
+    <string name="alarm_delete_text">%1$s · %2$s wird entfernt.</string>
+    <string name="alarm_days_weekdays">Mo–Fr</string>
+    <string name="alarm_days_weekend">Sa–So</string>
+    <string name="alarm_days_daily">Täglich</string>
+    <string name="alarm_days_once">Einmal</string>
+    <string name="alarm_row_meta">%1$s · Fenster %2$d Min · %3$s</string>
+    <string name="alarm_smart">Smart</string>
+    <string name="alarm_latest_time">Spätestens-Zeit</string>
+    <string name="alarm_editor_time">Weckzeit</string>
+    <string name="alarm_editor_window">Fenster</string>
+    <string name="alarm_editor_window_value">%1$d Min</string>
+    <string name="alarm_editor_tone">Ton</string>
+    <string name="alarm_tone_alarm">Wecker</string>
+    <string name="alarm_tone_bell">Klingeln</string>
+    <string name="alarm_tone_chime">Hinweis</string>
+    <string name="alarm_editor_days">TAGE</string>
+    <string name="alarm_editor_smart_title">Smart wecken</string>
+    <string name="alarm_editor_smart_desc">Klingelt im Leichtschlaf, sonst zur Spätestens-Zeit.</string>
+    <string name="alarm_notif_channel">Wecker</string>
+    <string name="alarm_notif_channel_desc">DRIFT Wecker</string>
+    <string name="alarm_notif_title">DRIFT – Wecker</string>
+
+    <!-- Klingel-Screen -->
+    <string name="alarm_ring_label">WECKER</string>
+    <string name="alarm_ring_morning">Guten Morgen</string>
+    <string name="alarm_ring_latest">Spätestens-Zeit: %1$s</string>
+    <string name="alarm_ring_wake">ICH BIN WACH</string>
+    <string name="alarm_ring_snooze">SCHLUMMERN · 10 MIN</string>
+    <string name="alarm_ring_local">Alles bleibt auf diesem Gerät.</string>
+    <string name="alarm_reason_default">Wecker</string>
+    <string name="alarm_snooze_reason">Schlummern · 10 Min</string>
+    <string name="alarm_reason_latest">Wecker · Spätestens-Zeit</string>
+    <string name="alarm_reason_with_time">Wecker %1$s · %2$s</string>
+    <string name="alarm_reason_no_signal">kein frisches Health-Connect-Signal</string>
+    <string name="alarm_reason_woken_phase">Geweckt im %1$s · Health Connect</string>
+
+    <!-- Whisper -->
+    <string name="whisper_channel_name">Lokale Transkription</string>
+    <string name="whisper_channel_desc">Spracherkennung auf dem Gerät, ohne Ton</string>
+    <string name="whisper_notif_title">Transkription läuft lokal</string>
+    <string name="whisper_notif_text">Clips werden auf dem Gerät verschriftlicht.</string>
+    <string name="whisper_init_failed">Init fehlgeschlagen</string>
+    <string name="whisper_failed">Transkription fehlgeschlagen</string>
+
+    <!-- Repository-Meldungen -->
+    <string name="repo_init_failed">Init fehlgeschlagen</string>
+    <string name="repo_status_failed">Status fehlgeschlagen</string>
+    <string name="repo_start_failed">Start fehlgeschlagen</string>
+    <string name="repo_stopping">Aufnahme wird gerade beendet – bitte kurz warten.</string>
+
+    <!-- Sprachen (Whisper-Codes) -->
+    <string name="lang_auto">Automatisch erkennen</string>
+    <string name="lang_de">Deutsch</string>
+    <string name="lang_en">Englisch</string>
+    <string name="lang_es">Spanisch</string>
+    <string name="lang_fr">Französisch</string>
+    <string name="lang_it">Italienisch</string>
+    <string name="lang_pt">Portugiesisch</string>
+    <string name="lang_nl">Niederländisch</string>
+    <string name="lang_pl">Polnisch</string>
+    <string name="lang_tr">Türkisch</string>
+    <string name="lang_ru">Russisch</string>
+    <string name="lang_uk">Ukrainisch</string>
+    <string name="lang_ar">Arabisch</string>
+    <string name="lang_hi">Hindi</string>
+    <string name="lang_zh">Chinesisch</string>
+    <string name="lang_ja">Japanisch</string>
+
+    <!-- Formatierung -->
+    <string name="format_duration_hours">%1$d Std %2$d Min</string>
+    <string name="format_duration_minutes">%1$d Min</string>
+    <string name="format_duration_under_minute">&lt; 1 Min</string>
+
+    <string name="empty_sessions">Noch keine Nacht aufgenommen</string>
+    <string name="last_night">Letzte Nacht</string>
+    <string name="no_data">Keine Daten</string>
+</resources>

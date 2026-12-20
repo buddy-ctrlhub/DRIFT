@@ -35,9 +35,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import com.alaaalali.drift.R
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.ui.fmtMinuteOfDay
 import com.alaaalali.drift.ui.theme.DriftAccent
@@ -59,7 +61,7 @@ import kotlinx.coroutines.withContext
 
 class AlarmActivity : ComponentActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val reasonState = mutableStateOf("Wecker")
+    private val reasonState = mutableStateOf("")
     private val alarmIdState = mutableStateOf<String?>(null)
     private val latestLabelState = mutableStateOf("–")
     private var player: MediaPlayer? = null
@@ -79,7 +81,7 @@ class AlarmActivity : ComponentActivity() {
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
                 WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
         )
-        reasonState.value = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: "Wecker"
+        reasonState.value = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: getString(R.string.alarm_reason_default)
         alarmIdState.value = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
         // A cold-started alarm process has no palette in memory; restore the saved
         // light colour. Store reads can wait on the :whisper lock, so off the main thread.
@@ -116,7 +118,7 @@ class AlarmActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        reasonState.value = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: "Wecker"
+        reasonState.value = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: getString(R.string.alarm_reason_default)
         alarmIdState.value = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
         // A second alarm while this screen is open keeps ringing, but with its own tone.
         stopSound()
@@ -251,10 +253,10 @@ private fun AlarmRingScreen(reason: String, latestLabel: String, onSnooze: () ->
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("WECKER", style = MonoLabel, color = DriftAccent)
+        Text(stringResource(R.string.alarm_ring_label), style = MonoLabel, color = DriftAccent)
         Spacer(Modifier.height(14.dp))
         Text(
-            "Guten Morgen",
+            stringResource(R.string.alarm_ring_morning),
             style = MaterialTheme.typography.headlineLarge.copy(letterSpacing = (-0.04f).em),
             color = DriftText,
             textAlign = TextAlign.Center,
@@ -262,7 +264,7 @@ private fun AlarmRingScreen(reason: String, latestLabel: String, onSnooze: () ->
         Spacer(Modifier.height(12.dp))
         Text(reason, style = MaterialTheme.typography.bodyLarge, color = DriftTextMuted, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
-        Text("Spätestens-Zeit: $latestLabel", style = MonoMicro, color = DriftTextMuted)
+        Text(stringResource(R.string.alarm_ring_latest, latestLabel), style = MonoMicro, color = DriftTextMuted)
         Spacer(Modifier.height(56.dp))
         Button(
             onClick = onWake,
@@ -270,7 +272,7 @@ private fun AlarmRingScreen(reason: String, latestLabel: String, onSnooze: () ->
             shape = RoundedCornerShape(percent = 50),
             colors = ButtonDefaults.buttonColors(containerColor = DriftAccent),
         ) {
-            Text("ICH BIN WACH", style = MonoLabel, color = DriftBg)
+            Text(stringResource(R.string.alarm_ring_wake), style = MonoLabel, color = DriftBg)
         }
         Spacer(Modifier.height(14.dp))
         OutlinedButton(
@@ -279,11 +281,11 @@ private fun AlarmRingScreen(reason: String, latestLabel: String, onSnooze: () ->
             shape = RoundedCornerShape(percent = 50),
             border = BorderStroke(1.dp, DriftAccent.copy(alpha = 0.24f)),
         ) {
-            Text("SCHLUMMERN · 10 MIN", style = MonoLabel, color = DriftText)
+            Text(stringResource(R.string.alarm_ring_snooze), style = MonoLabel, color = DriftText)
         }
         Spacer(Modifier.height(28.dp))
         Text(
-            "Alles bleibt auf diesem Gerät.",
+            stringResource(R.string.alarm_ring_local),
             style = MonoMicro,
             color = DriftTextMuted,
         )

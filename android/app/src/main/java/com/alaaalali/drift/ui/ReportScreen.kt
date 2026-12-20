@@ -1,5 +1,6 @@
 package com.alaaalali.drift.ui
 
+import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -40,16 +41,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.alaaalali.drift.R
 import com.alaaalali.drift.data.Alarm
 import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.UiEvent
 import com.alaaalali.drift.data.UiNight
-import com.alaaalali.drift.data.eventLabel
+import com.alaaalali.drift.data.eventLabelRes
 import com.alaaalali.drift.health.HealthNight
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.ui.theme.DriftAccent
@@ -106,7 +109,7 @@ fun ReportScreen(
     LaunchedEffect(nightId) {
         val ov = repo.overview(nightId)
         if (ov == null) {
-            loadError = "Nacht nicht gefunden"
+            loadError = ctx.getString(R.string.report_night_not_found)
         } else {
             night = ov
             if (!notesInitialized) {
@@ -121,7 +124,7 @@ fun ReportScreen(
         repo.overview(nightId)?.let { night = it }
         repo.events(nightId)
             .onSuccess { events = it }
-            .onFailure { loadError = it.message ?: "Ereignisse konnten nicht geladen werden" }
+            .onFailure { loadError = it.message ?: ctx.getString(R.string.report_events_load_failed) }
     }
 
     LaunchedEffect(nightId, healthRefreshKey, night?.startedAtMs, night?.endedAtMs) {
@@ -160,16 +163,16 @@ fun ReportScreen(
                 BackRow(onBack = onBack)
                 Spacer(Modifier.height(24.dp))
                 if (loadError != null) {
-                    DriftScreenTitle("Bericht nicht verfügbar")
+                    DriftScreenTitle(stringResource(R.string.report_not_available))
                     Spacer(Modifier.height(8.dp))
                     Text(loadError.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
                     Spacer(Modifier.height(16.dp))
-                    DriftSecondaryButton("Zurück", onBack)
+                    DriftSecondaryButton(stringResource(R.string.report_back), onBack)
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(color = DriftAccent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(12.dp))
-                        Text("Bericht wird geladen …", style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
+                        Text(stringResource(R.string.report_loading), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
                     }
                 }
             }
@@ -185,7 +188,7 @@ fun ReportScreen(
             // Store reads can wait on the :whisper write lock: keep them off the main thread.
             alarmCfg = withContext(Dispatchers.IO) { DriftStore.alarmsOrEmpty(ctx).firstOrNull { it.enabled } }
         }
-        val alarmLabel = alarmCfg?.let { fmtMinuteOfDay(it.latestMinute) } ?: "aus"
+        val alarmLabel = alarmCfg?.let { fmtMinuteOfDay(it.latestMinute) } ?: stringResource(R.string.common_off)
         val phases = if (health?.available == true && health?.granted == true) health?.phases.orEmpty() else emptyList()
 
         LazyColumn(
@@ -204,61 +207,61 @@ fun ReportScreen(
                         trailing = {
                             if (!running) {
                                 TextButton(onClick = { showDelete = true }) {
-                                    Text("LÖSCHEN", style = MonoLabel, color = DriftDanger)
+                                    Text(stringResource(R.string.common_delete_upper), style = MonoLabel, color = DriftDanger)
                                 }
                             }
                         },
                     )
                     Spacer(Modifier.height(4.dp))
                     DriftScreenTitle(
-                        title = "Nacht vom ${fmtDate(n.startedAtMs)}",
-                        subtitle = "${fmtTime(n.startedAtMs)} – ${fmtTime(endMs)} · ${fmtDurationMs(dur)}",
+                        title = stringResource(R.string.report_title, fmtDate(n.startedAtMs)),
+                        subtitle = stringResource(R.string.report_subtitle, fmtTime(n.startedAtMs), fmtTime(endMs), fmtDurationMs(ctx, dur)),
                     )
                 }
             }
 
             item(key = "summary") {
-                SectionCard(title = "Zusammenfassung") {
+                SectionCard(title = stringResource(R.string.report_summary)) {
                     Text(
-                        fmtDurationMs(dur),
+                        fmtDurationMs(ctx, dur),
                         style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = (-0.03f).em),
                         color = DriftText,
                     )
-                    Text("AUFNAHMEDAUER", style = MonoLabel, color = DriftTextMuted)
+                    Text(stringResource(R.string.report_duration_label), style = MonoLabel, color = DriftTextMuted)
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         StatTile(
-                            label = "Schnarchen",
+                            label = stringResource(R.string.report_snore),
                             value = "${n.snoreCount}×",
-                            sub = "${n.snoreMs / 60_000L} Min",
+                            sub = stringResource(R.string.report_snore_sub, n.snoreMs / 60_000L),
                             modifier = Modifier.weight(1f),
                         )
                         StatTile(
-                            label = "Sprechen",
+                            label = stringResource(R.string.report_speech),
                             value = "${n.speechCount}×",
-                            sub = "${n.speechMs / 60_000L} Min · ${n.transcriptsOk} Transkripte",
+                            sub = stringResource(R.string.report_speech_sub, n.speechMs / 60_000L, n.transcriptsOk),
                             modifier = Modifier.weight(1f),
                         )
                     }
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         StatTile(
-                            label = "Geräusche",
+                            label = stringResource(R.string.report_noise),
                             value = "${n.noiseCount}×",
-                            sub = "nicht gewertet",
+                            sub = stringResource(R.string.report_noise_sub),
                             modifier = Modifier.weight(1f),
                         )
                         StatTile(
-                            label = "Wecker",
+                            label = stringResource(R.string.report_alarm),
                             value = alarmLabel,
-                            sub = if (alarmCfg != null) "Spätestens-Zeit" else "nicht aktiv",
+                            sub = if (alarmCfg != null) stringResource(R.string.report_alarm_latest) else stringResource(R.string.report_alarm_inactive),
                             modifier = Modifier.weight(1f),
                         )
                     }
                     if (n.snoreCount == 0 && n.speechCount == 0 && n.noiseCount == 0) {
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "Keine Ereignisse erkannt – die Nacht blieb unter der Erkennungsschwelle.",
+                            stringResource(R.string.report_no_events_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
                         )
@@ -267,7 +270,7 @@ fun ReportScreen(
             }
 
             item(key = "timeline") {
-                SectionCard(title = "Timeline") {
+                SectionCard(title = stringResource(R.string.report_timeline)) {
                     NightTimeline(
                         startMs = n.startedAtMs,
                         endMs = endMs.coerceAtLeast(n.startedAtMs + 1),
@@ -281,7 +284,7 @@ fun ReportScreen(
                     Spacer(Modifier.height(10.dp))
                     if (events.isEmpty()) {
                         Text(
-                            loadError ?: "Keine Ereignisse erkannt.",
+                            loadError ?: stringResource(R.string.report_no_events),
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (loadError != null) DriftDanger else DriftTextMuted,
                         )
@@ -292,14 +295,14 @@ fun ReportScreen(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Dot(eventTypeColor(t))
                                         Spacer(Modifier.width(5.dp))
-                                        Text(eventLabel(t), style = MonoMicro, color = DriftTextMuted)
+                                        Text(stringResource(eventLabelRes(t)), style = MonoMicro, color = DriftTextMuted)
                                     }
                                 }
                             }
                         }
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "Marker antippen zum Abspielen · Zeiten relativ zum Aufnahmebeginn",
+                            stringResource(R.string.report_timeline_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
                         )
@@ -312,13 +315,13 @@ fun ReportScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Dot(phaseColor(st), size = 8)
                                     Spacer(Modifier.width(4.dp))
-                                    Text(st, style = MonoMicro, color = DriftTextMuted)
+                                    Text(stringResource(phaseNameRes(st)), style = MonoMicro, color = DriftTextMuted)
                                 }
                             }
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "Schlafphasen von Health Connect (gelesen, nicht geschätzt)",
+                            stringResource(R.string.report_phases_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = DriftTextMuted,
                         )
@@ -332,9 +335,9 @@ fun ReportScreen(
 
             if (events.isEmpty()) {
                 item(key = "no-events") {
-                    SectionCard(title = "Ereignisse") {
+                    SectionCard(title = stringResource(R.string.report_events)) {
                         Text(
-                            loadError ?: "Keine Clips für diese Nacht.",
+                            loadError ?: stringResource(R.string.report_no_clips),
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (loadError != null) DriftDanger else DriftTextMuted,
                         )
@@ -360,7 +363,7 @@ fun ReportScreen(
             }
 
             item(key = "notes") {
-                SectionCard(title = "Notiz zu dieser Nacht") {
+                SectionCard(title = stringResource(R.string.report_notes_title)) {
                     OutlinedTextField(
                         value = notesDraft,
                         onValueChange = {
@@ -374,7 +377,7 @@ fun ReportScreen(
                         textStyle = MaterialTheme.typography.bodyMedium,
                         placeholder = {
                             Text(
-                                "z. B. spät gegessen, Stress, laute Straße …",
+                                stringResource(R.string.report_notes_placeholder),
                                 color = DriftTextMuted,
                                 style = MaterialTheme.typography.bodyMedium,
                             )
@@ -389,7 +392,7 @@ fun ReportScreen(
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         DriftSecondaryButton(
-                            text = if (savingNotes) "Speichert …" else "Notiz speichern",
+                            text = if (savingNotes) stringResource(R.string.report_notes_saving) else stringResource(R.string.report_notes_save),
                             onClick = {
                                 savingNotes = true
                                 notesError = null
@@ -399,7 +402,7 @@ fun ReportScreen(
                                             notesSaved = true
                                             night = repo.overview(nightId) ?: night
                                         }
-                                        .onFailure { notesError = it.message ?: "Speichern fehlgeschlagen" }
+                                        .onFailure { notesError = it.message ?: ctx.getString(R.string.report_notes_save_failed) }
                                     savingNotes = false
                                 }
                             },
@@ -408,7 +411,7 @@ fun ReportScreen(
                         )
                         if (notesSaved) {
                             Spacer(Modifier.width(10.dp))
-                            Text("GESPEICHERT ✓", style = MonoMicro, color = DriftAccent)
+                            Text(stringResource(R.string.report_notes_saved), style = MonoMicro, color = DriftAccent)
                         }
                     }
                     if (notesError != null) {
@@ -419,30 +422,30 @@ fun ReportScreen(
             }
 
             item(key = "export") {
-                SectionCard(title = "Teilen & Export") {
+                SectionCard(title = stringResource(R.string.report_share)) {
                     Row(verticalAlignment = Alignment.Top) {
                         Text(
-                            "Bericht als Text teilen.",
+                            stringResource(R.string.report_share_desc),
                             style = MaterialTheme.typography.bodyMedium,
                             color = DriftText,
                             modifier = Modifier.weight(1f),
                         )
-                        InfoDot("Erstellt einen Textbericht (Zusammenfassung, Ereignisse, Transkripte, Health-Connect-Hinweis, Notiz) und öffnet das Teilen-Menü. Erst durch dich verlassen Daten das Gerät.")
+                        InfoDot(stringResource(R.string.report_share_info))
                     }
                     Spacer(Modifier.height(10.dp))
                     DriftPrimaryButton(
-                        text = "Bericht teilen",
+                        text = stringResource(R.string.report_share_button),
                         onClick = {
-                            val text = buildReportText(n, events, health, alarmLabel, loadError)
+                            val text = buildReportText(ctx, n, events, health, alarmLabel, loadError)
                             val send = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "DRIFT – Nacht vom ${fmtDate(n.startedAtMs)}")
+                                putExtra(Intent.EXTRA_SUBJECT, ctx.getString(R.string.report_share_subject, fmtDate(n.startedAtMs)))
                                 putExtra(Intent.EXTRA_TEXT, text)
                             }
                             try {
-                                ctx.startActivity(Intent.createChooser(send, "Bericht teilen"))
+                                ctx.startActivity(Intent.createChooser(send, ctx.getString(R.string.report_share_button)))
                             } catch (_: Throwable) {
-                                actionError = "Kein Teilen-Menü verfügbar"
+                                actionError = ctx.getString(R.string.report_share_no_menu)
                             }
                         },
                     )
@@ -457,17 +460,17 @@ fun ReportScreen(
 
     if (showDelete) {
         ConfirmDialog(
-            title = "Nacht löschen?",
-            text = "Diese Nacht wird von diesem Gerät gelöscht.",
-            infoText = "Diese Nacht wird mit allen Clips, Transkripten und Notizen von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.",
-            confirmLabel = "Löschen",
+            title = stringResource(R.string.report_delete_title),
+            text = stringResource(R.string.report_delete_text),
+            infoText = stringResource(R.string.report_delete_info),
+            confirmLabel = stringResource(R.string.common_delete),
             onConfirm = {
                 showDelete = false
                 player.stop()
                 scope.launch {
                     repo.deleteNight(nightId)
                         .onSuccess { onBack() }
-                        .onFailure { actionError = it.message ?: "Löschen fehlgeschlagen" }
+                        .onFailure { actionError = it.message ?: ctx.getString(R.string.report_delete_failed) }
                 }
             },
             onDismiss = { showDelete = false },
@@ -477,80 +480,81 @@ fun ReportScreen(
 
 @Composable
 private fun HealthSection(health: HealthNight?, loading: Boolean, onRequestHealth: () -> Unit) {
-    SectionCard(title = "Health Connect") {
+    SectionCard(title = stringResource(R.string.health_connect_name)) {
         val h = health
         when {
             h == null -> Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(color = DriftAccent, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
-                Text("Health Connect wird gelesen …", style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
+                Text(stringResource(R.string.health_reading), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
             }
             !h.available -> {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Nicht verfügbar auf diesem Gerät",
+                        stringResource(R.string.health_unavailable),
                         style = MaterialTheme.typography.titleLarge,
                         color = DriftText,
                         modifier = Modifier.weight(1f),
                     )
-                    InfoDot("Health Connect ist auf diesem Gerät nicht installiert. Schlafphasen, Puls, SpO₂ und Atemfrequenz können deshalb nicht im Bericht erscheinen – es werden keine Werte geschätzt oder erfunden.")
+                    InfoDot(stringResource(R.string.health_unavailable_info))
                 }
             }
             !h.granted -> {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Lesezugriff nicht erteilt",
+                        stringResource(R.string.health_not_granted),
                         style = MaterialTheme.typography.titleLarge,
                         color = DriftText,
                         modifier = Modifier.weight(1f),
                     )
-                    InfoDot("Health Connect ist installiert. Erlaube DRIFT den Lesezugriff, um Schlafphasen und Vitalwerte aus deiner Uhr in diesem Bericht anzuzeigen. Es wird nur gelesen – nichts geschrieben, nichts hochgeladen.")
+                    InfoDot(stringResource(R.string.health_not_granted_info))
                 }
                 Spacer(Modifier.height(10.dp))
-                DriftSecondaryButton("Health Connect verbinden", onRequestHealth)
+                DriftSecondaryButton(stringResource(R.string.health_connect), onRequestHealth)
             }
             else -> {
-                Text("Schlafphasen & Vitalwerte", style = MaterialTheme.typography.titleLarge, color = DriftText)
+                Text(stringResource(R.string.health_phases_vitals), style = MaterialTheme.typography.titleLarge, color = DriftText)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    h.source?.let { "Quelle: $it · nur gelesen, bleibt lokal" } ?: "Nur gelesen, bleibt lokal",
+                    h.source?.let { stringResource(R.string.health_source, it) } ?: stringResource(R.string.health_local_only),
                     style = MonoMicro,
                     color = DriftTextMuted,
                 )
                 Spacer(Modifier.height(10.dp))
+                val vitals = listOf(
+                    h.avgHeartRate?.let { stringResource(R.string.health_pulse, it) } ?: stringResource(R.string.health_pulse_none),
+                    h.spo2?.let { stringResource(R.string.health_spo2, String.format(Locale.getDefault(), "%.0f", it)) } ?: stringResource(R.string.health_spo2_none),
+                    h.respiratoryRate?.let { stringResource(R.string.health_respiratory, String.format(Locale.getDefault(), "%.1f", it)) } ?: stringResource(R.string.health_respiratory_none),
+                )
                 Text(
-                    listOf(
-                        h.avgHeartRate?.let { "Puls Ø $it bpm" } ?: "Puls: keine Daten",
-                        h.spo2?.let { "SpO₂ Ø ${String.format(Locale.GERMAN, "%.0f", it)} %" } ?: "SpO₂: keine Daten",
-                        h.respiratoryRate?.let { "Atemrate Ø ${String.format(Locale.GERMAN, "%.1f", it)} /min" } ?: "Atemrate: keine Daten",
-                    ).joinToString(" · "),
+                    vitals.joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftText,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    if (h.phases.isEmpty()) "Keine Schlafphasen im Zeitraum gefunden – die Timeline zeigt daher kein Phasenband."
-                    else "${h.phases.size} Schlafphasen im Zeitraum · als Band in der Timeline",
+                    if (h.phases.isEmpty()) stringResource(R.string.health_no_phases)
+                    else stringResource(R.string.health_phase_count, h.phases.size),
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftTextMuted,
                 )
                 if (h.missing.isNotEmpty()) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Nicht erlaubt: ${h.missing.joinToString(", ")} – in Health Connect freigeben, um sie hier zu sehen.",
+                        stringResource(R.string.health_missing, h.missing.joinToString(", ")),
                         style = MaterialTheme.typography.bodyMedium,
                         color = DriftTextMuted,
                     )
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Hinweis: Health-Connect-Daten sind keine medizinische Diagnose.",
+                    stringResource(R.string.health_disclaimer),
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftTextMuted,
                 )
                 if (loading) {
                     Spacer(Modifier.height(6.dp))
-                    Text("Wird aktualisiert …", style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
+                    Text(stringResource(R.string.health_updating), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
                 }
             }
         }
@@ -579,16 +583,16 @@ private fun EventCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Dot(color, size = 12)
                 Spacer(Modifier.width(8.dp))
-                Text(ev.label, style = MaterialTheme.typography.titleLarge, color = DriftText, modifier = Modifier.weight(1f))
+                Text(stringResource(eventLabelRes(ev.type)), style = MaterialTheme.typography.titleLarge, color = DriftText, modifier = Modifier.weight(1f))
                 Text(
-                    "+${fmtOffset(ev.tStartMs - nightStartMs)}",
+                    stringResource(R.string.event_offset, fmtOffset(ev.tStartMs - nightStartMs)),
                     style = MonoLabel,
                     color = DriftAccent,
                 )
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "${fmtSeconds(ev.tEndMs - ev.tStartMs)} · Konfidenz ${fmtPercent(ev.confidence)} · Intensität ${fmtPercent(ev.intensity)}",
+                stringResource(R.string.event_meta, fmtSeconds(ev.tEndMs - ev.tStartMs), fmtPercent(ev.confidence), fmtPercent(ev.intensity)),
                 style = MonoMicro,
                 color = DriftTextMuted,
             )
@@ -604,8 +608,8 @@ private fun EventCard(
                 Spacer(Modifier.height(8.dp))
                 val preview = when {
                     ev.transcriptStatus == "ok" && !ev.transcriptText.isNullOrBlank() -> "„${ev.transcriptText}“"
-                    ev.transcriptStatus == "unclear" -> "Transkript unklar"
-                    else -> "Noch kein Transkript"
+                    ev.transcriptStatus == "unclear" -> stringResource(R.string.event_transcript_unclear)
+                    else -> stringResource(R.string.event_no_transcript)
                 }
                 Text(
                     preview,
@@ -622,10 +626,10 @@ private fun EventCard(
                 Spacer(Modifier.height(12.dp))
 
                 if (ev.clipPath.isEmpty()) {
-                    Text("Kein Clip gespeichert.", style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
+                    Text(stringResource(R.string.event_no_clip), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
                 } else {
                     DriftSecondaryButton(
-                        text = if (playing) "■ Clip stoppen" else "▶ Clip abspielen",
+                        text = if (playing) stringResource(R.string.event_clip_stop) else stringResource(R.string.event_clip_play),
                         onClick = onPlay,
                     )
                 }
@@ -641,12 +645,12 @@ private fun EventCard(
                             )
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "Transkript · ${ev.transcriptLang.uppercase(Locale.US).ifEmpty { "?" }} · lokal mit Whisper, ohne Gewähr",
+                                stringResource(R.string.event_transcript_meta, ev.transcriptLang.uppercase(Locale.US).ifEmpty { "?" }),
                                 style = MonoMicro,
                                 color = DriftTextMuted,
                             )
                             TextButton(onClick = onRetryTranscribe, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                                Text("NEU TRANSKRIBIEREN", style = MonoLabel, color = DriftAccentDim)
+                                Text(stringResource(R.string.event_retranscribe), style = MonoLabel, color = DriftAccentDim)
                             }
                         }
                         "unclear" -> {
@@ -654,23 +658,23 @@ private fun EventCard(
                                 Dot(DriftSnore, size = 8)
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    "Transkript unklar",
+                                    stringResource(R.string.event_transcript_unclear),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = DriftText,
                                     modifier = Modifier.weight(1f),
                                 )
-                                InfoDot("Der Clip war zu leise, zu kurz oder undeutlich. Das Original bleibt als Quelle erhalten.")
+                                InfoDot(stringResource(R.string.event_unclear_info))
                             }
                             TextButton(onClick = onRetryTranscribe, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                                Text("ERNEUT VERSUCHEN", style = MonoLabel, color = DriftAccent)
+                                Text(stringResource(R.string.event_retry), style = MonoLabel, color = DriftAccent)
                             }
                         }
                         else -> {
                             // No status yet: the :whisper process may have died (native crash)
                             // or never ran, so claim nothing instead of showing progress.
-                            Text("Noch kein Transkript.", style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
+                            Text(stringResource(R.string.event_no_transcript_dot), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
                             TextButton(onClick = onRetryTranscribe, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                                Text("JETZT TRANSKRIBIEREN", style = MonoLabel, color = DriftAccent)
+                                Text(stringResource(R.string.event_transcribe_now), style = MonoLabel, color = DriftAccent)
                             }
                         }
                     }
@@ -681,48 +685,81 @@ private fun EventCard(
 }
 
 /** Plain-text report for the Android share sheet; nothing is sent without the user choosing a target. */
-fun buildReportText(night: UiNight, events: List<UiEvent>, health: HealthNight?, alarmLabel: String, eventsError: String? = null): String {
+fun buildReportText(context: Context, night: UiNight, events: List<UiEvent>, health: HealthNight?, alarmLabel: String, eventsError: String? = null): String {
     val sb = StringBuilder()
     val endMs = if (night.endedAtMs > 0) night.endedAtMs else System.currentTimeMillis()
-    sb.appendLine("DRIFT – Nacht vom ${fmtDate(night.startedAtMs)}")
-    sb.appendLine("${fmtTime(night.startedAtMs)} – ${fmtTime(endMs)} · ${fmtDurationMs(endMs - night.startedAtMs)}")
+    sb.appendLine(context.getString(R.string.share_title, fmtDate(night.startedAtMs)))
+    sb.appendLine(context.getString(R.string.share_subtitle, fmtTime(night.startedAtMs), fmtTime(endMs), fmtDurationMs(context, endMs - night.startedAtMs)))
     sb.appendLine()
-    sb.appendLine("Schnarchen: ${night.snoreCount} Ereignisse · ${night.snoreMs / 60_000L} Min")
-    sb.appendLine("Sprechen: ${night.speechCount} Ereignisse · ${night.speechMs / 60_000L} Min")
-    sb.appendLine("Geräusche: ${night.noiseCount} Ereignisse")
-    sb.appendLine("Wecker: $alarmLabel")
-    if (night.notes.isNotBlank()) sb.appendLine("Notiz: ${night.notes.trim()}")
+    sb.appendLine(context.getString(R.string.share_snore, night.snoreCount, night.snoreMs / 60_000L))
+    sb.appendLine(context.getString(R.string.share_speech, night.speechCount, night.speechMs / 60_000L))
+    sb.appendLine(context.getString(R.string.share_noise, night.noiseCount))
+    sb.appendLine(context.getString(R.string.share_alarm, alarmLabel))
+    if (night.notes.isNotBlank()) sb.appendLine(context.getString(R.string.share_notes, night.notes.trim()))
     sb.appendLine()
-    sb.appendLine("Ereignisse:")
+    sb.appendLine(context.getString(R.string.share_events))
     if (events.isEmpty()) {
-        sb.appendLine(if (eventsError != null) "- Ereignisse konnten nicht geladen werden: $eventsError" else "- keine Ereignisse erkannt")
+        sb.appendLine(if (eventsError != null) context.getString(R.string.share_events_error, eventsError) else context.getString(R.string.share_no_events))
     }
     for (ev in events) {
-        sb.appendLine("- +${fmtOffset(ev.tStartMs - night.startedAtMs)} ${ev.label} · ${fmtSeconds(ev.tEndMs - ev.tStartMs)} · Konfidenz ${fmtPercent(ev.confidence)}")
+        sb.appendLine(
+            context.getString(
+                R.string.share_event_line,
+                fmtOffset(ev.tStartMs - night.startedAtMs),
+                context.getString(eventLabelRes(ev.type)),
+                fmtSeconds(ev.tEndMs - ev.tStartMs),
+                fmtPercent(ev.confidence),
+            )
+        )
         if (ev.type == "speech") {
             val t = when {
                 ev.transcriptStatus == "ok" && !ev.transcriptText.isNullOrBlank() -> "„${ev.transcriptText}“"
-                ev.transcriptStatus == "unclear" -> "unklar"
-                else -> "ausstehend"
+                ev.transcriptStatus == "unclear" -> context.getString(R.string.share_transcript_unclear)
+                else -> context.getString(R.string.share_transcript_pending)
             }
-            sb.appendLine("    Transkript: $t")
+            sb.appendLine(context.getString(R.string.share_transcript, t))
         }
     }
     sb.appendLine()
-    sb.appendLine("Health Connect:")
+    sb.appendLine(context.getString(R.string.share_health))
     val h = health
     when {
-        h == null -> sb.appendLine("- nicht geladen")
-        !h.available -> sb.appendLine("- nicht verfügbar auf diesem Gerät (keine Werte geschätzt)")
-        !h.granted -> sb.appendLine("- Lesezugriff nicht erteilt")
+        h == null -> sb.appendLine(context.getString(R.string.share_health_not_loaded))
+        !h.available -> sb.appendLine(context.getString(R.string.share_health_unavailable))
+        !h.granted -> sb.appendLine(context.getString(R.string.share_health_not_granted))
         else -> {
-            sb.appendLine("- Puls: ${h.avgHeartRate?.let { "$it bpm (Ø)" } ?: "keine Daten"}")
-            sb.appendLine("- SpO₂: ${h.spo2?.let { String.format(Locale.GERMAN, "%.0f %% (Ø)", it) } ?: "keine Daten"}")
-            sb.appendLine("- Atemrate: ${h.respiratoryRate?.let { String.format(Locale.GERMAN, "%.1f /min (Ø)", it) } ?: "keine Daten"}")
-            sb.appendLine("- Schlafphasen: ${if (h.phases.isEmpty()) "keine Daten" else "${h.phases.size} Phasen (${h.source ?: "Health Connect"})"}")
+            val fmt = Locale.getDefault()
+            sb.appendLine(
+                context.getString(
+                    R.string.share_health_pulse,
+                    h.avgHeartRate?.let { context.getString(R.string.share_health_pulse_avg, it) }
+                        ?: context.getString(R.string.share_health_no_data),
+                )
+            )
+            sb.appendLine(
+                context.getString(
+                    R.string.share_health_spo2,
+                    h.spo2?.let { context.getString(R.string.share_health_spo2_avg, String.format(fmt, "%.0f", it)) }
+                        ?: context.getString(R.string.share_health_no_data),
+                )
+            )
+            sb.appendLine(
+                context.getString(
+                    R.string.share_health_respiratory,
+                    h.respiratoryRate?.let { context.getString(R.string.share_health_respiratory_avg, String.format(fmt, "%.1f", it)) }
+                        ?: context.getString(R.string.share_health_no_data),
+                )
+            )
+            sb.appendLine(
+                context.getString(
+                    R.string.share_health_phases,
+                    if (h.phases.isEmpty()) context.getString(R.string.share_health_no_data)
+                    else context.getString(R.string.share_health_phases_count, h.phases.size, h.source ?: "Health Connect"),
+                )
+            )
         }
     }
     sb.appendLine()
-    sb.appendLine("Erstellt mit DRIFT. Alles lokal auf dem Gerät.")
+    sb.appendLine(context.getString(R.string.share_footer))
     return sb.toString()
 }
