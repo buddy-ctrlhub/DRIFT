@@ -7,40 +7,73 @@
 <title>DRIFT · Schlaf-App für Android – lokal &amp; ehrlich</title>
 <meta name="description" content="DRIFT hört nachts über dein Handy zu und zeigt dir morgens, was war: Schnarchen, Sprechen, Geräusche. Kein Konto, keine Cloud – alles bleibt auf deinem Handy.">
 <link rel="canonical" href="https://getdrift.surge.sh/">
+<meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DRIFT">
 <meta property="og:locale" content="de_DE">
 <meta property="og:title" content="DRIFT · Schlaf-App für Android – lokal &amp; ehrlich">
 <meta property="og:description" content="DRIFT hört nachts über dein Handy zu und zeigt dir morgens, was war: Schnarchen, Sprechen, Geräusche. Kein Konto, keine Cloud – alles bleibt auf deinem Handy.">
 <meta property="og:url" content="https://getdrift.surge.sh/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://getdrift.surge.sh/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DRIFT – Schlaf-App für Android, lokal &amp; ehrlich">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DRIFT · Schlaf-App für Android – lokal &amp; ehrlich">
+<meta name="twitter:description" content="DRIFT hört nachts über dein Handy zu und zeigt dir morgens, was war: Schnarchen, Sprechen, Geräusche. Kein Konto, keine Cloud – alles bleibt auf deinem Handy.">
+<meta name="twitter:image" content="https://getdrift.surge.sh/og.png">
+<meta name="twitter:image:alt" content="DRIFT – Schlaf-App für Android, lokal &amp; ehrlich">
+<link rel="preload" href="fonts/instrument_sans.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/ibm_plex_mono.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "MobileApplication",
-  "name": "DRIFT",
-  "url": "https://getdrift.surge.sh/",
-  "operatingSystem": "Android",
-  "applicationCategory": "HealthApplication",
-  "description": "Hört nachts zu und zeigt dir morgens, was war: Schnarchen, Sprechen, Geräusche. Alles bleibt auf deinem Handy.",
-  "offers": { "@type": "Offer", "price": "0" }
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://getdrift.surge.sh/#website",
+      "url": "https://getdrift.surge.sh/",
+      "name": "DRIFT",
+      "inLanguage": "de",
+      "publisher": { "@id": "https://getdrift.surge.sh/#organization" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://getdrift.surge.sh/#organization",
+      "name": "DRIFT",
+      "url": "https://getdrift.surge.sh/",
+      "logo": "https://getdrift.surge.sh/apple-touch-icon.png",
+      "email": "alaa.alali@tutamail.com",
+      "founder": { "@type": "Person", "name": "Alaa Alali" }
+    },
+    {
+      "@type": "MobileApplication",
+      "name": "DRIFT",
+      "url": "https://getdrift.surge.sh/",
+      "downloadUrl": "https://getdrift.surge.sh/drift-1.0.0-test.apk",
+      "operatingSystem": "Android",
+      "applicationCategory": "HealthApplication",
+      "inLanguage": "de",
+      "description": "Hört nachts zu und zeigt dir morgens, was war: Schnarchen, Sprechen, Geräusche. Alles bleibt auf deinem Handy.",
+      "offers": { "@type": "Offer", "price": "0" },
+      "publisher": { "@id": "https://getdrift.surge.sh/#organization" }
+    }
+  ]
 }
 </script>
-<meta property="og:image" content="https://getdrift.surge.sh/og.png">
-<meta name="twitter:image" content="https://getdrift.surge.sh/og.png">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt</a>
 <div class="slit" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="top">
+  <header class="top">
     <a class="brand" href="index.html">DRIFT</a>
     <span class="ver">Testversion 1.0.0</span>
-  </div>
+  </header>
 
   <nav class="menu" aria-label="Navigation">
     <a href="index.html" class="on" aria-current="page">Start</a>
