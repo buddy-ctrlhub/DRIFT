@@ -1,5 +1,7 @@
 # DRIFT
 
+[![APK herunterladen](https://img.shields.io/badge/APK_Herunterladen-4DD0B8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/buddy-ctrlhub/DRIFT/releases/latest/download/drift.apk)
+
 Schlaf ruhig aufnehmen. Alles bleibt auf deinem Gerät.
 
 DRIFT ist eine Android-App, die in der Nacht zuhört und am Morgen zeigt, was war: Schnarchen, Sprechen, Geräusche – eingeordnet, nicht bewertet. Kein Konto, keine Cloud, kein Upload.
