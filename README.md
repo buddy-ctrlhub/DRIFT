@@ -1,6 +1,8 @@
 # DRIFT
 
-[![APK herunterladen](https://img.shields.io/badge/APK_Herunterladen-4DD0B8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/buddy-ctrlhub/DRIFT/releases/latest/download/drift.apk)
+[![Native APK](https://img.shields.io/badge/Native_APK-4DD0B8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/buddy-ctrlhub/DRIFT/releases/latest/download/drift-native.apk) [![Lite APK](https://img.shields.io/badge/Lite_APK-8FB8FF?style=for-the-badge&logo=android&logoColor=white)](https://github.com/buddy-ctrlhub/DRIFT/releases/latest/download/drift-lite.apk)
+
+
 
 Schlaf ruhig aufnehmen. Alles bleibt auf deinem Gerät.
 
