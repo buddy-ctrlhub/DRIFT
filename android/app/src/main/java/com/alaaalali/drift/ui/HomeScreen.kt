@@ -161,7 +161,6 @@ fun HomeScreen(
                     ),
                     color = palette.clock,
                 )
-                PaneMeter(Modifier.padding(vertical = (0.5f * EM).dp))
                 Text(
                     (alarm?.let { stringResource(R.string.home_alarm_window, it.windowMinutes) } ?: stringResource(R.string.home_no_alarm)).uppercase(),
                     fontFamily = mono,
