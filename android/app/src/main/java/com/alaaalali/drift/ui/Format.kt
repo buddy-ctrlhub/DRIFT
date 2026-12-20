@@ -2,6 +2,7 @@ package com.alaaalali.drift.ui
 
 import android.content.Context
 import com.alaaalali.drift.R
+import com.alaaalali.drift.data.UiNight
 import java.text.DateFormat
 import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
@@ -41,6 +42,10 @@ fun chartDayLabels(daysMs: List<Long>, locale: Locale = Locale.getDefault()): Li
         if (dates[i] in repeated) "${fmtWeekdayShort(ms, locale)}\n${fmtTime(ms)}" else dates[i]
     }
 }
+
+/** Chart input: finished nights only, newest seven, oldest first. */
+fun chartNights(nights: List<UiNight>): List<UiNight> =
+    nights.filter { it.status == "done" }.take(7).reversed()
 
 /** "1 Std 5 Min", "42 Min" or "< 1 Min", in the UI language. */
 fun fmtDurationMs(context: Context, ms: Long): String {

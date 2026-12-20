@@ -15,6 +15,9 @@ data class UiNight(
     val snoreMs: Long,
     val speechMs: Long,
     val transcriptsOk: Int,
+    val snoreEpisodes: Int,
+    val speechEpisodes: Int,
+    val snoreEpisodeMs: Long,
 )
 
 data class UiEvent(

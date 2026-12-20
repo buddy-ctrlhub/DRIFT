@@ -295,6 +295,9 @@ class DriftRepository(private val appContext: Context) {
         snoreMs = snoreMs,
         speechMs = speechMs,
         transcriptsOk = transcriptsOk.toInt(),
+        snoreEpisodes = snoreEpisodes.toInt(),
+        speechEpisodes = speechEpisodes.toInt(),
+        snoreEpisodeMs = snoreEpisodeMs,
     )
 
     private fun EventRow.toUi() = UiEvent(

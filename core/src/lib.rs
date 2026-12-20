@@ -5,6 +5,7 @@ pub mod audio;
 pub mod vad;
 pub mod clip;
 pub mod classify;
+pub mod episode;
 pub mod transcribe;
 
 pub use model::{DriftError, EngineStatus, EventRow, SessionOverview, SessionRow, SessionSummary};

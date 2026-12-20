@@ -22,8 +22,13 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Testbetrieb: Release mit der Debug-Signatur signieren, damit das APK
+            // ohne eigenen Keystore installierbar bleibt. Vor einer echten
+            // Veröffentlichung durch eine Release-Signatur ersetzen.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {

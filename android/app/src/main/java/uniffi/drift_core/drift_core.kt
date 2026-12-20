@@ -1276,7 +1276,14 @@ data class SessionOverview (
     var `noiseCount`: kotlin.UInt, 
     var `snoreMs`: kotlin.Long, 
     var `speechMs`: kotlin.Long, 
-    var `transcriptsOk`: kotlin.UInt
+    var `transcriptsOk`: kotlin.UInt, 
+    /**
+     * Episodes instead of raw events: one entry per connected burst, the
+     * span between first start and last end, so the list stays readable.
+     */
+    var `snoreEpisodes`: kotlin.UInt, 
+    var `speechEpisodes`: kotlin.UInt, 
+    var `snoreEpisodeMs`: kotlin.Long
 ) {
     
     companion object
@@ -1299,6 +1306,9 @@ public object FfiConverterTypeSessionOverview: FfiConverterRustBuffer<SessionOve
             FfiConverterLong.read(buf),
             FfiConverterLong.read(buf),
             FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterLong.read(buf),
         )
     }
 
@@ -1313,7 +1323,10 @@ public object FfiConverterTypeSessionOverview: FfiConverterRustBuffer<SessionOve
             FfiConverterUInt.allocationSize(value.`noiseCount`) +
             FfiConverterLong.allocationSize(value.`snoreMs`) +
             FfiConverterLong.allocationSize(value.`speechMs`) +
-            FfiConverterUInt.allocationSize(value.`transcriptsOk`)
+            FfiConverterUInt.allocationSize(value.`transcriptsOk`) +
+            FfiConverterUInt.allocationSize(value.`snoreEpisodes`) +
+            FfiConverterUInt.allocationSize(value.`speechEpisodes`) +
+            FfiConverterLong.allocationSize(value.`snoreEpisodeMs`)
     )
 
     override fun write(value: SessionOverview, buf: ByteBuffer) {
@@ -1328,6 +1341,9 @@ public object FfiConverterTypeSessionOverview: FfiConverterRustBuffer<SessionOve
             FfiConverterLong.write(value.`snoreMs`, buf)
             FfiConverterLong.write(value.`speechMs`, buf)
             FfiConverterUInt.write(value.`transcriptsOk`, buf)
+            FfiConverterUInt.write(value.`snoreEpisodes`, buf)
+            FfiConverterUInt.write(value.`speechEpisodes`, buf)
+            FfiConverterLong.write(value.`snoreEpisodeMs`, buf)
     }
 }
 

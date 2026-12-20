@@ -37,6 +37,11 @@ pub struct SessionOverview {
     pub snore_ms: i64,
     pub speech_ms: i64,
     pub transcripts_ok: u32,
+    /// Episodes instead of raw events: one entry per connected burst, the
+    /// span between first start and last end, so the list stays readable.
+    pub snore_episodes: u32,
+    pub speech_episodes: u32,
+    pub snore_episode_ms: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, uniffi::Record)]

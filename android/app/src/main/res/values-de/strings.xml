@@ -136,17 +136,17 @@
     <string name="trends_avg_duration">Ø Dauer</string>
     <string name="trends_avg_snore">Ø Schnarchen</string>
     <string name="trends_avg_snore_value">%1$s Min</string>
-    <string name="trends_total">Gesamt: %1$d× Schnarchen · %2$d× Sprechen · Nächte mit Transkript: %3$d</string>
-    <string name="trends_chart_section">Schnarchzeit pro Nacht (Minuten)</string>
+    <string name="trends_total">Gesamt: %1$d Schnarch-Episoden · %2$d Sprach-Episoden · Nächte mit Transkript: %3$d</string>
+    <string name="trends_chart_section">Schnarch-Episoden pro Nacht (Minuten)</string>
     <string name="trends_chart_empty">Noch keine abgeschlossene Nacht – sobald eine Aufnahme endet, erscheint hier das Diagramm.</string>
     <string name="trends_chart_none">Keine Schnarchzeit in den letzten Nächten erkannt.</string>
     <string name="trends_chart_max">Höchster Wert: %1$s Min · Nächte im Chart: %2$d</string>
     <string name="trends_nights_header">NÄCHTE</string>
-    <string name="trends_night_meta">%1$s · %2$d× Schnarchen (%3$d Min) · %4$d× Sprechen</string>
-    <string name="trends_night_recording">Aufnahme läuft · %1$d× Schnarchen · %2$d× Sprechen</string>
-    <string name="trends_night_incomplete">Aufnahme nicht abgeschlossen · %1$d× Schnarchen · %2$d× Sprechen</string>
+    <string name="trends_night_meta">%1$s · %2$d Schnarch-Episoden · %3$s · Schnarchzeit %4$d Min · %5$d Sprach-Episoden</string>
+    <string name="trends_night_recording">Aufnahme läuft · %1$d Schnarch-Episoden · %2$d Sprach-Episoden</string>
+    <string name="trends_night_incomplete">Aufnahme nicht abgeschlossen · %1$d Schnarch-Episoden · %2$d Sprach-Episoden</string>
     <string name="trends_note">Notiz: %1$s</string>
-    <string name="trends_chart_desc">Balkendiagramm Schnarchzeit pro Nacht: %1$s</string>
+    <string name="trends_chart_desc">Balkendiagramm Schnarch-Episoden pro Nacht: %1$s</string>
     <string name="trends_chart_desc_item">%1$s: %2$s Minuten</string>
 
     <!-- Bericht -->

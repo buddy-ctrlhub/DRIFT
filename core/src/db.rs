@@ -92,7 +92,7 @@ pub fn list_overviews(conn: &Connection) -> Result<Vec<SessionOverview>, rusqlit
          GROUP BY s.id
          ORDER BY s.started_at_ms DESC"
     )?;
-    let rows = stmt.query_map([], |r| Ok(SessionOverview {
+    let mut rows: Vec<SessionOverview> = stmt.query_map([], |r| Ok(SessionOverview {
         id: r.get(0)?,
         started_at_ms: r.get(1)?,
         ended_at_ms: r.get(2)?,
@@ -104,8 +104,26 @@ pub fn list_overviews(conn: &Connection) -> Result<Vec<SessionOverview>, rusqlit
         snore_ms: r.get(8)?,
         speech_ms: r.get(9)?,
         transcripts_ok: r.get::<_, i64>(10)? as u32,
-    }))?;
-    rows.collect()
+        snore_episodes: 0,
+        speech_episodes: 0,
+        snore_episode_ms: 0,
+    }))?.collect::<Result<_, _>>()?;
+    drop(stmt);
+    // Episodes are built from the stored events, never written back: the raw
+    // rows stay the source of truth for detail views and transcripts.
+    for row in &mut rows {
+        for ep in crate::episode::build_episodes(&list_events(conn, &row.id)?) {
+            match ep.event_type.as_str() {
+                "snore" => {
+                    row.snore_episodes += 1;
+                    row.snore_episode_ms += ep.span_ms();
+                }
+                "speech" => row.speech_episodes += 1,
+                _ => {}
+            }
+        }
+    }
+    Ok(rows)
 }
 
 pub fn insert_event(conn: &Connection, id: &str, session_id: &str, event_type: &str, t_start_ms: i64, t_end_ms: i64, confidence: f64, intensity: f64, clip_path: Option<&str>) -> Result<(), rusqlite::Error> {
@@ -273,6 +291,27 @@ mod tests {
             let n: i64 = conn.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0)).unwrap();
             assert_eq!(n, 0, "{table} not empty");
         }
+    }
+
+    #[test]
+    fn overviews_aggregate_events_into_episodes() {
+        let conn = open(Path::new(":memory:")).unwrap();
+        conn.execute("INSERT INTO session (id, started_at_ms, status) VALUES ('s', 0, 'done')", []).unwrap();
+        for (id, ty, start, end) in [
+            ("e1", "snore", 0, 10_000),
+            ("e2", "snore", 20_000, 30_000), // 10 s gap: same episode
+            ("e3", "speech", 40_000, 45_000),
+        ] {
+            conn.execute(
+                "INSERT INTO event (id, session_id, type, t_start_ms, t_end_ms) VALUES (?1,'s',?2,?3,?4)",
+                params![id, ty, start, end],
+            ).unwrap();
+        }
+        let rows = list_overviews(&conn).unwrap();
+        assert_eq!(rows[0].snore_count, 2, "raw counts stay available");
+        assert_eq!(rows[0].snore_episodes, 1);
+        assert_eq!(rows[0].snore_episode_ms, 30_000);
+        assert_eq!(rows[0].speech_episodes, 1);
     }
 
     #[test]

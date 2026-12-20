@@ -139,17 +139,17 @@
     <string name="trends_avg_duration">Ø duration</string>
     <string name="trends_avg_snore">Ø snoring</string>
     <string name="trends_avg_snore_value">%1$s min</string>
-    <string name="trends_total">Total: %1$d× snoring · %2$d× speech · nights with transcript: %3$d</string>
-    <string name="trends_chart_section">Snoring time per night (minutes)</string>
+    <string name="trends_total">Total: %1$d snore episodes · %2$d speech episodes · nights with transcript: %3$d</string>
+    <string name="trends_chart_section">Snore episode span per night (minutes)</string>
     <string name="trends_chart_empty">No finished night yet – the chart appears as soon as a recording ends.</string>
     <string name="trends_chart_none">No snoring time detected in recent nights.</string>
     <string name="trends_chart_max">Highest value: %1$s min · nights in chart: %2$d</string>
     <string name="trends_nights_header">NIGHTS</string>
-    <string name="trends_night_meta">%1$s · %2$d× snoring (%3$d min) · %4$d× speech</string>
-    <string name="trends_night_recording">Recording · %1$d× snoring · %2$d× speech</string>
-    <string name="trends_night_incomplete">Recording not finished · %1$d× snoring · %2$d× speech</string>
+    <string name="trends_night_meta">%1$s · %2$d snore episodes · %3$s · %4$d min snoring · %5$d speech episodes</string>
+    <string name="trends_night_recording">Recording · %1$d snore episodes · %2$d speech episodes</string>
+    <string name="trends_night_incomplete">Recording not finished · %1$d snore episodes · %2$d speech episodes</string>
     <string name="trends_note">Note: %1$s</string>
-    <string name="trends_chart_desc">Bar chart snoring time per night: %1$s</string>
+    <string name="trends_chart_desc">Bar chart snore episode span per night: %1$s</string>
     <string name="trends_chart_desc_item">%1$s: %2$s minutes</string>
 
     <!-- Report -->

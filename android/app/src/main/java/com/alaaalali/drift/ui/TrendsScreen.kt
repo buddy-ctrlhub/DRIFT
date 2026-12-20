@@ -84,7 +84,7 @@ fun TrendsScreen(
     val complete = list.filter { it.status == "done" }
     val avgDurMs = if (complete.isEmpty()) 0L else complete.sumOf { (it.endedAtMs - it.startedAtMs).coerceAtLeast(0L) } / complete.size
     val avgSnoreMin = if (complete.isEmpty()) 0.0 else complete.sumOf { it.snoreMs } / 60_000.0 / complete.size
-    val chartNights = complete.take(7).reversed()
+    val chart = chartNights(list)
     val p = ActiveSpaltPalette
 
     LazyColumn(
@@ -145,17 +145,17 @@ fun TrendsScreen(
             }
         } else {
             item(key = "chart") {
-                if (chartNights.isEmpty()) {
+                if (chart.isEmpty()) {
                     PaneNote(stringResource(R.string.trends_chart_empty))
                 } else {
-                    val maxMin = chartNights.maxOf { it.snoreMs / 60_000.0 }
-                    PaneBarChart(chartNights, maxMin)
+                    val maxMin = chart.maxOf { it.snoreEpisodeMs / 60_000.0 }
+                    PaneBarChart(chart, maxMin)
                     Spacer(Modifier.height(6.dp))
                     Text(
                         if (maxMin <= 0.0) {
                             stringResource(R.string.trends_chart_none)
                         } else {
-                            stringResource(R.string.trends_chart_max, String.format(Locale.getDefault(), "%.1f", maxMin), chartNights.size)
+                            stringResource(R.string.trends_chart_max, String.format(Locale.getDefault(), "%.1f", maxMin), chart.size)
                         },
                         fontFamily = DriftMono,
                         fontSize = (0.5f * EM).sp,
@@ -180,7 +180,7 @@ fun TrendsScreen(
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        stringResource(R.string.trends_total, complete.sumOf { it.snoreCount }, complete.sumOf { it.speechCount }, complete.count { it.transcriptsOk > 0 }),
+                        stringResource(R.string.trends_total, complete.sumOf { it.snoreEpisodes }, complete.sumOf { it.speechEpisodes }, complete.count { it.transcriptsOk > 0 }),
                         fontFamily = DriftMono,
                         fontSize = (0.5f * EM).sp,
                         lineHeight = (1.4f * 0.5f * EM).sp,
@@ -235,11 +235,18 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.height((0.18f * EM).dp))
                 val meta = if (complete) {
-                    stringResource(R.string.trends_night_meta, fmtDurationMs(ctx, dur), night.snoreCount, night.snoreMs / 60_000L, night.speechCount)
+                    stringResource(
+                        R.string.trends_night_meta,
+                        fmtDurationMs(ctx, dur),
+                        night.snoreEpisodes,
+                        fmtDurationShort(ctx, night.snoreEpisodeMs),
+                        night.snoreMs / 60_000L,
+                        night.speechEpisodes,
+                    )
                 } else if (night.status == "recording") {
-                    stringResource(R.string.trends_night_recording, night.snoreCount, night.speechCount)
+                    stringResource(R.string.trends_night_recording, night.snoreEpisodes, night.speechEpisodes)
                 } else {
-                    stringResource(R.string.trends_night_incomplete, night.snoreCount, night.speechCount)
+                    stringResource(R.string.trends_night_incomplete, night.snoreEpisodes, night.speechEpisodes)
                 }
                 Text(
                     meta.uppercase(),
@@ -277,7 +284,9 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
 @Composable
 private fun PaneBarChart(nights: List<UiNight>, maxMin: Double) {
     val p = ActiveSpaltPalette
-    val minutes = nights.map { it.snoreMs / 60_000.0 }
+    // Bars show the episode span, not the summed event time: gaps inside a
+    // snoring phase belong to the phase and make short bursts comparable.
+    val minutes = nights.map { it.snoreEpisodeMs / 60_000.0 }
     val labels = chartDayLabels(nights.map { it.startedAtMs })
     val topIndex = minutes.indices.maxByOrNull { minutes[it] }
     val descItems = nights.indices.map {
