@@ -89,10 +89,12 @@ impl VadState {
         if too_long || hangover_done {
             let end = frame_idx + 1;
             let start = self.active_start_frame;
+            // The hangover tail is not activity: a single blip must not become a
+            // segment just because the hangover pads it to the minimum length.
+            let active_len = end.saturating_sub(start).saturating_sub(self.silent_run);
             self.active = false;
             self.silent_run = 0;
-            let len = end.saturating_sub(start);
-            if len >= self.cfg.min_segment_frames {
+            if active_len >= self.cfg.min_segment_frames {
                 return Some(VadEvent::Segment { start_frame: start, end_frame: end });
             }
         }
@@ -104,10 +106,10 @@ impl VadState {
         if !self.active { return None; }
         let end = self.current_frame;
         let start = self.active_start_frame;
+        let active_len = end.saturating_sub(start).saturating_sub(self.silent_run);
         self.active = false;
         self.silent_run = 0;
-        let len = end.saturating_sub(start);
-        if len >= self.cfg.min_segment_frames {
+        if active_len >= self.cfg.min_segment_frames {
             Some(VadEvent::Segment { start_frame: start, end_frame: end })
         } else {
             None
@@ -174,6 +176,16 @@ mod tests {
         for _ in 0..10 { vad.push_frame(&frame(1000, 320)); }
         let seg = vad.flush().expect("flush should emit");
         match seg { VadEvent::Segment { start_frame, end_frame } => { assert_eq!(start_frame, 0); assert_eq!(end_frame, 10); } }
+    }
+
+    #[test]
+    fn a_single_loud_frame_is_not_a_segment() {
+        // One blip opens the gate; the hangover alone must not reach min length.
+        let mut vad = VadState::new(VadConfig::default());
+        assert!(vad.push_frame(&frame(1000, 320)).is_none());
+        for _ in 0..VadConfig::default().hangover_frames {
+            assert!(vad.push_frame(&silence(320)).is_none());
+        }
     }
 
     #[test]

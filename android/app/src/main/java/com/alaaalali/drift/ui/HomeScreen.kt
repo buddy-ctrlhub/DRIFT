@@ -22,11 +22,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,6 +49,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalMotionDurationScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
@@ -76,7 +80,9 @@ private const val EM = 16f
 fun HomeScreen(
     lastNight: UiNight?,
     errorText: String? = null,
+    recording: Boolean = false,
     onSleepClick: () -> Unit,
+    onStopRecording: () -> Unit = {},
     onLastReport: () -> Unit,
     onTrends: () -> Unit,
     onAlarm: () -> Unit,
@@ -139,9 +145,9 @@ fun HomeScreen(
                 TopLabel(batteryPct?.let { stringResource(R.string.home_battery_percent, it) } ?: stringResource(R.string.home_battery), mono, palette.kick)
             }
 
-            // .main
+            // .main – scrolls when the screen is short (landscape) instead of clipping the CTA.
             Column(
-                Modifier.weight(1f).fillMaxWidth(),
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -154,7 +160,7 @@ fun HomeScreen(
                     ),
                     color = palette.clock,
                 )
-                VoiceWave(palette = palette)
+                VoiceWave(palette = palette, active = recording)
                 Text(
                     (alarm?.let { stringResource(R.string.home_alarm_window, it.windowMinutes) } ?: stringResource(R.string.home_no_alarm)).uppercase(),
                     fontFamily = mono,
@@ -174,7 +180,12 @@ fun HomeScreen(
                     modifier = Modifier.width((13f * EM).dp),
                 )
                 Spacer(Modifier.height((1f * EM).dp))
-                TorchCta(palette = palette, mono = mono, onClick = onSleepClick)
+                TorchCta(
+                    palette = palette,
+                    mono = mono,
+                    recording = recording,
+                    onClick = if (recording) onStopRecording else onSleepClick,
+                )
                 if (errorText != null) {
                     Spacer(Modifier.height(10.dp))
                     Text(
@@ -191,7 +202,7 @@ fun HomeScreen(
                     mono = mono,
                     sans = sans,
                     alarmValue = alarm?.takeIf { it.enabled }?.let { fmtMinuteOfDay(it.latestMinute) } ?: stringResource(R.string.common_off),
-                    nightValue = lastNight?.let { fmtDurationShort(it.endedAtMs - it.startedAtMs) } ?: "–",
+                    nightValue = lastNight?.let { fmtDurationShort(ctx, it.endedAtMs - it.startedAtMs) } ?: "–",
                     onAlarm = onAlarm,
                     onLastReport = onLastReport,
                 )
@@ -227,15 +238,27 @@ private val WAVE_BARS = floatArrayOf(
     54f, 46f, 34f, 24f, 32f, 22f, 16f, 24f, 18f, 12f, 16f, 10f, 14f, 8f, 6f,
 )
 
-/** Voice-Welle aus Preview 2 (Nachtstimme) statt der gestrichelten Skala: ruhiges Atmen, 4.2s. */
+/**
+ * Voice-Welle aus Preview 2 (Nachtstimme): ruhiges Atmen im Idle (4.2s), schnellere und
+ * weitere Amplitude während der Aufnahme (is-rec). Reduced motion hält sie still.
+ */
 @Composable
-private fun VoiceWave(palette: SpaltPalette) {
+private fun VoiceWave(palette: SpaltPalette, active: Boolean = false) {
+    val motion = LocalMotionDurationScale.current.scaleFactor
     val phase by rememberInfiniteTransition(label = "wave").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(4200, easing = EaseInOut), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(
+            tween(if (active) 800 else 4200, easing = EaseInOut),
+            RepeatMode.Reverse,
+        ),
         label = "waveIdle",
     )
+    val amp = when {
+        motion <= 0f -> if (active) 0.9f else 0.96f
+        active -> 0.55f + 0.55f * phase
+        else -> 0.92f + 0.08f * phase
+    }
     Box(
         Modifier
             .fillMaxWidth()
@@ -247,9 +270,9 @@ private fun VoiceWave(palette: SpaltPalette) {
                 val scale = size.height / 100f
                 for (i in 0 until n) {
                     val x = (i + 0.5f) * gap
-                    // Ein gemeinsamer Atem für alle Balken, keine Einzel-Wackler.
-                    val amp = 0.92f + 0.08f * phase
-                    val half = WAVE_BARS[i] * scale * amp / 2
+                    // Ein gemeinsamer Atem für alle Balken; bei Aufnahme läuft eine Welle durch.
+                    val wobble = if (active && motion > 0f) 1f + 0.1f * kotlin.math.sin(i * 0.8f + phase * 6.283f) else 1f
+                    val half = WAVE_BARS[i] * scale * amp * wobble / 2
                     // Echo hinten (wie der zweite, gedimmte Pfad im HTML), leicht versetzt.
                     drawLine(
                         color = palette.rgb.copy(alpha = 0.26f),
@@ -271,15 +294,17 @@ private fun VoiceWave(palette: SpaltPalette) {
 }
 
 @Composable
-private fun TorchCta(palette: SpaltPalette, mono: FontFamily, onClick: () -> Unit) {
+private fun TorchCta(palette: SpaltPalette, mono: FontFamily, recording: Boolean, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
+    // While recording the CTA is a filled stop button, not the outlined sleep button.
+    val ink = palette.ink
     Surface(
         onClick = onClick,
         interactionSource = interaction,
-        modifier = Modifier.fillMaxWidth().height((3f * EM).dp).pressScale(interaction),
+        modifier = Modifier.fillMaxWidth().heightIn(min = (3f * EM).dp).pressScale(interaction),
         shape = RoundedCornerShape(percent = 50),
-        color = palette.rgb.copy(alpha = 0.05f),
-        border = BorderStroke(1.dp, palette.rgb.copy(alpha = 0.42f)),
+        color = if (recording) palette.rgb else palette.rgb.copy(alpha = 0.05f),
+        border = if (recording) null else BorderStroke(1.dp, palette.rgb.copy(alpha = 0.42f)),
     ) {
         Row(
             Modifier.fillMaxSize().padding(horizontal = EM.dp),
@@ -289,19 +314,19 @@ private fun TorchCta(palette: SpaltPalette, mono: FontFamily, onClick: () -> Uni
             Box(
                 Modifier
                     .size((0.44f * EM).dp)
-                    .background(palette.rgb, CircleShape)
+                    .background(if (recording) ink else palette.rgb, CircleShape)
                     .drawBehind {
-                        drawCircle(palette.rgb.copy(alpha = 0.4f), radius = size.minDimension * 1.4f)
+                        drawCircle((if (recording) ink else palette.rgb).copy(alpha = 0.4f), radius = size.minDimension * 1.4f)
                     }
             )
             Spacer(Modifier.width((0.55f * EM).dp))
             Text(
-                stringResource(R.string.home_sleep_button),
+                if (recording) stringResource(R.string.stop_button).uppercase() else stringResource(R.string.home_sleep_button),
                 fontFamily = mono,
                 fontSize = (0.74f * EM).sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (0.16f * EM * 0.74f).sp,
-                color = palette.soft,
+                color = if (recording) ink else palette.soft,
             )
         }
     }
@@ -337,13 +362,13 @@ private fun Stat(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Surface(onClick = onClick, modifier = modifier, color = Color.Transparent) {
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), color = Color.Transparent) {
         Column {
             Text(value, fontFamily = sans, fontSize = EM.sp, color = palette.soft)
             Text(
                 label,
                 fontFamily = mono,
-                fontSize = (0.5f * EM).sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = (0.16f * EM * 0.5f).sp,
                 color = palette.muted,
@@ -356,14 +381,8 @@ private fun Stat(
 private fun NavItem(label: String, palette: SpaltPalette, mono: FontFamily, on: Boolean = false, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            label,
-            fontFamily = mono,
-            fontSize = (0.54f * EM).sp,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = (0.14f * EM * 0.54f).sp,
-            color = if (on) palette.clock else palette.nav,
-            modifier = Modifier
+        Box(
+            Modifier
                 .pressScale(interaction)
                 .clickable(
                     interactionSource = interaction,
@@ -371,9 +390,20 @@ private fun NavItem(label: String, palette: SpaltPalette, mono: FontFamily, on: 
                     role = Role.Button,
                     onClick = onClick,
                 )
-                // Padding inside the clickable node: the whole 48dp-ish target reacts.
-                .padding(horizontal = 8.dp, vertical = 14.dp),
-        )
+                // Minimum target inside the clickable node: the whole 48dp area reacts.
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                label,
+                fontFamily = mono,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = (0.14f * EM * 0.54f).sp,
+                color = if (on) palette.clock else palette.nav,
+            )
+        }
         Box(
             Modifier
                 .padding(top = (0.22f * EM).dp)

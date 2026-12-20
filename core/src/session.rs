@@ -208,13 +208,18 @@ fn emit_segment(st: &mut EngineState, session_id: &str, start_frame: usize, end_
     // best-effort: take from ring tail (ring holds last ~2 min)
     let samples = st.ring.tail(total_samples);
     if samples.is_empty() { return Ok(()); }
+    // Classify on-device: snore / speech / noise, with confidence + loudness.
+    let cls = crate::classify::classify(&samples);
+    // A segment that is neither snore nor speech is the VAD's false-positive
+    // class; storing it made the night report unreadable. Keep only real events.
+    if cls.class == crate::classify::EventClass::Noise {
+        return Ok(());
+    }
     st.segment_counter += 1;
     let event_id = format!("{}-{}", &session_id[..8.min(session_id.len())], st.segment_counter);
     let clips_dir = st.data_dir.join("clips");
     let path = crate::clip::clip_path(&clips_dir, session_id, &event_id);
 
-    // Classify on-device: snore / speech / noise, with confidence + loudness.
-    let cls = crate::classify::classify(&samples);
     let ms_per_frame = frame_ms(frame_len, st.vad.cfg_ref().sample_rate);
     let sess_start = if st.session_started_at_ms > 0 { st.session_started_at_ms } else { now_ms() };
     let t_start = sess_start + seg_start as i64 * ms_per_frame;
@@ -371,6 +376,15 @@ mod tests {
         }).collect()
     }
 
+    fn flat_noise_pcm(n: usize) -> Vec<i16> {
+        let mut seed: u64 = 7;
+        (0..n).map(|_| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let r = ((seed >> 33) as f64 / (1u64 << 31) as f64) - 0.5;
+            (r * 12000.0) as i16
+        }).collect()
+    }
+
     fn fresh_state() -> tempfile::TempDir {
         let dir = tempfile::tempdir().unwrap();
         drift_init(dir.path().to_string_lossy().into()).unwrap();
@@ -470,18 +484,29 @@ mod tests {
         cfg.hangover_frames = 2;
         cfg.min_segment_frames = 1;
         with_state(|st| { st.vad = crate::vad::VadState::new(cfg); Ok(()) }).unwrap();
-        let mut pcm = Vec::new();
-        pcm.extend(std::iter::repeat(5000i16).take(320));  // frame 0: onset
-        pcm.extend(std::iter::repeat(0i16).take(640));     // frames 1-2: hangover closes
-        pcm.extend(std::iter::repeat(12345i16).take(640)); // frames 3-4: after the segment
+        let mut pcm = snore_pcm(1);                          // frames 0-49: a real event
+        pcm.extend(std::iter::repeat(0i16).take(640));       // frames 50-51: hangover closes
+        pcm.extend(std::iter::repeat(12345i16).take(640));   // frames 52-53: after the segment
         feed_pcm(pcm).unwrap();
         let _ = stop_session().unwrap();
         let ev = list_events(id).unwrap().into_iter().next().expect("segment event");
         let mut reader = hound::WavReader::open(&ev.clip_path).unwrap();
         let samples: Vec<i16> = reader.samples::<i16>().map(|s| s.unwrap()).collect();
-        assert_eq!(samples.len(), 960);
+        assert_eq!(samples.len(), 52 * 320);
         // The clip ends at the segment end (silence), not at the end of the fed chunk.
         assert_eq!(*samples.last().unwrap(), 0);
+    }
+
+    #[test]
+    fn noise_only_segments_are_not_stored_as_events() {
+        let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _dir = fresh_state();
+        let id = start_session().unwrap();
+        feed_pcm(flat_noise_pcm(16000)).unwrap();
+        feed_pcm(vec![0i16; 16000]).unwrap(); // hangover closes the segment
+        let _ = stop_session().unwrap();
+        assert!(list_events(id).unwrap().is_empty(), "a noise segment is not an event");
+        assert_eq!(list_session_overviews().unwrap()[0].noise_count, 0);
     }
 
     #[test]

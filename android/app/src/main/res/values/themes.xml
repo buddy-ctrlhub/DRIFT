@@ -1,7 +1,9 @@
 <resources>
     <style name="Theme.Drift" parent="android:Theme.Material.NoActionBar">
-        <item name="android:statusBarColor">#0E1116</item>
-        <item name="android:navigationBarColor">#0E1116</item>
-        <item name="android:windowBackground">#0E1116</item>
+        <!-- Edge-to-edge: the bars are transparent and show the active palette behind them. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- Default palette (Mondblau) background for the window before Compose draws. -->
+        <item name="android:windowBackground">#03050A</item>
     </style>
 </resources>

@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -139,7 +141,14 @@ fun AlarmScreen(
     }
     var draft by remember { mutableStateOf<Alarm?>(null) }
     var pendingDelete by remember { mutableStateOf<Alarm?>(null) }
+    var showDiscard by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<String?>(null) }
+
+    // An open editor holds unsaved changes: never drop them silently on back.
+    val leaveWithDraftCheck: () -> Unit = {
+        if (draft != null) showDiscard = true else onBack()
+    }
+    BackHandler(enabled = draft != null) { showDiscard = true }
 
     suspend fun apply(next: List<Alarm>): Boolean {
         // Saving an edit built on an unread list would erase the stored alarms.
@@ -244,7 +253,7 @@ fun AlarmScreen(
     ) {
         item {
             Column {
-                BackRow(onBack = onBack)
+                BackRow(onBack = leaveWithDraftCheck)
                 Spacer(Modifier.height(4.dp))
                 PaneKicker(stringResource(R.string.alarm_title))
                 Spacer(Modifier.height((0.08f * EM).dp))
@@ -517,6 +526,20 @@ fun AlarmScreen(
             onDismiss = { pendingDelete = null },
         )
     }
+
+    if (showDiscard) {
+        ConfirmDialog(
+            title = stringResource(R.string.alarm_discard_title),
+            text = stringResource(R.string.alarm_discard_text),
+            confirmLabel = stringResource(R.string.alarm_discard_confirm),
+            onConfirm = {
+                showDiscard = false
+                draft = null
+                onBack()
+            },
+            onDismiss = { showDiscard = false },
+        )
+    }
 }
 
 @Composable
@@ -571,11 +594,15 @@ private fun AlarmRow(
                 )
             }
             Spacer(Modifier.width((0.55f * EM).dp))
-            PaneSwitch(alarm.enabled, onCheckedChange = onToggle)
+            PaneSwitch(
+                alarm.enabled,
+                onCheckedChange = onToggle,
+                description = stringResource(R.string.alarm_row_switch, fmtMinuteOfDay(alarm.startMinute)),
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             PaneTextAction(stringResource(R.string.common_edit), p.soft, onEdit)
-            PaneTextAction(stringResource(R.string.common_delete_upper), DriftDanger, onDelete)
+            PaneTextAction(stringResource(R.string.common_delete), DriftDanger, onDelete)
         }
     }
 }
@@ -589,7 +616,7 @@ private fun AlarmEditor(
 ) {
     val p = ActiveSpaltPalette
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        PaneStepButton("−", stringResource(R.string.common_decrease)) {
+        PaneStepButton(GlyphKind.Minus, stringResource(R.string.common_decrease)) {
             onChange(draft.copy(startMinute = (draft.startMinute - 5 + 1440) % 1440))
         }
         Text(
@@ -602,7 +629,7 @@ private fun AlarmEditor(
             color = p.clock,
             textAlign = TextAlign.Center,
         )
-        PaneStepButton("+", stringResource(R.string.common_increase)) {
+        PaneStepButton(GlyphKind.Plus, stringResource(R.string.common_increase)) {
             onChange(draft.copy(startMinute = (draft.startMinute + 5) % 1440))
         }
     }
@@ -645,7 +672,16 @@ private fun AlarmEditor(
         onClick = { onChange(draft.copy(tone = tones[(ti + 1) % tones.size].first)) },
     )
     Spacer(Modifier.height((0.7f * EM).dp))
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = draft.smart,
+                role = Role.Switch,
+                onValueChange = { onChange(draft.copy(smart = it)) },
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(R.string.alarm_editor_smart_title),
@@ -662,7 +698,7 @@ private fun AlarmEditor(
                 color = p.muted,
             )
         }
-        PaneSwitch(draft.smart, onCheckedChange = { onChange(draft.copy(smart = it)) })
+        PaneSwitch(draft.smart)
     }
     Spacer(Modifier.height((0.9f * EM).dp))
     PaneButton(stringResource(R.string.common_save), onSave)

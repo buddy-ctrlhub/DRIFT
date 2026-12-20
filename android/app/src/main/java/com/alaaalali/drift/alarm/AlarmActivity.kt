@@ -24,8 +24,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -249,7 +252,9 @@ private fun AlarmRingScreen(reason: String, latestLabel: String, onSnooze: () ->
         modifier = Modifier
             .fillMaxSize()
             .background(DriftBg)
-            .padding(horizontal = 28.dp, vertical = 48.dp),
+            .padding(horizontal = 28.dp, vertical = 48.dp)
+            // Landscape or large fonts must still reach snooze and wake.
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -268,7 +273,7 @@ private fun AlarmRingScreen(reason: String, latestLabel: String, onSnooze: () ->
         Spacer(Modifier.height(56.dp))
         Button(
             onClick = onWake,
-            modifier = Modifier.fillMaxWidth().height(68.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp),
             shape = RoundedCornerShape(percent = 50),
             colors = ButtonDefaults.buttonColors(containerColor = DriftAccent),
         ) {
@@ -277,7 +282,7 @@ private fun AlarmRingScreen(reason: String, latestLabel: String, onSnooze: () ->
         Spacer(Modifier.height(14.dp))
         OutlinedButton(
             onClick = onSnooze,
-            modifier = Modifier.fillMaxWidth().height(64.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
             shape = RoundedCornerShape(percent = 50),
             border = BorderStroke(1.dp, DriftAccent.copy(alpha = 0.24f)),
         ) {

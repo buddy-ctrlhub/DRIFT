@@ -2,6 +2,8 @@ package com.alaaalali.drift.ui
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,8 +43,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -167,7 +174,7 @@ fun ReportScreen(
                     Spacer(Modifier.height(8.dp))
                     Text(loadError.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
                     Spacer(Modifier.height(16.dp))
-                    DriftSecondaryButton(stringResource(R.string.report_back), onBack)
+                    DriftSecondaryButton(stringResource(R.string.common_back), onBack)
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(color = DriftAccent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
@@ -207,7 +214,7 @@ fun ReportScreen(
                         trailing = {
                             if (!running) {
                                 TextButton(onClick = { showDelete = true }) {
-                                    Text(stringResource(R.string.common_delete_upper), style = MonoLabel, color = DriftDanger)
+                                    Text(stringResource(R.string.common_delete).uppercase(), style = MonoLabel, color = DriftDanger)
                                 }
                             }
                         },
@@ -239,7 +246,7 @@ fun ReportScreen(
                         StatTile(
                             label = stringResource(R.string.report_speech),
                             value = "${n.speechCount}×",
-                            sub = stringResource(R.string.report_speech_sub, n.speechMs / 60_000L, n.transcriptsOk),
+                            sub = pluralStringResource(R.plurals.report_speech_sub, n.transcriptsOk, n.speechMs / 60_000L, n.transcriptsOk),
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -375,6 +382,12 @@ fun ReportScreen(
                         minLines = 2,
                         maxLines = 5,
                         textStyle = MaterialTheme.typography.bodyMedium,
+                        label = {
+                            Text(
+                                stringResource(R.string.report_notes_title),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        },
                         placeholder = {
                             Text(
                                 stringResource(R.string.report_notes_placeholder),
@@ -385,7 +398,7 @@ fun ReportScreen(
                         shape = RoundedCornerShape(14.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = DriftAccent,
-                            unfocusedBorderColor = DriftAccent.copy(alpha = 0.24f),
+                            unfocusedBorderColor = DriftAccent.copy(alpha = 0.6f),
                             cursorColor = DriftAccent,
                         ),
                     )
@@ -534,7 +547,7 @@ private fun HealthSection(health: HealthNight?, loading: Boolean, onRequestHealt
                 Spacer(Modifier.height(6.dp))
                 Text(
                     if (h.phases.isEmpty()) stringResource(R.string.health_no_phases)
-                    else stringResource(R.string.health_phase_count, h.phases.size),
+                    else pluralStringResource(R.plurals.health_phase_count, h.phases.size, h.phases.size),
                     style = MaterialTheme.typography.bodyMedium,
                     color = DriftTextMuted,
                 )
@@ -572,9 +585,13 @@ private fun EventCard(
     onRetryTranscribe: () -> Unit,
 ) {
     val color = eventTypeColor(ev.type)
+    val expandState = stringResource(if (expanded) R.string.common_expanded else R.string.common_collapsed)
+    val chevron by animateFloatAsState(if (expanded) 180f else 0f, tween(200), label = "evChevron")
     Surface(
         onClick = onToggle,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { stateDescription = expandState },
         shape = RoundedCornerShape(24.dp),
         color = DriftSurface,
         border = BorderStroke(1.dp, color.copy(alpha = if (expanded) 0.7f else 0.18f)),
@@ -588,6 +605,13 @@ private fun EventCard(
                     stringResource(R.string.event_offset, fmtOffset(ev.tStartMs - nightStartMs)),
                     style = MonoLabel,
                     color = DriftAccent,
+                )
+                Spacer(Modifier.width(6.dp))
+                Glyph(
+                    GlyphKind.ChevronDown,
+                    color = DriftTextMuted,
+                    modifier = Modifier.graphicsLayer { rotationZ = chevron },
+                    size = 10.dp,
                 )
             }
             Spacer(Modifier.height(6.dp))
@@ -611,13 +635,18 @@ private fun EventCard(
                     ev.transcriptStatus == "unclear" -> stringResource(R.string.event_transcript_unclear)
                     else -> stringResource(R.string.event_no_transcript)
                 }
-                Text(
-                    preview,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (ev.transcriptStatus == "ok") DriftText else DriftTextMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        preview,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (ev.transcriptStatus == "ok") DriftText else DriftTextMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.event_more), style = MonoMicro, color = DriftAccentDim)
+                }
             }
 
             if (expanded) {
@@ -631,6 +660,13 @@ private fun EventCard(
                     DriftSecondaryButton(
                         text = if (playing) stringResource(R.string.event_clip_stop) else stringResource(R.string.event_clip_play),
                         onClick = onPlay,
+                        leading = {
+                            Glyph(
+                                if (playing) GlyphKind.Stop else GlyphKind.Play,
+                                color = DriftTextMuted,
+                                size = 12.dp,
+                            )
+                        },
                     )
                 }
 
@@ -649,7 +685,11 @@ private fun EventCard(
                                 style = MonoMicro,
                                 color = DriftTextMuted,
                             )
-                            TextButton(onClick = onRetryTranscribe, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                            TextButton(
+                                onClick = onRetryTranscribe,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                contentPadding = PaddingValues(horizontal = 4.dp),
+                            ) {
                                 Text(stringResource(R.string.event_retranscribe), style = MonoLabel, color = DriftAccentDim)
                             }
                         }
@@ -665,7 +705,11 @@ private fun EventCard(
                                 )
                                 InfoDot(stringResource(R.string.event_unclear_info))
                             }
-                            TextButton(onClick = onRetryTranscribe, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                            TextButton(
+                                onClick = onRetryTranscribe,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                contentPadding = PaddingValues(horizontal = 4.dp),
+                            ) {
                                 Text(stringResource(R.string.event_retry), style = MonoLabel, color = DriftAccent)
                             }
                         }
@@ -673,7 +717,11 @@ private fun EventCard(
                             // No status yet: the :whisper process may have died (native crash)
                             // or never ran, so claim nothing instead of showing progress.
                             Text(stringResource(R.string.event_no_transcript_dot), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
-                            TextButton(onClick = onRetryTranscribe, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                            TextButton(
+                                onClick = onRetryTranscribe,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                contentPadding = PaddingValues(horizontal = 4.dp),
+                            ) {
                                 Text(stringResource(R.string.event_transcribe_now), style = MonoLabel, color = DriftAccent)
                             }
                         }
@@ -691,9 +739,9 @@ fun buildReportText(context: Context, night: UiNight, events: List<UiEvent>, hea
     sb.appendLine(context.getString(R.string.share_title, fmtDate(night.startedAtMs)))
     sb.appendLine(context.getString(R.string.share_subtitle, fmtTime(night.startedAtMs), fmtTime(endMs), fmtDurationMs(context, endMs - night.startedAtMs)))
     sb.appendLine()
-    sb.appendLine(context.getString(R.string.share_snore, night.snoreCount, night.snoreMs / 60_000L))
-    sb.appendLine(context.getString(R.string.share_speech, night.speechCount, night.speechMs / 60_000L))
-    sb.appendLine(context.getString(R.string.share_noise, night.noiseCount))
+    sb.appendLine(context.resources.getQuantityString(R.plurals.share_snore, night.snoreCount, night.snoreCount, night.snoreMs / 60_000L))
+    sb.appendLine(context.resources.getQuantityString(R.plurals.share_speech, night.speechCount, night.speechCount, night.speechMs / 60_000L))
+    sb.appendLine(context.resources.getQuantityString(R.plurals.share_noise, night.noiseCount, night.noiseCount))
     sb.appendLine(context.getString(R.string.share_alarm, alarmLabel))
     if (night.notes.isNotBlank()) sb.appendLine(context.getString(R.string.share_notes, night.notes.trim()))
     sb.appendLine()
@@ -754,7 +802,7 @@ fun buildReportText(context: Context, night: UiNight, events: List<UiEvent>, hea
                 context.getString(
                     R.string.share_health_phases,
                     if (h.phases.isEmpty()) context.getString(R.string.share_health_no_data)
-                    else context.getString(R.string.share_health_phases_count, h.phases.size, h.source ?: "Health Connect"),
+                    else context.resources.getQuantityString(R.plurals.share_health_phases_count, h.phases.size, h.phases.size, h.source ?: "Health Connect"),
                 )
             )
         }

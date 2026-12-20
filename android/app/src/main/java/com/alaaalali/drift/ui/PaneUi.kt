@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -244,6 +246,7 @@ fun PaneRow(
     arrow: Boolean = onClick != null,
     valueColor: Color? = null,
     highlight: Boolean = false,
+    selected: Boolean? = null,
 ) {
     val p = ActiveSpaltPalette
     val shape = RoundedCornerShape((0.85f * PEM).dp)
@@ -267,6 +270,16 @@ fun PaneRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.width((0.5f * PEM).dp))
+            if (selected == true) {
+                Text(
+                    "✓",
+                    fontFamily = DriftMono,
+                    fontSize = (0.6f * PEM).sp,
+                    fontWeight = FontWeight.Bold,
+                    color = p.soft,
+                )
+                Spacer(Modifier.width(4.dp))
+            }
             Text(
                 if (arrow) "$value ›" else value,
                 modifier = Modifier.widthIn(max = 190.dp),
@@ -283,13 +296,35 @@ fun PaneRow(
     }
     if (onClick != null) {
         val interaction = remember { MutableInteractionSource() }
+        val focused by interaction.collectIsFocusedAsState()
+        val clickModifier = if (selected != null) {
+            Modifier.selectable(
+                selected = selected,
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+        } else {
+            Modifier.clickable(
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                role = Role.Button,
+                onClick = onClick,
+            )
+        }
         Surface(
-            onClick = onClick,
-            interactionSource = interaction,
-            modifier = modifier.fillMaxWidth().pressScale(interaction),
+            modifier = modifier.fillMaxWidth().then(clickModifier).pressScale(interaction),
             shape = shape,
             color = if (highlight) p.rgb.copy(alpha = 0.1f) else p.paneSurface,
-            border = BorderStroke(1.dp, if (highlight) p.rgb.copy(alpha = 0.8f) else p.paneLine2),
+            border = BorderStroke(
+                1.dp,
+                when {
+                    focused -> p.soft
+                    highlight -> p.rgb.copy(alpha = 0.8f)
+                    else -> p.paneLine2
+                },
+            ),
         ) { content() }
     } else {
         Box(
@@ -304,18 +339,43 @@ fun PaneRow(
 fun PaneChip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val p = ActiveSpaltPalette
     val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     Surface(
-        onClick = onClick,
-        interactionSource = interaction,
-        modifier = modifier.pressScale(interaction),
+        modifier = modifier
+            .selectable(
+                selected = selected,
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .pressScale(interaction),
         shape = RoundedCornerShape((0.65f * PEM).dp),
         color = if (selected) p.rgb else Color.Transparent,
-        border = if (selected) null else BorderStroke(1.dp, p.paneLine),
+        border = BorderStroke(
+            1.dp,
+            when {
+                focused -> p.soft
+                selected -> p.rgb
+                else -> p.paneLine
+            },
+        ),
     ) {
-        Box(
+        Row(
             Modifier.heightIn(min = 44.dp).padding(horizontal = (0.35f * PEM).dp),
-            contentAlignment = Alignment.Center,
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (selected) {
+                Text(
+                    "✓",
+                    fontFamily = DriftSans,
+                    fontSize = (0.55f * PEM).sp,
+                    fontWeight = FontWeight.Bold,
+                    color = p.on,
+                )
+                Spacer(Modifier.width(4.dp))
+            }
             Text(
                 label,
                 fontFamily = DriftSans,
@@ -369,6 +429,7 @@ fun PaneSwitch(
     checked: Boolean,
     modifier: Modifier = Modifier,
     onCheckedChange: ((Boolean) -> Unit)? = null,
+    description: String? = null,
 ) {
     val p = ActiveSpaltPalette
     val knob by animateDpAsState(
@@ -380,6 +441,7 @@ fun PaneSwitch(
         Modifier
             .size(48.dp)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
     } else {
         Modifier.size(48.dp)
     }
@@ -404,7 +466,7 @@ fun PaneSwitch(
 
 @Composable
 fun PaneStepButton(
-    sign: String,
+    kind: GlyphKind,
     description: String,
     enabled: Boolean = true,
     onClick: () -> Unit,
@@ -424,13 +486,11 @@ fun PaneStepButton(
         border = BorderStroke(1.dp, if (enabled) p.paneLine else p.rgb.copy(alpha = 0.12f)),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(
-                sign,
-                fontFamily = DriftSans,
-                fontSize = (1.1f * PEM).sp,
-                fontWeight = FontWeight.Medium,
+            Glyph(
+                kind,
                 color = if (enabled) p.clock else p.muted,
                 modifier = Modifier.clearAndSetSemantics {},
+                size = 18.dp,
             )
         }
     }
@@ -496,17 +556,22 @@ fun PaneButton(
 
 @Composable
 fun PaneTextAction(text: String, color: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Text(
-        text.uppercase(),
-        modifier = modifier
+    Box(
+        modifier
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
-        fontFamily = DriftMono,
-        fontSize = (0.6f * PEM).sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (0.14f * PEM * 0.6f).sp,
-        color = color,
-    )
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text.uppercase(),
+            fontFamily = DriftMono,
+            fontSize = (0.6f * PEM).sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (0.14f * PEM * 0.6f).sp,
+            color = color,
+        )
+    }
 }
 
 /** .tr-facts: drei Werte mit Trennlinien, Labels als Mono-Mikro. */

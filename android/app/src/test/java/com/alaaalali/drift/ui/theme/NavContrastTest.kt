@@ -1,0 +1,30 @@
+package com.alaaalali.drift.ui.theme
+
+import androidx.compose.ui.graphics.Color
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NavContrastTest {
+    // WCAG 2.x relative luminance from the sRGB channels.
+    private fun luminance(c: Color): Double {
+        fun channel(v: Float): Double {
+            val d = v.toDouble()
+            return if (d <= 0.03928) d / 12.92 else Math.pow((d + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * channel(c.red) + 0.7152 * channel(c.green) + 0.0722 * channel(c.blue)
+    }
+
+    private fun contrast(a: Color, b: Color): Double {
+        val la = luminance(a)
+        val lb = luminance(b)
+        return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
+    }
+
+    @Test
+    fun `inactive nav labels reach 4_5 to 1 on every palette`() {
+        for (p in SpaltPalettes) {
+            val ratio = contrast(p.nav, p.bg)
+            assertTrue("${p.id}: $ratio:1", ratio >= 4.5)
+        }
+    }
+}

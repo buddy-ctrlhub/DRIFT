@@ -36,9 +36,10 @@ val DriftTypography = Typography(
     bodyLarge = TextStyle(fontFamily = DriftSans, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp),
     bodyMedium = TextStyle(fontFamily = DriftSans, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
     labelLarge = TextStyle(fontFamily = DriftSans, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp),
-    labelMedium = TextStyle(fontFamily = DriftMono, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
+    labelMedium = TextStyle(fontFamily = DriftMono, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp),
 )
 
 // Mono only for micro labels and numbers: uppercase, wide tracking.
-val MonoLabel = TextStyle(fontFamily = DriftMono, fontWeight = FontWeight.Medium, fontSize = 11.sp, letterSpacing = 0.14f.em)
-val MonoMicro = TextStyle(fontFamily = DriftMono, fontWeight = FontWeight.Medium, fontSize = 9.sp, letterSpacing = 0.14f.em)
+// The bundled Plex Mono has one static face, so requesting Medium would be synthesized.
+val MonoLabel = TextStyle(fontFamily = DriftMono, fontWeight = FontWeight.Normal, fontSize = 11.sp, letterSpacing = 0.14f.em)
+val MonoMicro = TextStyle(fontFamily = DriftMono, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.14f.em)

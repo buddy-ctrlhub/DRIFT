@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -43,7 +45,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -55,6 +62,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -81,6 +89,8 @@ fun eventTypeColor(type: String): Color = when (type) {
 
 // m1-Hairlines liegen zwischen 18 und 24 % Deckkraft auf einer 5-%-Fläche.
 private const val HairlineAlpha = 0.24f
+// WCAG 1.4.11: the outline of an enabled control needs 3:1 against the background.
+private const val BorderAlpha = 0.6f
 private const val SurfaceAlpha = 0.05f
 private val PillShape = RoundedCornerShape(percent = 50)
 
@@ -149,7 +159,7 @@ fun SectionCard(
         modifier = modifier.fillMaxWidth(),
         color = DriftAccent.copy(alpha = SurfaceAlpha),
         shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, DriftAccent.copy(alpha = HairlineAlpha)),
+        border = BorderStroke(1.dp, DriftAccent.copy(alpha = BorderAlpha)),
     ) {
         Column(Modifier.padding(18.dp)) {
             if (title != null) {
@@ -182,7 +192,7 @@ fun DriftPrimaryButton(
             DriftAccent.copy(alpha = when {
                 !enabled -> HairlineAlpha
                 focused -> 0.85f
-                else -> 0.42f
+                else -> BorderAlpha
             }),
         ),
     ) {
@@ -207,6 +217,7 @@ fun DriftSecondaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     danger: Boolean = false,
+    leading: (@Composable () -> Unit)? = null,
 ) {
     val tint = if (danger) DriftDanger else DriftTextMuted
     val interaction = remember { MutableInteractionSource() }
@@ -218,18 +229,24 @@ fun DriftSecondaryButton(
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).pressScale(interaction),
         shape = PillShape,
         color = Color.Transparent,
-        border = BorderStroke(1.dp, tint.copy(alpha = if (focused) 0.75f else HairlineAlpha)),
+        border = BorderStroke(1.dp, tint.copy(alpha = if (focused) 0.75f else BorderAlpha)),
     ) {
         Box(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text.uppercase(),
-                style = MonoLabel,
-                color = if (enabled) tint else DriftTextMuted,
-                textAlign = TextAlign.Center,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (leading != null) {
+                    leading()
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(
+                    text.uppercase(),
+                    style = MonoLabel,
+                    color = if (enabled) tint else DriftTextMuted,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }
@@ -237,6 +254,53 @@ fun DriftSecondaryButton(
 @Composable
 fun Dot(color: Color, size: Int = 10) {
     Box(Modifier.size(size.dp).background(color, CircleShape))
+}
+
+enum class GlyphKind { Minus, Plus, ChevronLeft, ChevronRight, ChevronDown, Play, Stop }
+
+/** Small vector glyphs drawn with Canvas: no icon dependency and the same shape on every font. */
+@Composable
+fun Glyph(
+    kind: GlyphKind,
+    color: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 12.dp,
+) {
+    Canvas(modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val stroke = h * 0.14f
+        when (kind) {
+            GlyphKind.Minus ->
+                drawLine(color, Offset(w * 0.15f, h / 2), Offset(w * 0.85f, h / 2), stroke, StrokeCap.Round)
+            GlyphKind.Plus -> {
+                drawLine(color, Offset(w * 0.15f, h / 2), Offset(w * 0.85f, h / 2), stroke, StrokeCap.Round)
+                drawLine(color, Offset(w / 2, h * 0.15f), Offset(w / 2, h * 0.85f), stroke, StrokeCap.Round)
+            }
+            GlyphKind.ChevronRight -> {
+                drawLine(color, Offset(w * 0.35f, h * 0.2f), Offset(w * 0.65f, h / 2), stroke, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.65f, h / 2), Offset(w * 0.35f, h * 0.8f), stroke, StrokeCap.Round)
+            }
+            GlyphKind.ChevronLeft -> {
+                drawLine(color, Offset(w * 0.65f, h * 0.2f), Offset(w * 0.35f, h / 2), stroke, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.35f, h / 2), Offset(w * 0.65f, h * 0.8f), stroke, StrokeCap.Round)
+            }
+            GlyphKind.ChevronDown -> {
+                drawLine(color, Offset(w * 0.2f, h * 0.35f), Offset(w / 2, h * 0.65f), stroke, StrokeCap.Round)
+                drawLine(color, Offset(w / 2, h * 0.65f), Offset(w * 0.8f, h * 0.35f), stroke, StrokeCap.Round)
+            }
+            GlyphKind.Play -> drawPath(
+                Path().apply {
+                    moveTo(w * 0.25f, h * 0.15f)
+                    lineTo(w * 0.85f, h * 0.5f)
+                    lineTo(w * 0.25f, h * 0.85f)
+                    close()
+                },
+                color,
+            )
+            GlyphKind.Stop -> drawRect(color, Offset(w * 0.2f, h * 0.2f), Size(w * 0.6f, h * 0.6f))
+        }
+    }
 }
 
 /** Label + value row with 48dp stepper buttons for time/count adjustments. */
@@ -261,20 +325,20 @@ fun StepperRow(
             color = DriftTextMuted,
             modifier = Modifier.weight(1f),
         )
-        StepButton("−", minusEnabled, minusLabel, onMinus)
+        StepButton(GlyphKind.Minus, minusEnabled, minusLabel, onMinus)
         Text(
             value,
             style = MaterialTheme.typography.titleLarge.copy(fontFamily = DriftMono),
             color = DriftText,
             textAlign = TextAlign.Center,
-            modifier = Modifier.width(84.dp)
+            modifier = Modifier.widthIn(min = 84.dp)
         )
-        StepButton("+", plusEnabled, plusLabel, onPlus)
+        StepButton(GlyphKind.Plus, plusEnabled, plusLabel, onPlus)
     }
 }
 
 @Composable
-private fun StepButton(sign: String, enabled: Boolean, description: String, onClick: () -> Unit) {
+private fun StepButton(kind: GlyphKind, enabled: Boolean, description: String, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
@@ -283,15 +347,14 @@ private fun StepButton(sign: String, enabled: Boolean, description: String, onCl
         modifier = Modifier.size(48.dp).pressScale(interaction).semantics { contentDescription = description },
         shape = CircleShape,
         color = Color.Transparent,
-        border = BorderStroke(1.dp, DriftAccent.copy(alpha = if (enabled) HairlineAlpha else 0.12f)),
+        border = BorderStroke(1.dp, DriftAccent.copy(alpha = if (enabled) BorderAlpha else 0.12f)),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(
-                sign,
-                fontFamily = DriftMono,
-                fontSize = 20.sp,
+            Glyph(
+                kind,
                 color = if (enabled) DriftAccent else DriftTextMuted,
                 modifier = Modifier.clearAndSetSemantics {},
+                size = 16.dp,
             )
         }
     }
@@ -354,17 +417,25 @@ fun InfoDot(text: String, modifier: Modifier = Modifier) {
             },
         contentAlignment = Alignment.Center,
     ) {
+        val ringAlpha = 0.55f
         Box(
-            Modifier.size(14.dp).border(1.dp, DriftTextMuted.copy(alpha = 0.55f), CircleShape),
+            Modifier.size(14.dp).border(1.dp, DriftTextMuted.copy(alpha = ringAlpha), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                "i",
-                fontFamily = DriftMono,
-                fontSize = 10.sp,
-                color = DriftTextMuted,
-                modifier = Modifier.clearAndSetSemantics {},
-            )
+            // Drawn, not typed: a text "i" sits off-centre and changes shape with the font.
+            Canvas(Modifier.size(6.dp).clearAndSetSemantics {}) {
+                val w = size.width
+                val h = size.height
+                val color = DriftTextMuted.copy(alpha = ringAlpha)
+                drawCircle(color, radius = w * 0.1f, center = Offset(w / 2, h * 0.2f))
+                val stemW = w * 0.2f
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset((w - stemW) / 2, h * 0.4f),
+                    size = Size(stemW, h * 0.44f),
+                    cornerRadius = CornerRadius(stemW / 2),
+                )
+            }
         }
     }
     if (open) {

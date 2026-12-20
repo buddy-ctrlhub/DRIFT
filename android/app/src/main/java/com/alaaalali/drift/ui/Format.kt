@@ -2,6 +2,7 @@ package com.alaaalali.drift.ui
 
 import android.content.Context
 import com.alaaalali.drift.R
+import java.text.DateFormat
 import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -15,9 +16,12 @@ fun fmtMinuteOfDay(minute: Int): String {
 
 fun fmtTime(ms: Long): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(ms))
 
-fun fmtDate(ms: Long): String = SimpleDateFormat("dd.MM.", Locale.getDefault()).format(Date(ms))
+/** Short date in the UI locale: day/month order follows the language, not a fixed pattern. */
+fun fmtDate(ms: Long, locale: Locale = Locale.getDefault()): String =
+    DateFormat.getDateInstance(DateFormat.SHORT, locale).format(Date(ms))
 
-fun fmtDateTime(ms: Long): String = SimpleDateFormat("dd.MM., HH:mm", Locale.getDefault()).format(Date(ms))
+fun fmtDateTime(ms: Long): String =
+    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.getDefault()).format(Date(ms))
 
 /** Short weekday in [locale] order (Monday first), so the chart follows the UI language. */
 fun fmtWeekdayShort(ms: Long, locale: Locale = Locale.getDefault()): String {
@@ -31,7 +35,7 @@ fun fmtWeekdayShort(ms: Long, locale: Locale = Locale.getDefault()): String {
  * when the same date appears more than once, so labels stay distinguishable.
  */
 fun chartDayLabels(daysMs: List<Long>, locale: Locale = Locale.getDefault()): List<String> {
-    val dates = daysMs.map { fmtDate(it) }
+    val dates = daysMs.map { fmtDate(it, locale) }
     val repeated = dates.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
     return daysMs.mapIndexed { i, ms ->
         if (dates[i] in repeated) "${fmtWeekdayShort(ms, locale)}\n${fmtTime(ms)}" else dates[i]
@@ -48,11 +52,12 @@ fun fmtDurationMs(context: Context, ms: Long): String {
     }
 }
 
-/** Compact form for tight spots: "7 h 12" or "42 min". */
-fun fmtDurationShort(ms: Long): String {
+/** Compact form for tight spots, with the units of the UI language: "7 h 12" or "42 min". */
+fun fmtDurationShort(context: Context, ms: Long): String {
     val h = ms.coerceAtLeast(0L) / 3_600_000
     val m = (ms.coerceAtLeast(0L) % 3_600_000) / 60_000
-    return if (h > 0) "$h h $m" else "$m min"
+    return if (h > 0) context.getString(R.string.format_short_hours, h.toInt(), m.toInt())
+    else context.getString(R.string.format_short_minutes, m.toInt())
 }
 
 fun fmtOffset(ms: Long): String {

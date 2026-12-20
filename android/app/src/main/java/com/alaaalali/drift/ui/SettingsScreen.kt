@@ -4,9 +4,11 @@ import android.content.Context
 import android.os.PowerManager
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,11 +20,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -434,6 +435,7 @@ fun SettingsScreen(
                             valueColor = if (selected) p.clock else p.muted,
                             highlight = selected,
                             arrow = false,
+                            selected = selected,
                             onClick = { chooseWhisperLang(l.code) },
                         )
                     }
@@ -559,13 +561,27 @@ private fun PaletteCard(
     val p = ActiveSpaltPalette
     val shape = RoundedCornerShape((0.82f * EM).dp)
     val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     Surface(
-        onClick = onClick,
-        interactionSource = interaction,
-        modifier = modifier.pressScale(interaction),
+        modifier = modifier
+            .selectable(
+                selected = selected,
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .pressScale(interaction),
         shape = shape,
         color = if (selected) pal.rgb.copy(alpha = 0.1f) else p.paneSurface,
-        border = BorderStroke(1.dp, if (selected) pal.rgb else p.paneLine2),
+        border = BorderStroke(
+            1.dp,
+            when {
+                focused -> p.soft
+                selected -> pal.rgb
+                else -> p.paneLine2
+            },
+        ),
     ) {
         Row(
             Modifier
@@ -602,7 +618,13 @@ private fun PaletteCard(
                 modifier = Modifier.weight(1f),
             )
             if (selected) {
-                Box(Modifier.size((0.34f * EM).dp).background(pal.rgb, CircleShape))
+                Text(
+                    "✓",
+                    fontFamily = DriftMono,
+                    fontSize = (0.72f * EM).sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    color = pal.rgb,
+                )
             }
         }
     }

@@ -1,10 +1,7 @@
 package com.alaaalali.drift.ui
 
-import androidx.compose.animation.core.EaseInOut
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,12 +21,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.alaaalali.drift.R
 import com.alaaalali.drift.ui.theme.DriftAccent
@@ -49,12 +51,14 @@ fun SleepSetupScreen(
     micDenied: Boolean = false,
     startError: String? = null,
 ) {
-    // Ruhiges Atmen wie der Lichtspalt auf Home: nur Opazität, hin und zurück.
-    val pulse by rememberInfiniteTransition(label = "sleepPulse").animateFloat(
-        initialValue = 0.55f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 1400, easing = EaseInOut), RepeatMode.Reverse),
-        label = "sleepPulseAlpha",
+    // One calm fade-in instead of a loop: a pulsing phone looks like an active recording.
+    // animateFloatAsState follows the system motion duration scale (reduced motion snaps).
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val enter by animateFloatAsState(
+        targetValue = if (shown) 1f else 0f,
+        animationSpec = tween(durationMillis = 200, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)),
+        label = "setupEnter",
     )
 
     Column(
@@ -104,7 +108,7 @@ fun SleepSetupScreen(
                         .size(56.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(DriftSurface2)
-                        .alpha(pulse),
+                        .alpha(enter),
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.sleep_setup_phone), style = MonoMicro, color = DriftTextMuted)
@@ -115,6 +119,13 @@ fun SleepSetupScreen(
         DriftPrimaryButton(
             text = stringResource(R.string.sleep_setup_start),
             onClick = onStart,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = stringResource(R.string.sleep_setup_starts_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = DriftTextMuted,
+            textAlign = TextAlign.Center,
         )
         if (micDenied) {
             Spacer(Modifier.height(10.dp))

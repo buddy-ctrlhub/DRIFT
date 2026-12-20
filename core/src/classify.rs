@@ -85,6 +85,28 @@ pub fn classify(samples: &[i16]) -> Classification {
     }
     let low_ratio = if total_energy > 0.0 { lp_energy / total_energy } else { 0.0 };
 
+    // Peak 20 ms level of the active region: is anything actually audible?
+    let mut peak_rms = 0.0f64;
+    for f in s.chunks(FRAME) {
+        if f.len() == FRAME {
+            let r = frame_rms(f);
+            if r > peak_rms { peak_rms = r; }
+        }
+    }
+
+    // Energy share above ~1 kHz (one-pole high-pass). Speech has formants and
+    // fricatives there; rumbles, snores and bed noise do not.
+    let alpha_hi = 1.0 - (-2.0 * std::f64::consts::PI * 1000.0 / 16000.0).exp();
+    let mut lp_hi = 0.0f64;
+    let mut hi_energy = 0.0f64;
+    for &x in s {
+        let v = x as f64 - mean;
+        lp_hi += alpha_hi * (v - lp_hi);
+        let hp = v - lp_hi;
+        hi_energy += hp * hp;
+    }
+    let hi_ratio = if total_energy > 0.0 { hi_energy / total_energy } else { 0.0 };
+
     // Periodicity: best normalized autocorrelation for 66-400 Hz over up to 12 windows.
     const WIN: usize = 1024;
     const MIN_LAG: usize = 40;
@@ -141,12 +163,23 @@ pub fn classify(samples: &[i16]) -> Classification {
 
     let (class, confidence) = if snore >= 0.60 && snore >= speech + 0.05 {
         (EventClass::Snore, snore)
-    } else if speech >= 0.50 {
+    } else if speech >= 0.50 && speech_evidence(n, peak_rms, hi_ratio, low_ratio) {
         (EventClass::Speech, speech)
     } else {
         (EventClass::Noise, (0.60 - snore.max(speech)).clamp(0.25, 0.6))
     };
     Classification { class, confidence: confidence as f32, intensity }
+}
+
+/// Speech must be sustained, audible and broadband. Without these gates room
+/// tone, breathing and rumbles counted as speech (512 speech events over seven
+/// nights, 12 of them in 90 s without anybody speaking).
+fn speech_evidence(n: usize, peak_rms: f64, hi_ratio: f64, low_ratio: f64) -> bool {
+    const MIN_FRAMES: usize = 25; // 500 ms of active audio
+    const MIN_PEAK_RMS: f64 = 1200.0; // at least one clearly audible 20 ms frame
+    const MIN_HI_RATIO: f64 = 0.08; // formant/fricative energy above ~1 kHz
+    const MAX_LOW_RATIO: f64 = 0.75; // not a pure sub-350 Hz rumble
+    n >= MIN_FRAMES * 320 && peak_rms >= MIN_PEAK_RMS && hi_ratio >= MIN_HI_RATIO && low_ratio <= MAX_LOW_RATIO
 }
 
 #[cfg(test)]
@@ -155,6 +188,39 @@ mod tests {
 
     fn tone(amp: f64, freq: f64, n: usize, phase: f64) -> i16 {
         ((amp * (2.0 * std::f64::consts::PI * freq * (n as f64) / 16000.0 + phase).sin()) as i16)
+    }
+
+    fn lcg_noise(amp: f64, n: usize, seed: u64) -> Vec<i16> {
+        let mut seed = seed;
+        (0..n).map(|_| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let r = ((seed >> 33) as f64 / (1u64 << 31) as f64) - 0.5;
+            (r * amp) as i16
+        }).collect()
+    }
+
+    /// Changing formant-ish tones with a 4 Hz syllabic envelope plus a little noise.
+    fn speech_like(n: usize) -> Vec<i16> {
+        let mut out = Vec::new();
+        let mut seed: u64 = 0x1234_5678;
+        let mut rnd = || { seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); ((seed >> 33) as f64 / (1u64 << 31) as f64) - 0.5 };
+        for i in 0..n {
+            let t = i as f64 / 16000.0;
+            let env = 0.25 + 0.75 * ((2.0 * std::f64::consts::PI * 4.0 * t).sin()).abs();
+            let block = (i / 1280) % 4;
+            let (f1, f2, f3) = match block {
+                0 => (500.0, 1400.0, 2500.0),
+                1 => (700.0, 1100.0, 2300.0),
+                2 => (400.0, 1900.0, 2700.0),
+                _ => (600.0, 1500.0, 2100.0),
+            };
+            let v = 3200.0 * env * ((2.0 * std::f64::consts::PI * f1 * t).sin()
+                + (2.0 * std::f64::consts::PI * f2 * t + 0.4).sin()
+                + 0.7 * (2.0 * std::f64::consts::PI * f3 * t + 1.1).sin())
+                + 900.0 * rnd();
+            out.push(v.clamp(-32000.0, 32000.0) as i16);
+        }
+        out
     }
 
     #[test]
@@ -177,29 +243,55 @@ mod tests {
 
     #[test]
     fn speech_like_modulated_broadband_is_speech() {
-        // Changing formant-ish tones with 4 Hz syllabic envelope plus a little noise
-        let mut out = Vec::new();
-        let mut seed: u64 = 0x1234_5678;
-        let mut rnd = || { seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); ((seed >> 33) as f64 / (1u64 << 31) as f64) - 0.5 };
-        for i in 0..64000usize {
-            let t = i as f64 / 16000.0;
-            let env = 0.25 + 0.75 * ((2.0 * std::f64::consts::PI * 4.0 * t).sin()).abs();
-            let block = (i / 1280) % 4;
-            let (f1, f2, f3) = match block {
-                0 => (500.0, 1400.0, 2500.0),
-                1 => (700.0, 1100.0, 2300.0),
-                2 => (400.0, 1900.0, 2700.0),
-                _ => (600.0, 1500.0, 2100.0),
-            };
-            let v = 3200.0 * env * ((2.0 * std::f64::consts::PI * f1 * t).sin()
-                + (2.0 * std::f64::consts::PI * f2 * t + 0.4).sin()
-                + 0.7 * (2.0 * std::f64::consts::PI * f3 * t + 1.1).sin())
-                + 900.0 * rnd();
-            out.push(v.clamp(-32000.0, 32000.0) as i16);
-        }
-        let c = classify(&out);
+        let c = classify(&speech_like(64000));
         assert_eq!(c.class, EventClass::Speech, "confidence {}", c.confidence);
         assert!(c.confidence > 0.5);
+    }
+
+    #[test]
+    fn short_speech_like_burst_is_not_speech() {
+        // 300 ms: a cough or a click, below the minimum speech duration.
+        let c = classify(&speech_like(4800));
+        assert_ne!(c.class, EventClass::Speech, "confidence {}", c.confidence);
+    }
+
+    #[test]
+    fn quiet_room_noise_is_not_speech() {
+        // Phone-mic room tone: low-level broadband noise with a slowly drifting level.
+        let mut out = Vec::new();
+        for k in 0..8u64 {
+            let amp = 900.0 + 300.0 * (k as f64 * 0.7).sin();
+            out.extend(lcg_noise(amp, 8000, 100 + k));
+        }
+        let c = classify(&out);
+        assert_ne!(c.class, EventClass::Speech, "confidence {}", c.confidence);
+    }
+
+    #[test]
+    fn breathing_like_rumble_is_not_speech() {
+        // 0.3 Hz breathing envelope over a low 90 Hz rumble: typical bed noise.
+        let mut out = Vec::new();
+        for i in 0..96000usize {
+            let t = i as f64 / 16000.0;
+            let env = 0.2 + 0.8 * (2.0 * std::f64::consts::PI * 0.3 * t).sin().max(0.0).powi(2);
+            let v = env * (2500.0 * (2.0 * std::f64::consts::PI * 90.0 * t).sin()
+                + 1200.0 * (2.0 * std::f64::consts::PI * 180.0 * t + 0.5).sin());
+            out.push(v as i16);
+        }
+        let c = classify(&out);
+        assert_ne!(c.class, EventClass::Speech, "confidence {}", c.confidence);
+    }
+
+    #[test]
+    fn loud_low_frequency_rumble_is_not_speech() {
+        // Loud but almost all energy below 350 Hz, like a lorry outside.
+        let out: Vec<i16> = (0..32000).map(|i| {
+            let t = i as f64 / 16000.0;
+            (6000.0 * (2.0 * std::f64::consts::PI * 60.0 * t).sin()
+                + 2000.0 * (2.0 * std::f64::consts::PI * 120.0 * t).sin()) as i16
+        }).collect();
+        let c = classify(&out);
+        assert_ne!(c.class, EventClass::Speech, "confidence {}", c.confidence);
     }
 
     #[test]

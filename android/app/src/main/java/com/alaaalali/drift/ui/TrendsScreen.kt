@@ -98,7 +98,7 @@ fun TrendsScreen(
                 Spacer(Modifier.height(4.dp))
                 PaneHead(
                     kicker = stringResource(R.string.trends_kicker),
-                    big = if (complete.isEmpty()) "–" else fmtDurationShort(avgDurMs),
+                    big = if (complete.isEmpty()) "–" else fmtDurationShort(ctx, avgDurMs),
                     unit = stringResource(R.string.trends_avg_sleep_unit),
                     sub = stringResource(R.string.trends_pane_sub),
                 )
@@ -173,7 +173,7 @@ fun TrendsScreen(
                     PaneFacts(
                         listOf(
                             "${complete.size}" to stringResource(R.string.trends_nights),
-                            fmtDurationShort(avgDurMs) to stringResource(R.string.trends_avg_duration),
+                            fmtDurationShort(ctx, avgDurMs) to stringResource(R.string.trends_avg_duration),
                             stringResource(R.string.trends_avg_snore_value, String.format(Locale.getDefault(), "%.1f", avgSnoreMin)) to
                                 stringResource(R.string.trends_avg_snore),
                         )
@@ -264,12 +264,10 @@ private fun NightRow(night: UiNight, onClick: () -> Unit) {
                 }
             }
             Spacer(Modifier.width((0.6f * EM).dp))
-            Text(
-                if (LocalLayoutDirection.current == LayoutDirection.Rtl) "‹" else "›",
-                fontFamily = com.alaaalali.drift.ui.theme.DriftSans,
-                fontSize = (1.1f * EM).sp,
+            Glyph(
+                if (LocalLayoutDirection.current == LayoutDirection.Rtl) GlyphKind.ChevronLeft else GlyphKind.ChevronRight,
                 color = p.soft,
-                maxLines = 1,
+                size = 14.dp,
             )
         }
     }
