@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -126,12 +127,12 @@ fun HomeScreen(
 
     Box(Modifier.fillMaxSize().background(palette.bg)) {
         if (ambient) SpaltAmbient(palette = palette, breath = breath)
-        SpaltLight(palette = palette, breath = lightBreath)
+        SpaltLight(palette = palette, breath = lightBreath, animate = ambient)
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = (1.25f * EM).dp, end = (3.2f * EM).dp, top = (1.35f * EM).dp, bottom = (1.1f * EM).dp),
+                .padding(start = (1.25f * EM).dp, end = (1.25f * EM).dp, top = (1.35f * EM).dp, bottom = (1.1f * EM).dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // .top
@@ -337,7 +338,7 @@ private fun TorchCta(palette: SpaltPalette, mono: FontFamily, recording: Boolean
                         drawCircle((if (recording) ink else palette.rgb).copy(alpha = 0.4f), radius = size.minDimension * 1.4f)
                     }
             )
-            Spacer(Modifier.width((0.55f * EM).dp))
+            Spacer(Modifier.width(8.dp))
             Text(
                 if (recording) stringResource(R.string.stop_button).uppercase() else stringResource(R.string.home_sleep_button),
                 fontFamily = mono,
@@ -345,6 +346,7 @@ private fun TorchCta(palette: SpaltPalette, mono: FontFamily, recording: Boolean
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (0.16f * EM * 0.74f).sp,
                 color = if (recording) ink else palette.soft,
+                textAlign = TextAlign.Center,
             )
         }
     }
@@ -381,7 +383,7 @@ private fun Stat(
     onClick: () -> Unit,
 ) {
     Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), color = Color.Transparent) {
-        Column {
+        Column(verticalArrangement = Arrangement.Center) {
             Text(value, fontFamily = sans, fontSize = EM.sp, color = palette.soft)
             Text(
                 label,
@@ -421,9 +423,19 @@ private fun SpaltAmbient(palette: SpaltPalette, breath: Float) {
     )
 }
 
-/** Leuchtender Rahmen um die ganze App, ruhig atmend, ohne Interaktion. */
+/**
+ * Leuchtender Rahmen um die ganze App im Aurora-Charakter: geschichtete, weiche
+ * Strokes und ein langsamer Farbwander entlang der Kante. Nur Farben und Alpha
+ * animieren, die Geometrie bleibt still.
+ */
 @Composable
-private fun SpaltLight(palette: SpaltPalette, breath: Float) {
+private fun SpaltLight(palette: SpaltPalette, breath: Float, animate: Boolean) {
+    val drift = rememberInfiniteTransition(label = "aurora").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(12000, easing = EaseInOut), RepeatMode.Reverse),
+        label = "auroraDrift",
+    )
     Box(
         Modifier
             .fillMaxSize()
@@ -432,27 +444,22 @@ private fun SpaltLight(palette: SpaltPalette, breath: Float) {
                 val topLeft = Offset(inset, inset)
                 val frame = Size(size.width - inset * 2, size.height - inset * 2)
                 val radius = CornerRadius(24.dp.toPx())
-                val alpha = 0.55f + 0.45f * breath
-                // Weicher Glow zuerst, der scharfe Rahmen liegt darüber.
-                drawRoundRect(
-                    color = palette.rgb2.copy(alpha = 0.12f + 0.13f * breath),
-                    topLeft = topLeft,
-                    size = frame,
-                    cornerRadius = radius,
-                    style = Stroke(width = 4.dp.toPx()),
+                // "Ruhige Effekte" aus: die Aurora hält ihre Farbe statt zu wandern.
+                val w = if (animate) drift.value else 0f
+                // Start- und Endfarbe wandern zwischen den Lichtfarben; erster und
+                // letzter Stop sind gleich, damit der Sweep keine Naht hat.
+                val a = lerp(palette.rgb3, palette.hot, w)
+                val b = lerp(palette.hot, palette.rgb, w)
+                val c = lerp(palette.rgb, palette.rgb3, w)
+                val brush = Brush.sweepGradient(
+                    listOf(a, b, c, b, a),
+                    center = Offset(size.width / 2, size.height / 2),
                 )
-                drawRoundRect(
-                    brush = Brush.verticalGradient(
-                        0f to palette.rgb,
-                        0.5f to palette.hot,
-                        1f to palette.rgb,
-                    ),
-                    topLeft = topLeft,
-                    size = frame,
-                    cornerRadius = radius,
-                    alpha = alpha,
-                    style = Stroke(width = 1.25.dp.toPx()),
-                )
+                // Außen weit und leise, innen schmal und hell: Leuchten hinter Glas.
+                drawRoundRect(brush, topLeft, frame, radius, alpha = 0.05f, style = Stroke(8.dp.toPx()))
+                drawRoundRect(brush, topLeft, frame, radius, alpha = 0.10f, style = Stroke(5.dp.toPx()))
+                drawRoundRect(brush, topLeft, frame, radius, alpha = 0.18f, style = Stroke(3.dp.toPx()))
+                drawRoundRect(brush, topLeft, frame, radius, alpha = 0.55f + 0.15f * breath, style = Stroke(1.2f.dp.toPx()))
             }
     )
 }

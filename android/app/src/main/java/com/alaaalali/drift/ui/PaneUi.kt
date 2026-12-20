@@ -283,7 +283,7 @@ fun PaneRow(
         Row(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = if (onClick != null) 44.dp else 32.dp)
+                .heightIn(min = if (onClick != null) 48.dp else 32.dp)
                 .padding(horizontal = (0.62f * PEM).dp, vertical = (0.24f * PEM).dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -391,7 +391,7 @@ fun PaneChip(label: String, selected: Boolean, modifier: Modifier = Modifier, on
         ),
     ) {
         Row(
-            Modifier.heightIn(min = 44.dp).padding(horizontal = (0.35f * PEM).dp),
+            Modifier.heightIn(min = 48.dp).padding(horizontal = (0.35f * PEM).dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -427,7 +427,7 @@ fun PaneAddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     Row(
         modifier
             .fillMaxWidth()
-            .height((2.9f * PEM).dp)
+            .heightIn(min = 48.dp)
             .paneDashedBorder(p.paneLine, (1f * PEM).dp)
             .clickable(
                 interactionSource = interaction,
@@ -440,7 +440,7 @@ fun PaneAddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("+", fontFamily = DriftSans, fontSize = (0.96f * PEM).sp, fontWeight = FontWeight.SemiBold, color = p.soft)
-        Spacer(Modifier.width((0.35f * PEM).dp))
+        Spacer(Modifier.width(8.dp))
         Text(
             text.uppercase(),
             fontFamily = DriftSans,
@@ -507,7 +507,7 @@ fun PaneStepButton(
         enabled = enabled,
         interactionSource = interaction,
         modifier = Modifier
-            .size(44.dp)
+            .size(48.dp)
             .pressScale(interaction)
             .semantics { contentDescription = description },
         shape = CircleShape,
@@ -579,7 +579,7 @@ fun PaneButton(
                         .background(dotColor, CircleShape)
                         .drawBehind { drawCircle(dotColor.copy(alpha = 0.4f), radius = size.minDimension * 1.4f) }
                 )
-                Spacer(Modifier.width((0.55f * PEM).dp))
+                Spacer(Modifier.width(8.dp))
             }
             Text(
                 text.uppercase(),

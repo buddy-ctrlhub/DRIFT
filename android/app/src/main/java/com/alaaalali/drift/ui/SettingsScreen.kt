@@ -35,7 +35,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -78,7 +77,6 @@ import com.alaaalali.drift.ui.theme.DriftSans
 import com.alaaalali.drift.ui.theme.DriftSurface
 import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
-import com.alaaalali.drift.ui.theme.MonoLabel
 import com.alaaalali.drift.ui.theme.SpaltPalette
 import com.alaaalali.drift.ui.theme.SpaltPalettes
 import kotlinx.coroutines.Dispatchers
@@ -613,9 +611,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showLangPicker = false }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.common_cancel).uppercase(), style = MonoLabel, color = DriftTextMuted)
-                }
+                DriftTextButton(stringResource(R.string.common_cancel), { showLangPicker = false })
             },
         )
     }
@@ -657,7 +653,7 @@ private fun PaletteCard(
         Row(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 44.dp)
+                .heightIn(min = 48.dp)
                 .padding(horizontal = (0.6f * EM).dp, vertical = (0.34f * EM).dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

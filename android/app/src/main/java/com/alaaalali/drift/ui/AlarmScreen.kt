@@ -600,7 +600,11 @@ private fun AlarmRow(
                 description = stringResource(R.string.alarm_row_switch, fmtMinuteOfDay(alarm.startMinute)),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             PaneTextAction(stringResource(R.string.common_edit), p.soft, onEdit)
             PaneTextAction(stringResource(R.string.common_delete), DriftDanger, onDelete)
         }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,7 +28,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -212,9 +210,7 @@ fun ReportScreen(
                         },
                         trailing = {
                             if (!running) {
-                                TextButton(onClick = { showDelete = true }) {
-                                    Text(stringResource(R.string.common_delete).uppercase(), style = MonoLabel, color = DriftDanger)
-                                }
+                                DriftTextButton(stringResource(R.string.common_delete), { showDelete = true }, color = DriftDanger)
                             }
                         },
                     )
@@ -683,13 +679,7 @@ private fun EventCard(
                                 style = MonoMicro,
                                 color = DriftTextMuted,
                             )
-                            TextButton(
-                                onClick = onRetryTranscribe,
-                                modifier = Modifier.heightIn(min = 48.dp),
-                                contentPadding = PaddingValues(horizontal = 4.dp),
-                            ) {
-                                Text(stringResource(R.string.event_retranscribe), style = MonoLabel, color = DriftAccentDim)
-                            }
+                            DriftTextButton(stringResource(R.string.event_retranscribe), onRetryTranscribe, color = DriftAccentDim)
                         }
                         "unclear" -> {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -703,25 +693,13 @@ private fun EventCard(
                                 )
                                 InfoDot(stringResource(R.string.event_unclear_info))
                             }
-                            TextButton(
-                                onClick = onRetryTranscribe,
-                                modifier = Modifier.heightIn(min = 48.dp),
-                                contentPadding = PaddingValues(horizontal = 4.dp),
-                            ) {
-                                Text(stringResource(R.string.event_retry), style = MonoLabel, color = DriftAccent)
-                            }
+                            DriftTextButton(stringResource(R.string.event_retry), onRetryTranscribe, color = DriftAccent)
                         }
                         else -> {
                             // No status yet: the :whisper process may have died (native crash)
                             // or never ran, so claim nothing instead of showing progress.
                             Text(stringResource(R.string.event_no_transcript_dot), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
-                            TextButton(
-                                onClick = onRetryTranscribe,
-                                modifier = Modifier.heightIn(min = 48.dp),
-                                contentPadding = PaddingValues(horizontal = 4.dp),
-                            ) {
-                                Text(stringResource(R.string.event_transcribe_now), style = MonoLabel, color = DriftAccent)
-                            }
+                            DriftTextButton(stringResource(R.string.event_transcribe_now), onRetryTranscribe, color = DriftAccent)
                         }
                     }
                 }

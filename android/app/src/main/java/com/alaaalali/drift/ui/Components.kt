@@ -59,6 +59,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
@@ -128,22 +129,38 @@ fun DriftWordmark(modifier: Modifier = Modifier, color: Color = ActiveSpaltPalet
     )
 }
 
+/** Secondary text action: one 48dp touch height and one padding everywhere. */
+@Composable
+fun DriftTextButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    color: Color = DriftTextMuted,
+    style: TextStyle = MonoLabel,
+) {
+    TextButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 48.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp),
+    ) {
+        Text(text.uppercase(), style = style, color = color)
+    }
+}
+
 @Composable
 fun BackRow(onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TextButton(
+        val back = stringResource(R.string.common_back)
+        // The chevron is an icon: mirror it in RTL like a platform back arrow.
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        DriftTextButton(
+            text = if (rtl) back.replace('‹', '›') else back,
             onClick = onBack,
-            modifier = Modifier.heightIn(min = 48.dp),
-            contentPadding = PaddingValues(horizontal = 4.dp),
-        ) {
-            val back = stringResource(R.string.common_back)
-            // The chevron is an icon: mirror it in RTL like a platform back arrow.
-            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-            Text(if (rtl) back.replace('‹', '›') else back, style = MonoMicro, color = DriftTextMuted)
-        }
+            style = MonoMicro,
+        )
         Spacer(Modifier.weight(1f))
         trailing?.invoke()
     }
@@ -198,7 +215,7 @@ fun DriftPrimaryButton(
         ),
     ) {
         Box(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -233,13 +250,13 @@ fun DriftSecondaryButton(
         border = BorderStroke(1.dp, tint.copy(alpha = if (focused) 0.75f else BorderAlpha)),
     ) {
         Box(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (leading != null) {
                     leading()
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                 }
                 Text(
                     text.uppercase(),
@@ -387,14 +404,10 @@ fun ConfirmDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(confirmLabel.uppercase(), style = MonoLabel, color = DriftDanger)
-            }
+            DriftTextButton(confirmLabel, onConfirm, color = DriftDanger)
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.common_cancel).uppercase(), style = MonoLabel, color = DriftTextMuted)
-            }
+            DriftTextButton(stringResource(R.string.common_cancel), onDismiss)
         },
     )
 }
@@ -456,9 +469,7 @@ fun InfoDot(text: String, modifier: Modifier = Modifier) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { open = false }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.common_ok), style = MonoLabel, color = DriftAccent)
-                }
+                DriftTextButton(stringResource(R.string.common_ok), { open = false }, color = DriftAccent)
             },
         )
     }
