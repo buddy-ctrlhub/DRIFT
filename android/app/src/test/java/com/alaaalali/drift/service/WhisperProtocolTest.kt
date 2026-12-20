@@ -59,6 +59,20 @@ class WhisperProtocolTest {
     }
 
     @Test
+    fun pendingRetriesUnclearEventsOnlyAfterAnError() {
+        val events = listOf(event("speech-unclear", status = "unclear"))
+        // A genuinely unclear transcript stays as it is: no automatic loop.
+        assertEquals(emptyList<String>(), WhisperProtocol.pendingSpeechEventIds(events, emptySet()))
+        // A failed run announced itself as retryable: the next trigger picks it up again.
+        assertEquals(listOf("speech-unclear"), WhisperProtocol.pendingSpeechEventIds(events, emptySet(), setOf("speech-unclear")))
+        // Already running/attempted wins over retryable, so nothing is sent twice.
+        assertEquals(
+            emptyList<String>(),
+            WhisperProtocol.pendingSpeechEventIds(events, setOf("speech-unclear"), setOf("speech-unclear")),
+        )
+    }
+
+    @Test
     fun pendingKeepsEventOrder() {
         val events = listOf(event("b"), event("a"), event("c"))
         assertEquals(listOf("b", "a", "c"), WhisperProtocol.pendingSpeechEventIds(events, emptySet()))

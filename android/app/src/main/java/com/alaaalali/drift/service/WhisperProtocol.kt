@@ -27,12 +27,17 @@ object WhisperProtocol {
         }
 
     /**
-     * Speech events with a clip and without a transcript row that this app process
-     * has not sent to :whisper yet, oldest first. Sending each clip at most once per
-     * process keeps a clip that crashes the native code from being retried in a loop.
+     * Speech events with a clip that still need a transcript and that this app
+     * process has not sent to :whisper yet, oldest first. [retryable] holds ids
+     * whose last run errored (the store keeps them as "unclear"): those are
+     * retried on the next trigger instead of forcing a manual retry. Sending each
+     * clip at most once per attempt keeps a crashing clip from looping.
      */
-    fun pendingSpeechEventIds(events: List<UiEvent>, attempted: Set<String>): List<String> =
+    fun pendingSpeechEventIds(events: List<UiEvent>, attempted: Set<String>, retryable: Set<String> = emptySet()): List<String> =
         events
-            .filter { it.type == "speech" && it.clipPath.isNotEmpty() && it.transcriptStatus.isEmpty() && it.id !in attempted }
+            .filter {
+                it.type == "speech" && it.clipPath.isNotEmpty() && it.id !in attempted &&
+                    (it.transcriptStatus.isEmpty() || (it.transcriptStatus == "unclear" && it.id in retryable))
+            }
             .map { it.id }
 }

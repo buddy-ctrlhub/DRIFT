@@ -33,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,12 +87,13 @@ fun HomeScreen(
 ) {
     val ctx = LocalContext.current
     val palette = com.alaaalali.drift.ui.theme.ActiveSpaltPalette
-    var ambient by remember { mutableStateOf(true) }
+    // „Ruhige Effekte“ an: alle dekorativen Animationen (Rahmen, Ambient, Welle) stehen still.
+    var calm by remember { mutableStateOf(true) }
     var alarm by remember { mutableStateOf<Alarm?>(null) }
     LaunchedEffect(Unit) {
         // Store reads can wait on the :whisper write lock: keep them off the main thread.
         withContext(Dispatchers.IO) {
-            ambient = ambientFxEnabled(ctx)
+            calm = calmFxEnabled(ctx)
             alarm = DriftStore.alarmsOrEmpty(ctx).firstOrNull { it.enabled }
         }
     }
@@ -116,18 +118,11 @@ fun HomeScreen(
     val mono = DriftMono
 
     // Ruhiges Atmen: CSS slitPulse 5.4s / glowPulse 6.4s, alternate, ease-in-out.
-    // Bei „Ruhige Effekte“ aus bleibt das Licht statisch, ohne Glow-Radials.
-    val breath by rememberInfiniteTransition(label = "breath").animateFloat(
-        initialValue = 0.74f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(5400, easing = EaseInOut), RepeatMode.Reverse),
-        label = "slitPulse",
-    )
-    val lightBreath = if (ambient) breath else 0.8f
+    val breath = rememberBreath(calm)
 
     Box(Modifier.fillMaxSize().background(palette.bg)) {
-        if (ambient) SpaltAmbient(palette = palette, breath = breath)
-        SpaltLight(palette = palette, breath = lightBreath, animate = ambient)
+        SpaltAmbient(palette = palette, breath = breath)
+        SpaltLight(palette = palette, breath = breath, animate = !calm)
 
         Column(
             modifier = Modifier
@@ -183,7 +178,7 @@ fun HomeScreen(
                         color = palette.muted,
                     )
                 }
-                VoiceWave(palette = palette, active = recording)
+                VoiceWave(palette = palette, active = recording, animate = !calm)
                 Spacer(Modifier.height((0.8f * EM).dp))
                 Text(
                     stringResource(R.string.home_tagline),
@@ -226,6 +221,20 @@ fun HomeScreen(
     }
 }
 
+/** 5.4s breath between 0.74 and 1; a fixed value when calm, so no animation ticks. */
+@Composable
+private fun rememberBreath(calm: Boolean): Float {
+    if (calm) return 0.8f
+    val transition = rememberInfiniteTransition(label = "breath")
+    val value by transition.animateFloat(
+        initialValue = 0.74f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(5400, easing = EaseInOut), RepeatMode.Reverse),
+        label = "slitPulse",
+    )
+    return value
+}
+
 @Composable
 private fun TopLabel(text: String, font: FontFamily, color: Color) {
     Text(
@@ -247,10 +256,11 @@ private val WAVE_BARS = floatArrayOf(
 
 /**
  * Voice-Welle aus Preview 2 (Nachtstimme): ruhiges Atmen im Idle (4.2s), schnellere und
- * weitere Amplitude während der Aufnahme (is-rec). Reduced motion hält sie still.
+ * weitere Amplitude während der Aufnahme (is-rec). Reduced motion und „Ruhige Effekte“
+ * halten sie still.
  */
 @Composable
-private fun VoiceWave(palette: SpaltPalette, active: Boolean = false) {
+private fun VoiceWave(palette: SpaltPalette, active: Boolean = false, animate: Boolean = true) {
     // Same signal Compose uses for reduced motion; the API to read it as a local is not in this version.
     val ctx = LocalContext.current
     val motion = remember(ctx) {
@@ -264,20 +274,22 @@ private fun VoiceWave(palette: SpaltPalette, active: Boolean = false) {
             1f
         }
     }
-    val phase by rememberInfiniteTransition(label = "wave").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            tween(if (active) 800 else 4200, easing = EaseInOut),
-            RepeatMode.Reverse,
-        ),
-        label = "waveIdle",
-    )
-    val amp = when {
-        motion <= 0f -> if (active) 0.9f else 0.96f
-        active -> 0.55f + 0.55f * phase
-        else -> 0.92f + 0.08f * phase
+    // No ticker at all in calm mode: the wave is really still, not just visually frozen.
+    val phaseState: State<Float> = if (animate) {
+        rememberInfiniteTransition(label = "wave").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                tween(if (active) 800 else 4200, easing = EaseInOut),
+                RepeatMode.Reverse,
+            ),
+            label = "waveIdle",
+        )
+    } else {
+        remember { mutableStateOf(0f) }
     }
+    val phase = phaseState.value
+    val amp = waveAmplitude(calm = !animate, active = active, phase = phase, reducedMotion = motion <= 0f)
     Box(
         Modifier
             .fillMaxWidth()
@@ -290,7 +302,7 @@ private fun VoiceWave(palette: SpaltPalette, active: Boolean = false) {
                 for (i in 0 until n) {
                     val x = (i + 0.5f) * gap
                     // Ein gemeinsamer Atem für alle Balken; bei Aufnahme läuft eine Welle durch.
-                    val wobble = if (active && motion > 0f) 1f + 0.1f * kotlin.math.sin(i * 0.8f + phase * 6.283f) else 1f
+                    val wobble = if (active && animate && motion > 0f) 1f + 0.1f * kotlin.math.sin(i * 0.8f + phase * 6.283f) else 1f
                     val half = WAVE_BARS[i] * scale * amp * wobble / 2
                     // Echo hinten (wie der zweite, gedimmte Pfad im HTML), leicht versetzt.
                     drawLine(
@@ -430,12 +442,19 @@ private fun SpaltAmbient(palette: SpaltPalette, breath: Float) {
  */
 @Composable
 private fun SpaltLight(palette: SpaltPalette, breath: Float, animate: Boolean) {
-    val drift = rememberInfiniteTransition(label = "aurora").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(12000, easing = EaseInOut), RepeatMode.Reverse),
-        label = "auroraDrift",
-    )
+    // Calm mode creates no transition at all; full effects wander the colors over 12s.
+    val drift = if (animate) {
+        val transition = rememberInfiniteTransition(label = "aurora")
+        val value by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(12000, easing = EaseInOut), RepeatMode.Reverse),
+            label = "auroraDrift",
+        )
+        value
+    } else {
+        0f
+    }
     Box(
         Modifier
             .fillMaxSize()
@@ -444,8 +463,8 @@ private fun SpaltLight(palette: SpaltPalette, breath: Float, animate: Boolean) {
                 val topLeft = Offset(inset, inset)
                 val frame = Size(size.width - inset * 2, size.height - inset * 2)
                 val radius = CornerRadius(24.dp.toPx())
-                // "Ruhige Effekte" aus: die Aurora hält ihre Farbe statt zu wandern.
-                val w = if (animate) drift.value else 0f
+                // Ohne volle Effekte hält die Aurora ihre Farbe statt zu wandern.
+                val w = drift
                 // Start- und Endfarbe wandern zwischen den Lichtfarben; erster und
                 // letzter Stop sind gleich, damit der Sweep keine Naht hat.
                 val a = lerp(palette.rgb3, palette.hot, w)

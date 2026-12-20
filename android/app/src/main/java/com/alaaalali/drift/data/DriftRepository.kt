@@ -45,10 +45,23 @@ class DriftRepository(private val appContext: Context) {
     // Clips already sent to :whisper in this app process. Keeps a clip that crashes
     // the native code from being retried in a loop; an explicit retry bypasses it.
     private val attempted = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    // Clips whose last run errored (stored as "unclear"): retried on the next trigger
+    // so the user never has to press retry for a transient failure.
+    private val retryable = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     private var resultReceiverRegistered = false
     private val resultReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == WhisperProtocol.ACTION_RESULT) _revision.update { it + 1 }
+            if (intent?.action != WhisperProtocol.ACTION_RESULT) return
+            val id = intent.getStringExtra(WhisperProtocol.EXTRA_EVENT_ID)
+            if (id != null) {
+                if (intent.getStringExtra(WhisperProtocol.EXTRA_RESULT) == WhisperProtocol.RESULT_ERROR) {
+                    attempted.remove(id)
+                    retryable.add(id)
+                } else {
+                    retryable.remove(id)
+                }
+            }
+            _revision.update { it + 1 }
         }
     }
     private var initialized = false
@@ -89,6 +102,10 @@ class DriftRepository(private val appContext: Context) {
             if (!tmp.renameTo(dest)) {
                 tmp.copyTo(dest, overwrite = true)
                 tmp.delete()
+            }
+            // An upgrade leaves the previous bundled model behind: dead weight in app storage.
+            dest.parentFile?.listFiles()?.forEach { f ->
+                if (f.name != MODEL_FILE && f.name.startsWith("ggml-") && f.name.endsWith(".bin")) f.delete()
             }
         } catch (e: Throwable) {
             Log.w("Drift", "model asset copy failed: ${e.message}")
@@ -147,6 +164,8 @@ class DriftRepository(private val appContext: Context) {
         try {
             val summary = stopSession()
             refresh()
+            // Nach dem Stoppen direkt transkribieren, ohne dass der Bericht geöffnet werden muss.
+            transcribeMissing(summary.sessionId)
             Result.success(Unit)
         } catch (e: Throwable) {
             // Already stopped elsewhere (notification action, double tap): keep the
@@ -233,15 +252,17 @@ class DriftRepository(private val appContext: Context) {
      * take the app down; the event simply keeps its empty transcript status.
      */
     fun transcribeMissing(sessionId: String) {
-        // :whisper's driftInit marks a still-'recording' session as interrupted; never run it mid-recording.
-        if (_state.value is HomeUiState.Recording) return
         bg.launch {
+            // :whisper's driftInit marks a still-'recording' session as interrupted; never run it mid-recording.
+            // The engine status is authoritative here: the UI state can be stale right after a stop.
             val events = try {
+                ensureInit()
+                if (currentStatus() is EngineStatus.Recording) return@launch
                 listEvents(sessionId).map { it.toUi() }
             } catch (_: Throwable) {
                 return@launch
             }
-            dispatchWhisper(WhisperProtocol.pendingSpeechEventIds(events, attempted))
+            dispatchWhisper(WhisperProtocol.pendingSpeechEventIds(events, attempted, retryable))
         }
     }
 
@@ -315,7 +336,8 @@ class DriftRepository(private val appContext: Context) {
     )
 
     companion object {
-        const val MODEL_FILE = "ggml-base-q5_1.bin"
-        private const val MODEL_MIN_BYTES = 10_000_000L
+        const val MODEL_FILE = "ggml-small-q5_1.bin"
+        // small-q5_1 is ~190 MB; anything far below is a truncated copy, not the model.
+        private const val MODEL_MIN_BYTES = 150_000_000L
     }
 }

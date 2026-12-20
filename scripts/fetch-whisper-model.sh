@@ -5,10 +5,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$ROOT/android/app/src/main/assets/models"
 mkdir -p "$DEST"
-FILE="ggml-base-q5_1.bin"
+FILE="ggml-small-q5_1.bin"
 URL="https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$FILE"
-# Pinned hash of the q5_1 base model; a mismatch means a broken or wrong download.
-SHA256="422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"
+# Pinned hash of the q5_1 small model (multilingual); a mismatch means a broken or wrong download.
+SHA256="ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb"
 
 sha256_of() {
   if command -v sha256sum >/dev/null 2>&1; then

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-pub const MODEL_FILE_NAME: &str = "ggml-base-q5_1.bin";
+pub const MODEL_FILE_NAME: &str = "ggml-small-q5_1.bin";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Transcription {

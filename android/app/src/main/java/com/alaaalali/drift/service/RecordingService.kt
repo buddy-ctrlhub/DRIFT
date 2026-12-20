@@ -140,9 +140,12 @@ class RecordingService : Service() {
 
     private fun stopRecording() {
         scope.launch {
-            try { stopSession() } catch (_: Throwable) {}
+            val sessionId = try { stopSession().sessionId } catch (_: Throwable) { null }
             // The session ended outside the UI: let the recording bar notice.
-            (application as DriftApp).repo.refreshAsync()
+            val repo = (application as DriftApp).repo
+            repo.refreshAsync()
+            // Same as the in-app stop: transcribe right away instead of waiting for the report.
+            if (sessionId != null) repo.transcribeMissing(sessionId)
             cleanup()
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()

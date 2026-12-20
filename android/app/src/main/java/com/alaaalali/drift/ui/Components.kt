@@ -95,10 +95,11 @@ private const val BorderAlpha = 0.6f
 private const val SurfaceAlpha = 0.05f
 private val PillShape = RoundedCornerShape(percent = 50)
 
-/** Shared settings key for the optional ambient light; default is on. */
+/** Shared settings key for the calm mode (stored value kept for existing installs). */
 const val KEY_AMBIENT_FX = "ambient_fx"
 
-fun ambientFxEnabled(context: Context): Boolean = DriftStore.get(context, KEY_AMBIENT_FX) != "0"
+/** "Ruhige Effekte" on: decorative animations stay still. Default is on. */
+fun calmFxEnabled(context: Context): Boolean = DriftStore.get(context, KEY_AMBIENT_FX) != "0"
 
 /**
  * Press feedback for tappable surfaces: .97 scale in 120ms ease-out.

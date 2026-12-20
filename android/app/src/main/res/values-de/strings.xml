@@ -68,7 +68,7 @@
     <string name="palette_kerze">Kerze</string>
     <string name="settings_appearance">Darstellung</string>
     <string name="settings_calm_fx">Ruhige Effekte</string>
-    <string name="settings_calm_fx_desc">Ambient-Licht auf der Startseite.</string>
+    <string name="settings_calm_fx_desc">Weniger Bewegung auf der Startseite: Rahmen, Licht und Welle stehen still.</string>
     <string name="privacy_title">Privatsphäre</string>
     <string name="privacy_body">Alles bleibt auf diesem Gerät. Kein Konto, keine Cloud, kein Upload.</string>
     <string name="settings_privacy_line">Alles bleibt auf diesem Gerät.</string>

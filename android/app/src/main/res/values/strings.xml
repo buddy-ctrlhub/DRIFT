@@ -71,7 +71,7 @@
     <string name="palette_kerze">Candle</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_calm_fx">Calm effects</string>
-    <string name="settings_calm_fx_desc">Ambient light on the home screen.</string>
+    <string name="settings_calm_fx_desc">Less motion on the home screen: frame, light and wave stay still.</string>
     <string name="privacy_title">Privacy</string>
     <string name="privacy_body">Everything stays on this device. No account, no cloud, no upload.</string>
     <string name="settings_privacy_line">Everything stays on this device.</string>

@@ -150,7 +150,7 @@ fun SettingsScreen(
                 DriftStore.DEFAULT_RETENTION_DAYS
             }
             palette = DriftStore.palette(ctx)
-            ambientFx = ambientFxEnabled(ctx)
+            ambientFx = calmFxEnabled(ctx)
             whisperLang = DriftStore.whisperLang(ctx)
         }
     }
