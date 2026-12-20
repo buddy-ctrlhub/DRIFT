@@ -13,8 +13,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -44,11 +48,14 @@ import com.alaaalali.drift.data.HomeUiState
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.service.RecordingService
 import com.alaaalali.drift.ui.AlarmScreen
+import com.alaaalali.drift.ui.BottomNav
 import com.alaaalali.drift.ui.HomeScreen
+import com.alaaalali.drift.ui.NavTab
 import com.alaaalali.drift.ui.ReportScreen
 import com.alaaalali.drift.ui.SettingsScreen
 import com.alaaalali.drift.ui.SleepSetupScreen
 import com.alaaalali.drift.ui.TrendsScreen
+import com.alaaalali.drift.ui.navTabForRoute
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftTheme
 import kotlinx.coroutines.Dispatchers
@@ -197,10 +204,15 @@ private fun DriftApp(repo: DriftRepository) {
 
     BackHandler(enabled = route != "home") { route = "home" }
 
-    Box(Modifier.fillMaxSize().background(DriftBg).systemBarsPadding()) {
+    Box(Modifier.fillMaxSize().background(DriftBg)) {
         val s = state
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) {
+            Box(
+                Modifier.weight(1f).windowInsetsPadding(
+                    // The bar below owns the bottom inset: content only needs top and sides.
+                    WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+                )
+            ) {
             when (route) {
                 "report" -> {
                     val id = nightId
@@ -219,9 +231,7 @@ private fun DriftApp(repo: DriftRepository) {
                             onSleepSetup = { route = "sleepSetup" },
                             onStopRecording = stopRecording,
                             onLastReport = {},
-                            onTrends = { route = "trends" },
                             onAlarm = { route = "alarm" },
-                            onSettings = { route = "settings" },
                         )
                     }
                 }
@@ -265,12 +275,21 @@ private fun DriftApp(repo: DriftRepository) {
                             route = "report"
                         }
                     },
-                    onTrends = { route = "trends" },
                     onAlarm = { route = "alarm" },
-                    onSettings = { route = "settings" },
                 )
             }
             }
+            BottomNav(
+                active = navTabForRoute(route),
+                onSelect = { tab ->
+                    route = when (tab) {
+                        NavTab.Home -> "home"
+                        NavTab.Alarm -> "alarm"
+                        NavTab.Trends -> "trends"
+                        NavTab.More -> "settings"
+                    }
+                },
+            )
         }
     }
 }
@@ -282,9 +301,7 @@ private fun HomeRoute(
     onSleepSetup: () -> Unit,
     onStopRecording: () -> Unit,
     onLastReport: () -> Unit,
-    onTrends: () -> Unit,
     onAlarm: () -> Unit,
-    onSettings: () -> Unit,
 ) {
     val ready = state as? HomeUiState.Ready
     HomeScreen(
@@ -295,8 +312,6 @@ private fun HomeRoute(
         onSleepClick = onSleepSetup,
         onStopRecording = onStopRecording,
         onLastReport = onLastReport,
-        onTrends = onTrends,
         onAlarm = onAlarm,
-        onSettings = onSettings,
     )
 }

@@ -10,9 +10,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,9 +48,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -85,9 +80,7 @@ fun HomeScreen(
     onSleepClick: () -> Unit,
     onStopRecording: () -> Unit = {},
     onLastReport: () -> Unit,
-    onTrends: () -> Unit,
     onAlarm: () -> Unit,
-    onSettings: () -> Unit,
 ) {
     val ctx = LocalContext.current
     val palette = com.alaaalali.drift.ui.theme.ActiveSpaltPalette
@@ -227,14 +220,6 @@ fun HomeScreen(
                     onAlarm = onAlarm,
                     onLastReport = onLastReport,
                 )
-            }
-
-            // .nav
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                NavItem(stringResource(R.string.nav_home), palette, mono, on = true) {}
-                NavItem(stringResource(R.string.nav_alarm), palette, mono) { onAlarm() }
-                NavItem(stringResource(R.string.nav_trends), palette, mono) { onTrends() }
-                NavItem(stringResource(R.string.nav_more), palette, mono) { onSettings() }
             }
         }
     }
@@ -407,43 +392,6 @@ private fun Stat(
                 color = palette.muted,
             )
         }
-    }
-}
-
-@Composable
-private fun NavItem(label: String, palette: SpaltPalette, mono: FontFamily, on: Boolean = false, onClick: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier
-                .pressScale(interaction)
-                .clickable(
-                    interactionSource = interaction,
-                    indication = LocalIndication.current,
-                    role = Role.Button,
-                    onClick = onClick,
-                )
-                // Minimum target inside the clickable node: the whole 48dp area reacts.
-                .heightIn(min = 48.dp)
-                .padding(horizontal = 8.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                label,
-                fontFamily = mono,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                letterSpacing = (0.14f * EM * 0.54f).sp,
-                color = if (on) palette.clock else palette.nav,
-            )
-        }
-        Box(
-            Modifier
-                .padding(top = (0.22f * EM).dp)
-                .width((1.2f * EM).dp)
-                .height((0.15f * EM).dp)
-                .background(if (on) palette.navline else Color.Transparent)
-        )
     }
 }
 
