@@ -35,3 +35,5 @@ Testversion 1.0.0 – wird gerade an Freunde zum Ausprobieren verteilt.
 ## Feedback
 
 Was war unklar, was hat genervt, was fehlte? Jede ehrliche Rückmeldung ist willkommen.
+
+*Made with passion by Buddy*
