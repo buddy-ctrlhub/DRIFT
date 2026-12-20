@@ -119,6 +119,10 @@
     <string name="settings_delete_dialog_text">Delete everything on this device? This cannot be undone.</string>
     <string name="settings_delete_dialog_confirm">Delete all</string>
     <string name="settings_delete_failed">Delete failed: %1$s</string>
+    <string name="settings_support">Support</string>
+    <string name="settings_support_row">Support DRIFT</string>
+    <string name="settings_support_desc">If DRIFT helps you, you can support it.</string>
+    <string name="settings_support_soon">Coming soon</string>
 
     <!-- Trends -->
     <string name="trends_title">Trends</string>

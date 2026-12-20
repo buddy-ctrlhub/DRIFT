@@ -14,9 +14,15 @@
 <meta property="og:description" content="Du testest DRIFT? Hier steht, welches Feedback hilft: was die App erkannt hat, wo sie abstürzt, was unklar war. Ehrlich statt schöngeredet, kein Formular.">
 <meta property="og:url" content="https://getdrift.surge.sh/feedback.html">
 <meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://getdrift.surge.sh/og.png">
+<meta name="twitter:image" content="https://getdrift.surge.sh/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#main">Zum Inhalt</a>
 <div class="slit" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top">
@@ -29,17 +35,17 @@
     <a href="vorschau.html">Vorschau</a>
     <a href="installieren.html">Installieren</a>
     <a href="doku.html">Doku</a>
-    <a href="feedback.html" class="on">Feedback</a>
+    <a href="feedback.html" class="on" aria-current="page">Feedback</a>
     <a href="datenschutz.html">Datenschutz</a>
   </nav>
 
-  <main>
+  <main id="main" tabindex="-1">
     <header class="intro">
       <div>
         <p class="eyebrow reveal">Was ich brauche</p>
         <h1 class="small reveal d1">Sag mir, was war</h1>
       </div>
-      <p class="lead reveal d2">Du bist Tester. Kein Formular, keine Cloud – schreib mir, was dir aufgefallen ist.</p>
+      <p class="lead reveal d2">Du bist Tester. Kein Formular, keine Cloud – <a href="mailto:alaa.alali@tutamail.com?subject=DRIFT-Feedback">schreib mir</a>, was dir aufgefallen ist.</p>
     </header>
 
     <section class="sect">
@@ -67,6 +73,8 @@
     <a href="index.html">← Zurück zur Startseite</a>
     <span>Kein Konto. Keine Cloud.</span>
     <a href="mailto:alaa.alali@tutamail.com?subject=DRIFT-Feedback">Feedback per Mail →</a>
+    <a href="impressum.html">Impressum</a>
+    <!-- donate_url -->
   </footer>
 </div>
 </body>

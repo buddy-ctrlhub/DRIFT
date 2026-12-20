@@ -32,6 +32,10 @@ Testversion 1.0.0 – wird gerade an Freunde zum Ausprobieren verteilt.
 
 `website/drift-1.0.0-test.apk` ist nicht im Repo (91 MB). Vor dem Deploy die gebaute APK nach `website/` kopieren – sonst läuft der Download-Link auf der Seite ins Leere.
 
+## Spenden
+
+Ko-fi-Link in DriftStore `donate_url` und Website-Footer eintragen (Platzhalter: `<!-- donate_url -->`). Solange er fehlt, zeigt die App „Demnächst“ und die Website keinen Link.
+
 ## Feedback
 
 Was war unklar, was hat genervt, was fehlte? Jede ehrliche Rückmeldung ist willkommen.

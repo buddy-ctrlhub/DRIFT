@@ -116,6 +116,10 @@
     <string name="settings_delete_dialog_text">Alles auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.</string>
     <string name="settings_delete_dialog_confirm">Alle löschen</string>
     <string name="settings_delete_failed">Löschen fehlgeschlagen: %1$s</string>
+    <string name="settings_support">Unterstützen</string>
+    <string name="settings_support_row">DRIFT unterstützen</string>
+    <string name="settings_support_desc">Wenn DRIFT dir hilft, kannst du es unterstützen.</string>
+    <string name="settings_support_soon">Demnächst</string>
 
     <!-- Trends -->
     <string name="trends_title">Trends</string>

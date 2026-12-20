@@ -26,9 +26,15 @@
   "offers": { "@type": "Offer", "price": "0" }
 }
 </script>
+<meta property="og:image" content="https://getdrift.surge.sh/og.png">
+<meta name="twitter:image" content="https://getdrift.surge.sh/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#main">Zum Inhalt</a>
 <div class="slit" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top">
@@ -37,7 +43,7 @@
   </div>
 
   <nav class="menu" aria-label="Navigation">
-    <a href="index.html" class="on">Start</a>
+    <a href="index.html" class="on" aria-current="page">Start</a>
     <a href="vorschau.html">Vorschau</a>
     <a href="installieren.html">Installieren</a>
     <a href="doku.html">Doku</a>
@@ -45,7 +51,7 @@
     <a href="datenschutz.html">Datenschutz</a>
   </nav>
 
-  <main>
+  <main id="main" tabindex="-1">
     <section class="hero">
       <div>
         <p class="eyebrow reveal">Gute Nacht</p>
@@ -103,8 +109,9 @@
   </main>
 
   <footer class="foot">
-    <p>Kein Konto. Keine Cloud. <span class="on">Deine Nächte bleiben bei dir.</span></p>
-    <p class="foot-meta"><span>DRIFT · Testversion 1.0.0</span><a href="datenschutz.html">Datenschutz</a></p>
+    <p><span class="on">Deine Nächte bleiben bei dir.</span></p>
+    <p class="foot-meta"><span>DRIFT · Testversion 1.0.0</span><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></p>
+    <!-- donate_url -->
   </footer>
 </div>
 </body>

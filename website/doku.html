@@ -14,9 +14,15 @@
 <meta property="og:description" content="Die DRIFT-Doku: was die Schlaf-App kann, wie Aufnahme, Wecker und Trends funktionieren, was mit deinen Daten passiert und wo die Grenzen der Testversion liegen.">
 <meta property="og:url" content="https://getdrift.surge.sh/doku.html">
 <meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://getdrift.surge.sh/og.png">
+<meta name="twitter:image" content="https://getdrift.surge.sh/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#main">Zum Inhalt</a>
 <div class="slit" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top">
@@ -28,12 +34,12 @@
     <a href="index.html">Start</a>
     <a href="vorschau.html">Vorschau</a>
     <a href="installieren.html">Installieren</a>
-    <a href="doku.html" class="on">Doku</a>
+    <a href="doku.html" class="on" aria-current="page">Doku</a>
     <a href="feedback.html">Feedback</a>
     <a href="datenschutz.html">Datenschutz</a>
   </nav>
 
-  <main>
+  <main id="main" tabindex="-1">
     <header class="intro">
       <div>
         <p class="eyebrow reveal">Kurz erklärt</p>
@@ -54,7 +60,7 @@
       <h2><span class="n">02</span>Funktionen</h2>
       <div class="sect-body">
         <ul>
-          <li><b>Aufnehmen:</b> Ein Tipp auf „Schlafen" startet, „Stopp" beendet. DRIFT speichert keine stundenlangen Rohaufnahmen, sondern kurze Event-Clips.</li>
+          <li><b>Aufnehmen:</b> Ein Tipp auf „Schlafen“ startet, „Stopp“ beendet. DRIFT speichert keine stundenlangen Rohaufnahmen, sondern kurze Event-Clips.</li>
           <li><b>Erkennen:</b> Jedes Ereignis wird eingeordnet – Schnarchen, Sprechen oder Geräusch – mit Confidence und Lautstärke.</li>
           <li><b>Mehrere Wecker:</b> beliebig viele pro Tag. Jeder mit Zeit, Tagen (Mo–Fr, Sa–So, täglich, einmal), Fenster 10/20/30 Minuten, Ton, An/Aus und Löschen.</li>
           <li><b>Smart wecken:</b> Wenn Health Connect frische Schlafphasen liefert, weckt DRIFT im Leichtschlaf innerhalb des Fensters. Ohne Signal oder bei Tiefschlaf: ehrlich zur Spätestens-Zeit.</li>
@@ -71,8 +77,8 @@
           <li>Alles bleibt auf deinem Handy. Kein Konto, keine Cloud, kein Upload.</li>
           <li>Health Connect wird nur gelesen (Schlafphasen, Puls, SpO₂, Atemrate), nie geschrieben.</li>
           <li>Aufbewahrung ist einstellbar – ältere Nächte löschen sich automatisch.</li>
-          <li>„Alle Daten löschen" in den Einstellungen entfernt Nächte, Clips, Transkripte, Notizen und Einstellungen.</li>
-          <li>Teilen passiert nur, wenn du im Bericht selbst auf „Teilen" tippst.</li>
+          <li>„Alle Daten löschen“ in den Einstellungen entfernt Nächte, Clips, Transkripte, Notizen und Einstellungen.</li>
+          <li>Teilen passiert nur, wenn du im Bericht selbst auf „Teilen“ tippst.</li>
         </ul>
       </div>
     </section>
@@ -81,7 +87,7 @@
       <h2><span class="n">04</span>Installieren &amp; Starten</h2>
       <div class="sect-body">
         <ul>
-          <li>APK über <a href="installieren.html">Installieren</a> holen, „Unbekannte Apps" erlauben, installieren.</li>
+          <li>APK über <a href="installieren.html">Installieren</a> holen, „Unbekannte Apps“ erlauben, installieren.</li>
           <li>Beim ersten Start: Mikrofon-Erlaubnis (Pflicht für die Aufnahme) und Benachrichtigungen (für Wecker und Aufnahme-Hinweis).</li>
           <li>Optional: Health Connect verbinden, dann kann der Smart-Wecker Schlafphasen lesen.</li>
           <li>Wecker im Wecker-Screen anlegen und einschalten.</li>
@@ -109,7 +115,7 @@
           <li><b>Health Connect nur lesen:</b> Schlafphasen, Puls, SpO₂, Atemrate – nie geschrieben.</li>
           <li><b>Isolierte Spracherkennung:</b> Whisper läuft in einem eigenen Prozess. Stirbt er, lebt die App weiter.</li>
           <li><b>Mehrprozess-sichere Datenbank:</b> SQLite mit WAL und Busy-Timeout; kein Write geht verloren.</li>
-          <li><b>Deine Kontrolle:</b> Aufbewahrungsfrist, „Alle Daten löschen", Teilen nur auf deinen Tipp.</li>
+          <li><b>Deine Kontrolle:</b> Aufbewahrungsfrist, „Alle Daten löschen“, Teilen nur auf deinen Tipp.</li>
           <li><b>Geprüft vor Veröffentlichung:</b> mehrere unabhängige Review-Runden mit Fixes, Build- und Testschranken.</li>
         </ul>
       </div>
@@ -143,6 +149,8 @@
   <footer class="foot">
     <a href="index.html">← Zurück zur Startseite</a>
     <span>Kein Konto. Keine Cloud.</span>
+    <a href="impressum.html">Impressum</a>
+    <!-- donate_url -->
   </footer>
 </div>
 </body>

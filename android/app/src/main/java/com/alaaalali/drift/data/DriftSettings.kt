@@ -12,6 +12,7 @@ object DriftStore {
     const val KEY_ALARMS = "alarms"
     const val KEY_PALETTE = "palette"
     const val KEY_WHISPER_LANG = "whisper_lang"
+    const val KEY_DONATE = "donate_url"
     const val DEFAULT_RETENTION_DAYS = 14
 
     // Unreadable alarm JSON is copied here before anything can overwrite it.

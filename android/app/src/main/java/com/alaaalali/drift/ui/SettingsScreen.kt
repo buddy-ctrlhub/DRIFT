@@ -1,6 +1,9 @@
 package com.alaaalali.drift.ui
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.PowerManager
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -135,6 +138,8 @@ fun SettingsScreen(
     }
 
     var retention by remember { mutableStateOf(DriftStore.DEFAULT_RETENTION_DAYS) }
+    // Empty until a Ko-fi link is stored: the support row then stays disabled.
+    var donateUrl by remember { mutableStateOf("") }
     var palette by remember { mutableStateOf("rot") }
     var ambientFx by remember { mutableStateOf(true) }
     var whisperLang by remember { mutableStateOf(WhisperLanguages.systemDefault()) }
@@ -152,6 +157,7 @@ fun SettingsScreen(
             palette = DriftStore.palette(ctx)
             ambientFx = calmFxEnabled(ctx)
             whisperLang = DriftStore.whisperLang(ctx)
+            donateUrl = DriftStore.get(ctx, DriftStore.KEY_DONATE).orEmpty()
         }
     }
     var cleanupMsg by remember { mutableStateOf<String?>(null) }
@@ -498,6 +504,56 @@ fun SettingsScreen(
         }
 
         item {
+            Column {
+                PaneSectionLabel(stringResource(R.string.settings_support))
+                Spacer(Modifier.height(6.dp))
+                val supportOn = donateUrl.isNotBlank()
+                val supportInteraction = remember { MutableInteractionSource() }
+                Surface(
+                    onClick = { openDonate(ctx, donateUrl) },
+                    enabled = supportOn,
+                    interactionSource = supportInteraction,
+                    modifier = Modifier.fillMaxWidth().pressScale(supportInteraction),
+                    shape = rowShape,
+                    color = p.paneSurface,
+                    border = BorderStroke(1.dp, p.paneLine2),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = (0.62f * EM).dp, vertical = (0.24f * EM).dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Dot(if (supportOn) p.rgb else p.muted, size = 8)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.settings_support_row),
+                                fontFamily = DriftMono,
+                                fontSize = (0.62f * EM).sp,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                                color = p.sub,
+                            )
+                            Text(
+                                stringResource(R.string.settings_support_desc),
+                                fontFamily = DriftSans,
+                                fontSize = (0.58f * EM).sp,
+                                lineHeight = (1.4f * 0.58f * EM).sp,
+                                color = p.muted,
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            if (supportOn) "›" else stringResource(R.string.settings_support_soon),
+                            fontFamily = DriftMono,
+                            fontSize = (0.55f * EM).sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            color = if (supportOn) p.soft else p.muted,
+                        )
+                    }
+                }
+            }
+        }
+
+        item {
             PaneNote {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -614,6 +670,16 @@ fun SettingsScreen(
                 DriftTextButton(stringResource(R.string.common_cancel), { showLangPicker = false })
             },
         )
+    }
+}
+
+/** Opens the donation page; a blank link or a device without a browser is a no-op instead of a crash. */
+private fun openDonate(context: Context, url: String) {
+    if (url.isBlank()) return
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (_: ActivityNotFoundException) {
+        // shortcut: no browser installed means the tap does nothing, add a message if users report it
     }
 }
 

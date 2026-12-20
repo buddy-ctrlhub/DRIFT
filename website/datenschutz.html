@@ -14,9 +14,15 @@
 <meta property="og:description" content="Datenschutz bei DRIFT: kein Konto, keine Cloud, kein Upload. Aufnahmen und Gesundheitsdaten bleiben lokal auf deinem Handy – und du kannst alles selbst löschen.">
 <meta property="og:url" content="https://getdrift.surge.sh/datenschutz.html">
 <meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://getdrift.surge.sh/og.png">
+<meta name="twitter:image" content="https://getdrift.surge.sh/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#main">Zum Inhalt</a>
 <div class="slit" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top">
@@ -30,10 +36,10 @@
     <a href="installieren.html">Installieren</a>
     <a href="doku.html">Doku</a>
     <a href="feedback.html">Feedback</a>
-    <a href="datenschutz.html" class="on">Datenschutz</a>
+    <a href="datenschutz.html" class="on" aria-current="page">Datenschutz</a>
   </nav>
 
-  <main>
+  <main id="main" tabindex="-1">
     <header class="intro">
       <div>
         <p class="eyebrow reveal">Kurz gesagt</p>
@@ -45,11 +51,12 @@
     <section class="sect">
       <h2><span class="n">01</span>Was die App mit Daten macht</h2>
       <div class="sect-body">
+        <p class="text">Verantwortlich: Alaa Alali · Kontakt: <a href="mailto:alaa.alali@tutamail.com">alaa.alali@tutamail.com</a></p>
         <ul>
-          <li><b>Aufnahmen:</b> Nur solange du „Schlafen" aktiv hast. Gespeichert werden kurze Event-Clips (Schnarchen, Sprache, Geräusche), keine stundenlangen Rohaufnahmen.</li>
+          <li><b>Aufnahmen:</b> Nur solange du „Schlafen“ aktiv hast. Gespeichert werden kurze Event-Clips (Schnarchen, Sprache, Geräusche), keine stundenlangen Rohaufnahmen.</li>
           <li><b>Alles liegt lokal:</b> in DRIFTs eigenem Ordner auf deinem Gerät.</li>
           <li><b>Health Connect:</b> DRIFT liest nur (Schlafphasen, Puls, SpO₂, Atemrate), wenn du es erlaubst – es schreibt nichts zurück.</li>
-          <li><b>Kein Netzwerk:</b> DRIFT lädt nichts hoch und braucht kein Konto.</li>
+          <li><b>Kein Netzwerk:</b> DRIFT lädt nichts hoch.</li>
         </ul>
       </div>
     </section>
@@ -59,8 +66,8 @@
       <div class="sect-body">
         <ul>
           <li>Aufbewahrung einstellbar – alte Nächte löschen sich automatisch.</li>
-          <li>„Alle Daten löschen" in den Einstellungen entfernt Nächte, Clips, Transkripte, Notizen und Einstellungen.</li>
-          <li>Deine Daten gehen nur raus, wenn du selbst im Bericht auf „Teilen" tippst oder mir Feedback schreibst.</li>
+          <li>„Alle Daten löschen“ in den Einstellungen entfernt Nächte, Clips, Transkripte, Notizen und Einstellungen.</li>
+          <li>Deine Daten gehen nur raus, wenn du selbst im Bericht auf „Teilen“ tippst oder mir Feedback schreibst.</li>
         </ul>
       </div>
     </section>
@@ -75,7 +82,8 @@
 
   <footer class="foot">
     <a href="index.html">← Zurück zur Startseite</a>
-    <span>Kein Konto. Keine Cloud.</span>
+    <a href="impressum.html">Impressum</a>
+    <!-- donate_url -->
   </footer>
 </div>
 </body>

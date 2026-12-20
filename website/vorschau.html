@@ -14,9 +14,15 @@
 <meta property="og:description" content="Ein Blick in DRIFT: die ruhige Home mit Uhr, Weckerfenster und Lichtspalt – plus stummes App-Video. So sieht die Schlaf-App für Android aus, ohne Kram.">
 <meta property="og:url" content="https://getdrift.surge.sh/vorschau.html">
 <meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://getdrift.surge.sh/og.png">
+<meta name="twitter:image" content="https://getdrift.surge.sh/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#main">Zum Inhalt</a>
 <div class="slit" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top">
@@ -26,14 +32,14 @@
 
   <nav class="menu" aria-label="Navigation">
     <a href="index.html">Start</a>
-    <a href="vorschau.html" class="on">Vorschau</a>
+    <a href="vorschau.html" class="on" aria-current="page">Vorschau</a>
     <a href="installieren.html">Installieren</a>
     <a href="doku.html">Doku</a>
     <a href="feedback.html">Feedback</a>
     <a href="datenschutz.html">Datenschutz</a>
   </nav>
 
-  <main>
+  <main id="main" tabindex="-1">
     <header class="intro">
       <div>
         <p class="eyebrow reveal">So sieht es aus</p>
@@ -49,15 +55,15 @@
           <li><b>Uhr &amp; Wecker:</b> die nächste Weckzeit steht direkt auf der Home.</li>
           <li><b>Lichtstrich:</b> rechts die Spalte – die Farbe wählst du in den Einstellungen.</li>
           <li><b>Nachtstimme:</b> die Welle atmet ruhig im Hintergrund.</li>
-          <li><b>Ein Tipp:</b> „Schlafen" startet, „Stopp" beendet – sonst nichts.</li>
+          <li><b>Ein Tipp:</b> „Schlafen“ startet, „Stopp“ beendet – sonst nichts.</li>
         </ul>
         <ul class="swatches" aria-label="Die sechs Lichtfarben">
-          <li class="swatch" style="--c:#8FB8FF"><i></i><b>Mondblau</b><span>Standard</span></li>
-          <li class="swatch" style="--c:#FF7A63"><i></i><b>Rotglut</b><span>warm</span></li>
-          <li class="swatch" style="--c:#FFB25E"><i></i><b>Bernstein</b><span>weich</span></li>
-          <li class="swatch" style="--c:#8FD6A8"><i></i><b>Salbei</b><span>grün</span></li>
-          <li class="swatch" style="--c:#C59BFF"><i></i><b>Amethyst</b><span>violett</span></li>
-          <li class="swatch" style="--c:#FFD6A4"><i></i><b>Kerze</b><span>gelb</span></li>
+          <li class="swatch c-mond"><i></i><b>Mondblau</b><span>Standard</span></li>
+          <li class="swatch c-rot"><i></i><b>Rotglut</b><span>warm</span></li>
+          <li class="swatch c-bernstein"><i></i><b>Bernstein</b><span>weich</span></li>
+          <li class="swatch c-salbei"><i></i><b>Salbei</b><span>grün</span></li>
+          <li class="swatch c-amethyst"><i></i><b>Amethyst</b><span>violett</span></li>
+          <li class="swatch c-kerze"><i></i><b>Kerze</b><span>gelb</span></li>
         </ul>
       </div>
 
@@ -73,6 +79,8 @@
   <footer class="foot">
     <a href="index.html">← Zurück zur Startseite</a>
     <span>Kein Konto. Keine Cloud.</span>
+    <a href="impressum.html">Impressum</a>
+    <!-- donate_url -->
   </footer>
 </div>
 </body>
