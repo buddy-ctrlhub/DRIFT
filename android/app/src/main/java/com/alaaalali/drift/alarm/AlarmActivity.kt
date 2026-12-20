@@ -104,12 +104,9 @@ class AlarmActivity : ComponentActivity() {
                     onSnooze = { snooze(alarmId); finish() },
                     onWake = {
                         stopAll()
-                        scope.launch {
-                            withContext(Dispatchers.IO) {
-                                AlarmScheduler.scheduleNext(this@AlarmActivity, skipAlarmId = alarmId)
-                            }
-                            finish()
-                        }
+                        // App-level scope: a rotation mid re-arm must not leave all alarms cancelled.
+                        AlarmScheduler.scheduleNextAsync(this@AlarmActivity, skipAlarmId = alarmId)
+                        finish()
                     },
                 )
             }

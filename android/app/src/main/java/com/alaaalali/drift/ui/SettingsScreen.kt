@@ -44,10 +44,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alaaalali.drift.BuildConfig
 import com.alaaalali.drift.alarm.AlarmScheduler
 import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
+import com.alaaalali.drift.data.HomeUiState
 import com.alaaalali.drift.health.HealthReader
 import com.alaaalali.drift.ui.theme.DriftAccent
 import com.alaaalali.drift.ui.theme.DriftAccentDim
@@ -76,6 +78,9 @@ fun SettingsScreen(
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
+    val appState by repo.state.collectAsStateWithLifecycle()
+    // Retention during a recording would hold the engine mutex and starve the audio feed.
+    val recording = appState is HomeUiState.Recording
     val lifecycleOwner = LocalLifecycleOwner.current
     var resumeTick by remember { mutableIntStateOf(0) }
     DisposableEffect(lifecycleOwner) {
@@ -375,8 +380,16 @@ fun SettingsScreen(
                             cleanupBusy = false
                         }
                     },
-                    enabled = !cleanupBusy,
+                    enabled = !cleanupBusy && !recording,
                 )
+                if (recording) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Während einer Aufnahme nicht möglich – das Aufräumen hält die Aufnahme an.",
+                        style = MonoMicro,
+                        color = DriftTextMuted,
+                    )
+                }
                 if (cleanupMsg != null) {
                     Spacer(Modifier.height(8.dp))
                     Text(cleanupMsg.orEmpty(), style = MonoMicro, color = DriftTextMuted)

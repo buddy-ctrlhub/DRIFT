@@ -60,6 +60,7 @@ import com.alaaalali.drift.ui.TrendsScreen
 import com.alaaalali.drift.ui.theme.DriftBg
 import com.alaaalali.drift.ui.theme.DriftTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -116,9 +117,12 @@ private fun DriftApp(repo: DriftRepository) {
         if (pendingStart && micOk) {
             micDenied = false
             scope.launch {
-                if (repo.start().isSuccess) {
-                    RecordingService.start(ctx)
-                    route = "home"
+                // Not cancellable: a rotation after the engine started must still start capture.
+                withContext(NonCancellable) {
+                    if (repo.start().isSuccess) {
+                        RecordingService.start(ctx)
+                        route = "home"
+                    }
                 }
             }
         } else if (pendingStart) {
@@ -136,10 +140,13 @@ private fun DriftApp(repo: DriftRepository) {
         if (missing.isEmpty()) {
             micDenied = false
             scope.launch {
-                if (repo.start().isSuccess) {
-                    RecordingService.start(ctx)
-                    // Leave the setup screen: a second tap would only hit AlreadyRecording.
-                    route = "home"
+                // Not cancellable: a rotation after the engine started must still start capture.
+                withContext(NonCancellable) {
+                    if (repo.start().isSuccess) {
+                        RecordingService.start(ctx)
+                        // Leave the setup screen: a second tap would only hit AlreadyRecording.
+                        route = "home"
+                    }
                 }
             }
         } else {
@@ -200,8 +207,11 @@ private fun DriftApp(repo: DriftRepository) {
                     )
                     TextButton(onClick = {
                         scope.launch {
-                            repo.stop()
-                            RecordingService.stop(ctx)
+                            // Not cancellable: a cancel between stop and service stop leaves the mic running.
+                            withContext(NonCancellable) {
+                                repo.stop()
+                                RecordingService.stop(ctx)
+                            }
                         }
                         route = "home"
                     }) { Text("Stopp", color = com.alaaalali.drift.ui.theme.DriftDanger) }
