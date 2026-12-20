@@ -12,10 +12,11 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,19 +26,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -46,11 +42,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -63,24 +66,19 @@ import com.alaaalali.drift.data.AlarmEdit
 import com.alaaalali.drift.data.Alarms
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.health.HealthReader
-import com.alaaalali.drift.ui.theme.DriftAccent
-import com.alaaalali.drift.ui.theme.DriftAccentDim
-import com.alaaalali.drift.ui.theme.DriftBg
+import com.alaaalali.drift.ui.theme.ActiveSpaltPalette
 import com.alaaalali.drift.ui.theme.DriftDanger
 import com.alaaalali.drift.ui.theme.DriftMono
-import com.alaaalali.drift.ui.theme.DriftSurface2
-import com.alaaalali.drift.ui.theme.DriftText
-import com.alaaalali.drift.ui.theme.DriftTextMuted
-import com.alaaalali.drift.ui.theme.MonoLabel
-import com.alaaalali.drift.ui.theme.MonoMicro
+import com.alaaalali.drift.ui.theme.DriftSans
 import java.util.UUID
-import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+
+private const val EM = 16f
 
 @Composable
 fun AlarmScreen(
@@ -220,58 +218,75 @@ fun AlarmScreen(
         }
     }
 
+    val p = ActiveSpaltPalette
+    val capable = smartCapable
+    val nowMs = System.currentTimeMillis()
+    val next = alarms.filter { it.enabled }.map { a ->
+        var w = Alarms.nextWindow(a, nowMs)
+        // Same rule as the scheduler: a window that already rang is done.
+        if ((lastRings[a.id] ?: 0L) >= w.startMs) w = Alarms.nextWindow(a, nowMs, skipCurrent = true)
+        Triple(a, w, if (a.smart && capable) w.startMs else w.latestMs)
+    }.minByOrNull { it.third }
+
+    val activeCount = alarms.count { it.enabled }
+    val pausedCount = alarms.size - activeCount
+    val alarmSub = when {
+        alarms.isEmpty() -> stringResource(R.string.alarm_pane_sub_empty)
+        activeCount == 0 -> stringResource(R.string.alarm_pane_sub_none)
+        pausedCount > 0 -> stringResource(R.string.alarm_pane_sub_paused, activeCount, pausedCount)
+        else -> stringResource(R.string.alarm_pane_sub, activeCount)
+    }
+
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(DriftBg),
+        modifier = Modifier.fillMaxSize().paneBackground(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 36.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
             Column {
                 BackRow(onBack = onBack)
                 Spacer(Modifier.height(4.dp))
-                DriftScreenTitle(stringResource(R.string.alarm_title), stringResource(R.string.alarm_subtitle))
+                PaneKicker(stringResource(R.string.alarm_title))
+                Spacer(Modifier.height((0.08f * EM).dp))
+                PaneHero(
+                    big = next?.let { fmtMinuteOfDay(it.first.startMinute) } ?: "—",
+                    unit = if (next != null) stringResource(R.string.alarm_pane_next) else stringResource(R.string.home_no_alarm),
+                )
+                Spacer(Modifier.height((0.26f * EM).dp))
+                PaneSub(alarmSub)
             }
         }
 
         item {
-            SectionCard(title = stringResource(R.string.alarm_your_alarms)) {
-                val list = alarms
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy((0.42f * EM).dp)) {
                 if (loadFailed) {
-                    Text(
-                        stringResource(R.string.alarm_load_failed),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
-                    )
-                    Spacer(Modifier.height(12.dp))
+                    PaneNote(stringResource(R.string.alarm_load_failed))
                 } else if (!loaded) {
-                    Text(
-                        stringResource(R.string.alarm_loading),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                } else if (list.isEmpty()) {
-                    Text(
-                        stringResource(R.string.alarm_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
-                    )
-                    Spacer(Modifier.height(12.dp))
+                    PaneNote(stringResource(R.string.alarm_loading))
+                } else if (alarms.isEmpty()) {
+                    Box(
+                        Modifier.fillMaxWidth().padding(vertical = (0.9f * EM).dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            stringResource(R.string.alarm_empty),
+                            fontFamily = DriftSans,
+                            fontSize = (0.7f * EM).sp,
+                            lineHeight = (1.5f * 0.7f * EM).sp,
+                            color = p.muted,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
                 if (saveError != null) {
                     Text(
                         saveError.orEmpty(),
-                        style = MaterialTheme.typography.bodyMedium,
+                        fontFamily = DriftSans,
+                        fontSize = (0.7f * EM).sp,
                         color = DriftDanger,
                     )
-                    Spacer(Modifier.height(8.dp))
                 }
-                list.forEachIndexed { i, a ->
-                    if (i > 0) {
-                        Spacer(Modifier.height(8.dp))
-                        Box(Modifier.fillMaxWidth().height(1.dp).background(DriftAccent.copy(alpha = 0.18f)))
-                        Spacer(Modifier.height(8.dp))
-                    }
+                alarms.forEach { a ->
                     AlarmRow(
                         alarm = a,
                         onToggle = { on -> queueEdit(AlarmEdit.Toggle(a.id, on)) },
@@ -279,9 +294,9 @@ fun AlarmScreen(
                         onDelete = { pendingDelete = a },
                     )
                 }
-                Spacer(Modifier.height(12.dp))
                 if (loaded && !loadFailed) {
-                    DriftPrimaryButton(stringResource(R.string.alarm_new), onClick = {
+                    Spacer(Modifier.height((0.1f * EM).dp))
+                    PaneAddButton(stringResource(R.string.alarm_new), onClick = {
                         draft = Alarm(id = UUID.randomUUID().toString(), startMinute = 390, windowMinutes = 20)
                     })
                 }
@@ -291,7 +306,15 @@ fun AlarmScreen(
         item {
             val editing = draft
             if (editing != null) {
-                SectionCard(title = if (alarms.any { it.id == editing.id }) stringResource(R.string.alarm_edit_section) else stringResource(R.string.alarm_new_section)) {
+                Column {
+                    PaneKicker(
+                        stringResource(
+                            if (alarms.any { it.id == editing.id }) R.string.alarm_edit_section else R.string.alarm_new_section
+                        )
+                    )
+                    Spacer(Modifier.height((0.18f * EM).dp))
+                    PaneSub(stringResource(R.string.alarm_edit_sub))
+                    Spacer(Modifier.height((0.6f * EM).dp))
                     AlarmEditor(
                         draft = editing,
                         onChange = { draft = it },
@@ -306,7 +329,9 @@ fun AlarmScreen(
         }
 
         item {
-            SectionCard(title = stringResource(R.string.alarm_smart_section)) {
+            Column {
+                PaneSectionLabel(stringResource(R.string.alarm_smart_section))
+                Spacer(Modifier.height(6.dp))
                 val (stateLine, stateInfo) = when {
                     !hcAvailable -> stringResource(R.string.alarm_hc_unavailable) to
                         stringResource(R.string.alarm_hc_unavailable_info)
@@ -318,8 +343,10 @@ fun AlarmScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stateLine,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
+                        fontFamily = DriftSans,
+                        fontSize = (0.7f * EM).sp,
+                        lineHeight = (1.45f * 0.7f * EM).sp,
+                        color = p.sub,
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(8.dp))
@@ -327,50 +354,48 @@ fun AlarmScreen(
                 }
                 if (hcAvailable && !smartCapable) {
                     Spacer(Modifier.height(8.dp))
-                    DriftSecondaryButton(stringResource(R.string.health_connect), onRequestHealth)
+                    PaneButton(stringResource(R.string.health_connect), onRequestHealth)
                 }
             }
         }
 
         item {
-            SectionCard(title = stringResource(R.string.alarm_next_section)) {
-                val enabled = alarms.filter { it.enabled }
-                val now = System.currentTimeMillis()
-                if (enabled.isEmpty()) {
+            Column {
+                PaneSectionLabel(stringResource(R.string.alarm_next_section))
+                Spacer(Modifier.height(6.dp))
+                val n = next
+                if (n == null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             stringResource(R.string.alarm_none_active),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = DriftText,
+                            fontFamily = DriftSans,
+                            fontSize = (0.8f * EM).sp,
+                            color = p.clock,
                             modifier = Modifier.weight(1f),
                         )
                         InfoDot(stringResource(R.string.alarm_none_info))
                     }
                 } else {
-                    val capable = smartCapable
-                    val next = enabled.map { a ->
-                        var w = Alarms.nextWindow(a, now)
-                        // Same rule as the scheduler: a window that already rang is done.
-                        if ((lastRings[a.id] ?: 0L) >= w.startMs) w = Alarms.nextWindow(a, now, skipCurrent = true)
-                        Triple(a, w, if (a.smart && capable) w.startMs else w.latestMs)
-                    }.minByOrNull { it.third }!!
                     Text(
-                        if (next.third <= now) stringResource(R.string.alarm_checking) else stringResource(R.string.alarm_next_at, fmtDateTime(next.third)),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = DriftText,
+                        if (n.third <= nowMs) stringResource(R.string.alarm_checking) else stringResource(R.string.alarm_next_at, fmtDateTime(n.third)),
+                        fontFamily = DriftSans,
+                        fontSize = (0.8f * EM).sp,
+                        color = p.clock,
                     )
-                    Spacer(Modifier.height(6.dp))
-                    val nextTime = fmtMinuteOfDay(next.first.startMinute)
-                    val nextDays = daysLabel(next.first.days)
-                    val nextLatest = fmtMinuteOfDay(next.first.latestMinute)
+                    Spacer(Modifier.height(4.dp))
+                    val nextTime = fmtMinuteOfDay(n.first.startMinute)
+                    val nextDays = daysLabel(n.first.days)
+                    val nextLatest = fmtMinuteOfDay(n.first.latestMinute)
                     Text(
                         when {
-                            next.first.smart && capable -> stringResource(R.string.alarm_next_smart_detail, nextTime, nextDays, next.first.windowMinutes, nextLatest)
-                            next.first.smart -> stringResource(R.string.alarm_next_fallback_detail, nextTime, nextDays, next.first.windowMinutes, nextLatest)
-                            else -> stringResource(R.string.alarm_next_latest_detail, nextTime, nextDays, next.first.windowMinutes, nextLatest)
+                            n.first.smart && capable -> stringResource(R.string.alarm_next_smart_detail, nextTime, nextDays, n.first.windowMinutes, nextLatest)
+                            n.first.smart -> stringResource(R.string.alarm_next_fallback_detail, nextTime, nextDays, n.first.windowMinutes, nextLatest)
+                            else -> stringResource(R.string.alarm_next_latest_detail, nextTime, nextDays, n.first.windowMinutes, nextLatest)
                         },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
+                        fontFamily = DriftSans,
+                        fontSize = (0.64f * EM).sp,
+                        lineHeight = (1.5f * 0.64f * EM).sp,
+                        color = p.muted,
                     )
                 }
             }
@@ -378,18 +403,17 @@ fun AlarmScreen(
 
         if (!exactOk) {
             item {
-                SectionCard(title = stringResource(R.string.alarm_exact_section)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(R.string.alarm_exact_denied),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DriftTextMuted,
-                            modifier = Modifier.weight(1f),
-                        )
-                        InfoDot(stringResource(R.string.alarm_exact_info))
+                Column {
+                    PaneSectionLabel(stringResource(R.string.alarm_exact_section))
+                    Spacer(Modifier.height(6.dp))
+                    PaneNote {
+                        Row {
+                            PaneNoteText(stringResource(R.string.alarm_exact_denied), Modifier.weight(1f))
+                            InfoDot(stringResource(R.string.alarm_exact_info))
+                        }
                     }
-                    Spacer(Modifier.height(10.dp))
-                    DriftSecondaryButton(
+                    Spacer(Modifier.height(8.dp))
+                    PaneButton(
                         stringResource(R.string.alarm_exact_allow),
                         onClick = {
                             try {
@@ -407,18 +431,17 @@ fun AlarmScreen(
 
         if (!fullScreenOk) {
             item {
-                SectionCard(title = stringResource(R.string.alarm_fullscreen_section)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(R.string.alarm_fullscreen_denied),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DriftTextMuted,
-                            modifier = Modifier.weight(1f),
-                        )
-                        InfoDot(stringResource(R.string.alarm_fullscreen_info))
+                Column {
+                    PaneSectionLabel(stringResource(R.string.alarm_fullscreen_section))
+                    Spacer(Modifier.height(6.dp))
+                    PaneNote {
+                        Row {
+                            PaneNoteText(stringResource(R.string.alarm_fullscreen_denied), Modifier.weight(1f))
+                            InfoDot(stringResource(R.string.alarm_fullscreen_info))
+                        }
                     }
-                    Spacer(Modifier.height(10.dp))
-                    DriftSecondaryButton(
+                    Spacer(Modifier.height(8.dp))
+                    PaneButton(
                         stringResource(R.string.alarm_fullscreen_allow),
                         onClick = {
                             try {
@@ -436,18 +459,17 @@ fun AlarmScreen(
 
         if (!batteryOk) {
             item {
-                SectionCard(title = stringResource(R.string.alarm_battery_section)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(R.string.alarm_battery_active),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DriftTextMuted,
-                            modifier = Modifier.weight(1f),
-                        )
-                        InfoDot(stringResource(R.string.alarm_battery_info))
+                Column {
+                    PaneSectionLabel(stringResource(R.string.alarm_battery_section))
+                    Spacer(Modifier.height(6.dp))
+                    PaneNote {
+                        Row {
+                            PaneNoteText(stringResource(R.string.alarm_battery_active), Modifier.weight(1f))
+                            InfoDot(stringResource(R.string.alarm_battery_info))
+                        }
                     }
-                    Spacer(Modifier.height(10.dp))
-                    DriftSecondaryButton(
+                    Spacer(Modifier.height(8.dp))
+                    PaneButton(
                         stringResource(R.string.alarm_battery_allow),
                         onClick = {
                             try {
@@ -464,15 +486,14 @@ fun AlarmScreen(
         }
 
         item {
-            SectionCard(title = stringResource(R.string.alarm_sound_section)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.alarm_sound_line),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
-                        modifier = Modifier.weight(1f),
-                    )
-                    InfoDot(stringResource(R.string.alarm_sound_info))
+            Column {
+                PaneSectionLabel(stringResource(R.string.alarm_sound_section))
+                Spacer(Modifier.height(6.dp))
+                PaneNote {
+                    Row {
+                        PaneNoteText(stringResource(R.string.alarm_sound_line), Modifier.weight(1f))
+                        InfoDot(stringResource(R.string.alarm_sound_info))
+                    }
                 }
             }
         }
@@ -505,16 +526,32 @@ private fun AlarmRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth()) {
+    val p = ActiveSpaltPalette
+    val shape = RoundedCornerShape((1f * EM).dp)
+    val rowAlpha by animateFloatAsState(if (alarm.enabled) 1f else 0.46f, tween(180), label = "alRow")
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .alpha(rowAlpha)
+            .background(p.paneSurface, shape)
+            .border(1.dp, p.paneLine2, shape)
+            .padding(start = (0.8f * EM).dp, end = (0.65f * EM).dp, top = (0.5f * EM).dp, bottom = (0.2f * EM).dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clickable(role = Role.Button, onClick = onEdit)
+            ) {
                 Text(
                     fmtMinuteOfDay(alarm.startMinute),
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontFamily = DriftMono,
-                        letterSpacing = (-0.02f).em,
-                    ),
-                    color = if (alarm.enabled) DriftText else DriftTextMuted,
+                    style = TextStyle(shadow = Shadow(p.rgb.copy(alpha = 0.35f), Offset.Zero, 0.35f * EM)),
+                    fontFamily = DriftSans,
+                    fontSize = (1.72f * EM).sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = (-0.02f * EM).sp,
+                    color = p.clock,
+                    maxLines = 1,
                 )
                 Text(
                     stringResource(
@@ -523,28 +560,22 @@ private fun AlarmRow(
                         alarm.windowMinutes,
                         if (alarm.smart) stringResource(R.string.alarm_smart) else stringResource(R.string.alarm_latest_time),
                     ).uppercase(),
-                    style = MonoMicro,
-                    color = DriftTextMuted,
+                    modifier = Modifier.padding(top = (0.18f * EM).dp),
+                    fontFamily = DriftMono,
+                    fontSize = (0.56f * EM).sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = (0.08f * EM * 0.56f).sp,
+                    color = p.muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            Switch(
-                checked = alarm.enabled,
-                onCheckedChange = onToggle,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = DriftBg,
-                    checkedTrackColor = DriftAccent,
-                    uncheckedThumbColor = DriftTextMuted,
-                    uncheckedTrackColor = DriftSurface2,
-                ),
-            )
+            Spacer(Modifier.width((0.55f * EM).dp))
+            PaneSwitch(alarm.enabled, onCheckedChange = onToggle)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                Text(stringResource(R.string.common_edit), style = MonoLabel, color = DriftAccent)
-            }
-            TextButton(onClick = onDelete, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                Text(stringResource(R.string.common_delete_upper), style = MonoLabel, color = DriftDanger)
-            }
+            PaneTextAction(stringResource(R.string.common_edit), p.soft, onEdit)
+            PaneTextAction(stringResource(R.string.common_delete_upper), DriftDanger, onDelete)
         }
     }
 }
@@ -556,93 +587,87 @@ private fun AlarmEditor(
     onSave: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    StepperRow(
-        label = stringResource(R.string.alarm_editor_time),
-        value = fmtMinuteOfDay(draft.startMinute),
-        onMinus = { onChange(draft.copy(startMinute = (draft.startMinute - 5 + 1440) % 1440)) },
-        onPlus = { onChange(draft.copy(startMinute = (draft.startMinute + 5) % 1440)) },
+    val p = ActiveSpaltPalette
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        PaneStepButton("−", stringResource(R.string.common_decrease)) {
+            onChange(draft.copy(startMinute = (draft.startMinute - 5 + 1440) % 1440))
+        }
+        Text(
+            fmtMinuteOfDay(draft.startMinute),
+            modifier = Modifier.weight(1f),
+            fontFamily = DriftSans,
+            fontSize = (2.85f * EM).sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = (-0.03f * EM).sp,
+            color = p.clock,
+            textAlign = TextAlign.Center,
+        )
+        PaneStepButton("+", stringResource(R.string.common_increase)) {
+            onChange(draft.copy(startMinute = (draft.startMinute + 5) % 1440))
+        }
+    }
+    Spacer(Modifier.height((0.7f * EM).dp))
+    Text(
+        stringResource(R.string.alarm_editor_days),
+        fontFamily = DriftMono,
+        fontSize = (0.5f * EM).sp,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = (0.14f * EM * 0.5f).sp,
+        color = p.muted,
     )
+    Spacer(Modifier.height((0.4f * EM).dp))
+    Row(horizontalArrangement = Arrangement.spacedBy((0.26f * EM).dp)) {
+        PaneChip(stringResource(R.string.alarm_days_weekdays), draft.days == AlarmDays.WEEKDAYS, Modifier.weight(1f)) { onChange(draft.copy(days = AlarmDays.WEEKDAYS)) }
+        PaneChip(stringResource(R.string.alarm_days_weekend), draft.days == AlarmDays.WEEKEND, Modifier.weight(1f)) { onChange(draft.copy(days = AlarmDays.WEEKEND)) }
+    }
+    Spacer(Modifier.height((0.26f * EM).dp))
+    Row(horizontalArrangement = Arrangement.spacedBy((0.26f * EM).dp)) {
+        PaneChip(stringResource(R.string.alarm_days_daily), draft.days == AlarmDays.DAILY, Modifier.weight(1f)) { onChange(draft.copy(days = AlarmDays.DAILY)) }
+        PaneChip(stringResource(R.string.alarm_days_once), draft.days == AlarmDays.ONCE, Modifier.weight(1f)) { onChange(draft.copy(days = AlarmDays.ONCE)) }
+    }
+    Spacer(Modifier.height((0.7f * EM).dp))
     val wi = Alarms.WINDOWS.indexOf(draft.windowMinutes).coerceAtLeast(0)
-    StepperRow(
+    PaneRow(
         label = stringResource(R.string.alarm_editor_window),
         value = stringResource(R.string.alarm_editor_window_value, draft.windowMinutes),
-        onMinus = { onChange(draft.copy(windowMinutes = Alarms.WINDOWS[(wi - 1).coerceAtLeast(0)])) },
-        onPlus = { onChange(draft.copy(windowMinutes = Alarms.WINDOWS[(wi + 1).coerceAtMost(Alarms.WINDOWS.lastIndex)])) },
-        minusEnabled = wi > 0,
-        plusEnabled = wi < Alarms.WINDOWS.lastIndex,
+        onClick = { onChange(draft.copy(windowMinutes = Alarms.WINDOWS[(wi + 1) % Alarms.WINDOWS.size])) },
     )
+    Spacer(Modifier.height((0.38f * EM).dp))
     val tones = listOf(
         "alarm" to stringResource(R.string.alarm_tone_alarm),
         "bell" to stringResource(R.string.alarm_tone_bell),
         "chime" to stringResource(R.string.alarm_tone_chime),
     )
     val ti = tones.indexOfFirst { it.first == draft.tone }.coerceAtLeast(0)
-    StepperRow(
+    PaneRow(
         label = stringResource(R.string.alarm_editor_tone),
         value = tones[ti].second,
-        onMinus = { onChange(draft.copy(tone = tones[(ti - 1 + tones.size) % tones.size].first)) },
-        onPlus = { onChange(draft.copy(tone = tones[(ti + 1) % tones.size].first)) },
+        onClick = { onChange(draft.copy(tone = tones[(ti + 1) % tones.size].first)) },
     )
-    Spacer(Modifier.height(10.dp))
-    Text(stringResource(R.string.alarm_editor_days), style = MonoMicro, color = DriftTextMuted)
-    Spacer(Modifier.height(6.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        DayChip(stringResource(R.string.alarm_days_weekdays), draft.days == AlarmDays.WEEKDAYS) { onChange(draft.copy(days = AlarmDays.WEEKDAYS)) }
-        DayChip(stringResource(R.string.alarm_days_weekend), draft.days == AlarmDays.WEEKEND) { onChange(draft.copy(days = AlarmDays.WEEKEND)) }
-    }
-    Spacer(Modifier.height(6.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        DayChip(stringResource(R.string.alarm_days_daily), draft.days == AlarmDays.DAILY) { onChange(draft.copy(days = AlarmDays.DAILY)) }
-        DayChip(stringResource(R.string.alarm_days_once), draft.days == AlarmDays.ONCE) { onChange(draft.copy(days = AlarmDays.ONCE)) }
-    }
-    Spacer(Modifier.height(10.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Spacer(Modifier.height((0.7f * EM).dp))
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.alarm_editor_smart_title), style = MaterialTheme.typography.titleLarge, color = DriftText)
+            Text(
+                stringResource(R.string.alarm_editor_smart_title),
+                fontFamily = DriftSans,
+                fontSize = (0.72f * EM).sp,
+                fontWeight = FontWeight.SemiBold,
+                color = p.sub,
+            )
             Text(
                 stringResource(R.string.alarm_editor_smart_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                color = DriftTextMuted,
+                fontFamily = DriftSans,
+                fontSize = (0.6f * EM).sp,
+                lineHeight = (1.45f * 0.6f * EM).sp,
+                color = p.muted,
             )
         }
-        Switch(
-            checked = draft.smart,
-            onCheckedChange = { onChange(draft.copy(smart = it)) },
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = DriftBg,
-                checkedTrackColor = DriftAccent,
-                uncheckedThumbColor = DriftTextMuted,
-                uncheckedTrackColor = DriftSurface2,
-            ),
-        )
+        PaneSwitch(draft.smart, onCheckedChange = { onChange(draft.copy(smart = it)) })
     }
-    Spacer(Modifier.height(14.dp))
-    DriftPrimaryButton(stringResource(R.string.common_save), onSave)
+    Spacer(Modifier.height((0.9f * EM).dp))
+    PaneButton(stringResource(R.string.common_save), onSave)
     Spacer(Modifier.height(8.dp))
-    DriftSecondaryButton(stringResource(R.string.common_cancel), onCancel)
-}
-
-@Composable
-private fun DayChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    Surface(
-        onClick = onClick,
-        interactionSource = interaction,
-        shape = RoundedCornerShape(50),
-        color = if (selected) DriftAccent else DriftSurface2,
-        border = if (selected) null else BorderStroke(1.dp, if (focused) DriftAccent else DriftAccentDim),
-        modifier = Modifier.heightIn(min = 48.dp).pressScale(interaction),
-    ) {
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
-            Text(
-                label,
-                style = MonoLabel,
-                color = if (selected) DriftBg else DriftText,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
+    PaneButton(stringResource(R.string.common_cancel), onCancel, dot = false, ghost = true)
 }
 
 @Composable

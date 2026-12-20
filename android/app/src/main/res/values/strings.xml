@@ -58,6 +58,8 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_subtitle">Privacy, Health Connect, retention</string>
+    <string name="settings_pane_kicker">More</string>
+    <string name="settings_pane_sub">Sleep, look, data.</string>
     <string name="settings_light">Light</string>
     <string name="settings_light_question">Which colour should your light have?</string>
     <string name="palette_rot">Ember</string>
@@ -121,6 +123,9 @@
     <!-- Trends -->
     <string name="trends_title">Trends</string>
     <string name="trends_subtitle">Your nights at a glance – all local on this device</string>
+    <string name="trends_kicker">Last 7 nights</string>
+    <string name="trends_avg_sleep_unit">Ø sleep</string>
+    <string name="trends_pane_sub">Your average across seven nights. Tap a night for details.</string>
     <string name="trends_load_failed">Trends could not be loaded</string>
     <string name="trends_loading">Loading trends …</string>
     <string name="trends_error_section">Error</string>
@@ -280,12 +285,18 @@
     <!-- Alarm screen -->
     <string name="alarm_title">Alarms</string>
     <string name="alarm_subtitle">Several alarms – smart within the window or honest at the latest time</string>
+    <string name="alarm_pane_next">Next</string>
+    <string name="alarm_pane_sub">%1$d active · smart wake</string>
+    <string name="alarm_pane_sub_paused">%1$d active · %2$d paused · smart wake</string>
+    <string name="alarm_pane_sub_none">All paused. Tap a switch.</string>
+    <string name="alarm_pane_sub_empty">Set up the first one.</string>
+    <string name="alarm_edit_sub">Time, days and tone. Changes apply immediately.</string>
     <string name="alarm_your_alarms">Your alarms</string>
     <string name="alarm_load_failed">Alarms could not be loaded. Please reopen the screen.</string>
     <string name="alarm_loading">Loading alarms …</string>
     <string name="alarm_empty">No alarm yet. Create the first one below.</string>
     <string name="alarm_save_failed">Alarm could not be saved. Please try again.</string>
-    <string name="alarm_new">+ New alarm</string>
+    <string name="alarm_new">New alarm</string>
     <string name="alarm_edit_section">Edit alarm</string>
     <string name="alarm_new_section">New alarm</string>
     <string name="alarm_smart_section">Smart wake</string>

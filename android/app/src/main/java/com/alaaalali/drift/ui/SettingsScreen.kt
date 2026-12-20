@@ -2,8 +2,11 @@ package com.alaaalali.drift.ui
 
 import android.content.Context
 import android.os.PowerManager
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,10 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -37,13 +37,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.annotation.StringRes
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -56,20 +59,17 @@ import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.HomeUiState
 import com.alaaalali.drift.data.WhisperLanguages
 import com.alaaalali.drift.health.HealthReader
-import com.alaaalali.drift.ui.theme.DriftAccent
-import com.alaaalali.drift.ui.theme.DriftAccentDim
-import com.alaaalali.drift.ui.theme.DriftBg
+import com.alaaalali.drift.ui.theme.ActiveSpaltPalette
 import com.alaaalali.drift.ui.theme.DriftDanger
-import com.alaaalali.drift.ui.theme.DriftSurface
-import com.alaaalali.drift.ui.theme.DriftSurface2
-import com.alaaalali.drift.ui.theme.DriftText
-import com.alaaalali.drift.ui.theme.DriftTextMuted
-import com.alaaalali.drift.ui.theme.MonoLabel
-import com.alaaalali.drift.ui.theme.MonoMicro
+import com.alaaalali.drift.ui.theme.DriftMono
+import com.alaaalali.drift.ui.theme.DriftSans
+import com.alaaalali.drift.ui.theme.SpaltPalette
 import com.alaaalali.drift.ui.theme.SpaltPalettes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private const val EM = 16f
 
 private val RETENTION_PRESETS = listOf(7, 14, 30, 90)
 
@@ -178,56 +178,60 @@ fun SettingsScreen(
         }
     }
 
+    val p = ActiveSpaltPalette
+    val rowShape = RoundedCornerShape((0.85f * EM).dp)
+
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(DriftBg),
+        modifier = Modifier.fillMaxSize().paneBackground(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 36.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
             Column {
                 BackRow(onBack = onBack)
                 Spacer(Modifier.height(4.dp))
-                DriftScreenTitle(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle))
+                PaneKicker(stringResource(R.string.settings_pane_kicker))
+                Spacer(Modifier.height((0.08f * EM).dp))
+                Text(
+                    stringResource(R.string.settings_title),
+                    fontFamily = DriftSans,
+                    fontSize = (1.6f * EM).sp,
+                    lineHeight = (1.1f * 1.6f * EM).sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                    letterSpacing = (-0.025f * EM).sp,
+                    color = p.clock,
+                )
+                Spacer(Modifier.height((0.26f * EM).dp))
+                PaneSub(stringResource(R.string.settings_pane_sub))
             }
         }
 
         item {
-            SectionCard(title = stringResource(R.string.settings_light)) {
+            Column {
+                PaneSectionLabel(stringResource(R.string.settings_light))
+                Spacer(Modifier.height(6.dp))
                 Text(
                     stringResource(R.string.settings_light_question),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = DriftText,
+                    fontFamily = DriftSans,
+                    fontSize = (0.74f * EM).sp,
+                    lineHeight = (1.4f * 0.74f * EM).sp,
+                    color = p.clock,
                 )
-                Spacer(Modifier.height(10.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(Modifier.height((0.46f * EM).dp))
+                Column(verticalArrangement = Arrangement.spacedBy((0.34f * EM).dp)) {
                     for (row in SpaltPalettes.chunked(2)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for (p in row) {
-                                val selected = palette == p.id
-                                Surface(
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy((0.34f * EM).dp)) {
+                            for (pal in row) {
+                                PaletteCard(
+                                    pal = pal,
+                                    selected = palette == pal.id,
+                                    modifier = Modifier.weight(1f),
                                     onClick = {
-                                        palette = p.id
-                                        com.alaaalali.drift.ui.theme.ActiveSpaltPalette = p
-                                        scope.launch(Dispatchers.IO) { DriftStore.setPalette(ctx, p.id) }
+                                        palette = pal.id
+                                        ActiveSpaltPalette = pal
+                                        scope.launch(Dispatchers.IO) { DriftStore.setPalette(ctx, pal.id) }
                                     },
-                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                                    color = if (selected) p.rgb.copy(alpha = 0.16f) else DriftSurface2,
-                                    shape = RoundedCornerShape(14.dp),
-                                    border = BorderStroke(1.dp, if (selected) p.rgb else DriftSurface2),
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Box(Modifier.size(14.dp).background(p.rgb, CircleShape))
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(
-                                            stringResource(paletteNameRes(p.id)),
-                                            style = MonoLabel,
-                                            color = if (selected) p.soft else DriftTextMuted,
-                                        )
-                                    }
-                                }
+                                )
                             }
                             if (row.size == 1) Spacer(Modifier.weight(1f))
                         }
@@ -237,162 +241,137 @@ fun SettingsScreen(
         }
 
         item {
-            SectionCard(title = stringResource(R.string.settings_appearance)) {
+            Column {
+                PaneSectionLabel(stringResource(R.string.settings_appearance))
+                Spacer(Modifier.height(6.dp))
                 val setAmbient: (Boolean) -> Unit = { on ->
                     ambientFx = on
                     scope.launch(Dispatchers.IO) { DriftStore.set(ctx, KEY_AMBIENT_FX, if (on) "1" else "0") }
                 }
                 Row(
-                    Modifier.fillMaxWidth().toggleable(value = ambientFx, role = Role.Switch, onValueChange = setAmbient),
+                    Modifier
+                        .fillMaxWidth()
+                        .background(p.paneSurface, rowShape)
+                        .border(1.dp, p.paneLine2, rowShape)
+                        .toggleable(value = ambientFx, role = Role.Switch, onValueChange = setAmbient)
+                        .padding(horizontal = (0.62f * EM).dp, vertical = (0.24f * EM).dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             stringResource(R.string.settings_calm_fx),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = DriftText,
+                            fontFamily = DriftMono,
+                            fontSize = (0.62f * EM).sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                            color = p.sub,
                         )
                         Text(
                             stringResource(R.string.settings_calm_fx_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DriftTextMuted,
+                            fontFamily = DriftSans,
+                            fontSize = (0.58f * EM).sp,
+                            lineHeight = (1.4f * 0.58f * EM).sp,
+                            color = p.muted,
                         )
                     }
-                    Switch(
-                        checked = ambientFx,
-                        onCheckedChange = null,
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = DriftBg,
-                            checkedTrackColor = DriftAccent,
-                            uncheckedThumbColor = DriftTextMuted,
-                            uncheckedTrackColor = DriftSurface2,
-                        ),
-                    )
+                    PaneSwitch(ambientFx)
                 }
             }
         }
 
         item {
-            SectionCard(title = stringResource(R.string.privacy_title)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                    Text(
-                        stringResource(R.string.settings_privacy_line),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = DriftText,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    InfoDot(stringResource(R.string.settings_privacy_info))
+            Column {
+                PaneSectionLabel(stringResource(R.string.privacy_title))
+                Spacer(Modifier.height(6.dp))
+                PaneNote {
+                    Row(verticalAlignment = Alignment.Top) {
+                        PaneNoteText(stringResource(R.string.settings_privacy_line), Modifier.weight(1f))
+                        InfoDot(stringResource(R.string.settings_privacy_info))
+                    }
                 }
             }
         }
 
         item {
-            SectionCard(title = stringResource(R.string.health_connect_name)) {
+            Column {
+                PaneSectionLabel(stringResource(R.string.health_connect_name))
+                Spacer(Modifier.height(6.dp))
                 when {
-                    !hcAvailable -> {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                stringResource(R.string.settings_health_unavailable),
-                                style = MaterialTheme.typography.titleLarge,
-                                color = DriftText,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            InfoDot(stringResource(R.string.settings_health_unavailable_info))
-                        }
+                    !hcAvailable -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.settings_health_unavailable),
+                            fontFamily = DriftSans,
+                            fontSize = (0.7f * EM).sp,
+                            color = p.clock,
+                            modifier = Modifier.weight(1f),
+                        )
+                        InfoDot(stringResource(R.string.settings_health_unavailable_info))
                     }
                     hcGranted -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 stringResource(R.string.settings_health_connected),
-                                style = MaterialTheme.typography.titleLarge,
-                                color = DriftText,
+                                fontFamily = DriftSans,
+                                fontSize = (0.7f * EM).sp,
+                                color = p.clock,
                                 modifier = Modifier.weight(1f),
                             )
-                            Spacer(Modifier.width(8.dp))
                             InfoDot(stringResource(R.string.settings_health_connected_info))
                         }
                         if (hcMissing.isNotEmpty()) {
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                stringResource(R.string.settings_health_missing, hcMissing.joinToString(", ")),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = DriftTextMuted,
-                            )
+                            Spacer(Modifier.height(4.dp))
+                            PaneNoteText(stringResource(R.string.settings_health_missing, hcMissing.joinToString(", ")))
                         }
-                        Spacer(Modifier.height(10.dp))
-                        DriftSecondaryButton(stringResource(R.string.settings_health_change), onRequestHealth)
+                        Spacer(Modifier.height(8.dp))
+                        PaneButton(stringResource(R.string.settings_health_change), onRequestHealth)
                     }
                     else -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 stringResource(R.string.settings_health_not_granted),
-                                style = MaterialTheme.typography.titleLarge,
-                                color = DriftText,
+                                fontFamily = DriftSans,
+                                fontSize = (0.7f * EM).sp,
+                                color = p.clock,
                                 modifier = Modifier.weight(1f),
                             )
-                            Spacer(Modifier.width(8.dp))
                             InfoDot(stringResource(R.string.settings_health_not_granted_info))
                         }
-                        Spacer(Modifier.height(10.dp))
-                        DriftSecondaryButton(stringResource(R.string.settings_health_connect), onRequestHealth)
+                        Spacer(Modifier.height(8.dp))
+                        PaneButton(stringResource(R.string.settings_health_connect), onRequestHealth)
                     }
                 }
             }
         }
 
         item {
-            SectionCard(title = stringResource(R.string.settings_retention)) {
+            Column {
+                PaneSectionLabel(stringResource(R.string.settings_retention))
+                Spacer(Modifier.height(6.dp))
                 Text(
                     stringResource(R.string.settings_retention_auto_delete),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = DriftText,
+                    fontFamily = DriftSans,
+                    fontSize = (0.7f * EM).sp,
+                    color = p.sub,
                 )
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy((0.26f * EM).dp)) {
                     for (d in RETENTION_PRESETS) {
-                        val selected = retention == d
-                        Surface(
-                            onClick = { chooseRetention(d) },
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                            color = if (selected) DriftAccent.copy(alpha = 0.16f) else DriftSurface2,
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, if (selected) DriftAccent else DriftAccent.copy(alpha = 0.24f)),
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                            ) {
-                                Text(
-                                    "$d",
-                                    style = MonoLabel,
-                                    color = if (selected) DriftText else DriftTextMuted,
-                                    textAlign = TextAlign.Center,
-                                )
-                                Text(
-                                    stringResource(R.string.settings_retention_days_unit),
-                                    style = MonoMicro,
-                                    color = if (selected) DriftAccent else DriftTextMuted,
-                                    textAlign = TextAlign.Center,
-                                )
-                            }
-                        }
+                        PaneChip("$d", retention == d, Modifier.weight(1f)) { chooseRetention(d) }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     Text(
                         stringResource(R.string.settings_retention_older, retention),
-                        style = MonoMicro,
-                        color = DriftTextMuted,
+                        fontFamily = DriftMono,
+                        fontSize = (0.5f * EM).sp,
+                        lineHeight = (1.4f * 0.5f * EM).sp,
+                        color = p.muted,
                         modifier = Modifier.weight(1f),
                     )
                     InfoDot(stringResource(R.string.settings_retention_older_info, retention))
                 }
-                Spacer(Modifier.height(10.dp))
-                DriftSecondaryButton(
+                Spacer(Modifier.height(8.dp))
+                PaneButton(
                     text = if (cleanupBusy) stringResource(R.string.settings_cleanup_busy) else stringResource(R.string.settings_cleanup_now),
                     onClick = {
                         cleanupBusy = true
@@ -410,146 +389,126 @@ fun SettingsScreen(
                     enabled = !cleanupBusy && !recording,
                 )
                 if (recording) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(6.dp))
                     Text(
                         stringResource(R.string.settings_cleanup_not_recording),
-                        style = MonoMicro,
-                        color = DriftTextMuted,
+                        fontFamily = DriftMono,
+                        fontSize = (0.5f * EM).sp,
+                        color = p.muted,
                     )
                 }
                 if (cleanupMsg != null) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(cleanupMsg.orEmpty(), style = MonoMicro, color = DriftTextMuted)
+                    Spacer(Modifier.height(6.dp))
+                    Text(cleanupMsg.orEmpty(), fontFamily = DriftMono, fontSize = (0.5f * EM).sp, color = p.muted)
                 }
             }
         }
 
         item {
-            SectionCard(title = stringResource(R.string.settings_language_model)) {
+            Column {
+                PaneSectionLabel(stringResource(R.string.settings_language_model))
+                Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Dot(if (modelReady) DriftAccent else DriftDanger, size = 10)
+                    Dot(if (modelReady) p.rgb else DriftDanger, size = 8)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         if (modelReady) stringResource(R.string.settings_model_ready) else stringResource(R.string.settings_model_missing),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = DriftText,
+                        fontFamily = DriftSans,
+                        fontSize = (0.7f * EM).sp,
+                        color = p.clock,
                         modifier = Modifier.weight(1f),
                     )
                     InfoDot(stringResource(R.string.settings_model_info))
                 }
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    stringResource(R.string.settings_transcription_language),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = DriftText,
-                )
-                Text(
-                    stringResource(R.string.settings_transcription_language_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = DriftTextMuted,
-                )
-                Spacer(Modifier.height(8.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Spacer(Modifier.height(10.dp))
+                PaneSectionLabel(stringResource(R.string.settings_transcription_language))
+                Spacer(Modifier.height(4.dp))
+                PaneNoteText(stringResource(R.string.settings_transcription_language_desc))
+                Spacer(Modifier.height(6.dp))
+                Column(verticalArrangement = Arrangement.spacedBy((0.24f * EM).dp)) {
                     for (l in WhisperLanguages.all) {
                         val selected = whisperLang == l.code
-                        Surface(
+                        PaneRow(
+                            label = stringResource(l.nameRes),
+                            value = if (l.code.isEmpty()) "AUTO" else l.code.uppercase(),
+                            valueColor = if (selected) p.clock else p.muted,
+                            highlight = selected,
+                            arrow = false,
                             onClick = { chooseWhisperLang(l.code) },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            color = if (selected) DriftAccent.copy(alpha = 0.16f) else DriftSurface2,
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, if (selected) DriftAccent else DriftAccent.copy(alpha = 0.24f)),
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    stringResource(l.nameRes),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = if (selected) DriftText else DriftTextMuted,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Text(
-                                    if (l.code.isEmpty()) "AUTO" else l.code.uppercase(),
-                                    style = MonoMicro,
-                                    color = if (selected) DriftAccent else DriftTextMuted,
-                                )
-                            }
-                        }
+                        )
                     }
                 }
                 if (langSaveFailed) {
                     Spacer(Modifier.height(6.dp))
-                    Text(stringResource(R.string.settings_language_save_failed), style = MonoMicro, color = DriftDanger)
+                    Text(stringResource(R.string.settings_language_save_failed), fontFamily = DriftMono, fontSize = (0.5f * EM).sp, color = DriftDanger)
                 }
             }
         }
 
         if (!batteryOk) {
             item {
-                SectionCard(title = stringResource(R.string.settings_battery)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                        Text(
-                            stringResource(R.string.settings_battery_recommend),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DriftTextMuted,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        InfoDot(stringResource(R.string.settings_battery_info))
+                Column {
+                    PaneSectionLabel(stringResource(R.string.settings_battery))
+                    Spacer(Modifier.height(6.dp))
+                    PaneNote {
+                        Row(verticalAlignment = Alignment.Top) {
+                            PaneNoteText(stringResource(R.string.settings_battery_recommend), Modifier.weight(1f))
+                            InfoDot(stringResource(R.string.settings_battery_info))
+                        }
                     }
                 }
             }
         }
 
         item {
-            SectionCard(title = stringResource(R.string.settings_delete_all)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                    Text(
-                        stringResource(R.string.settings_delete_all_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DriftTextMuted,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    InfoDot(stringResource(R.string.settings_delete_all_info))
+            Column {
+                PaneSectionLabel(stringResource(R.string.settings_delete_all))
+                Spacer(Modifier.height(6.dp))
+                PaneNote {
+                    Row(verticalAlignment = Alignment.Top) {
+                        PaneNoteText(stringResource(R.string.settings_delete_all_desc), Modifier.weight(1f))
+                        InfoDot(stringResource(R.string.settings_delete_all_info))
+                    }
                 }
-                Spacer(Modifier.height(10.dp))
-                DriftSecondaryButton(
+                Spacer(Modifier.height(8.dp))
+                PaneButton(
                     text = stringResource(R.string.settings_delete_all),
                     onClick = { showDeleteAll = true },
                     danger = true,
                     enabled = !deleteAllBusy && !recording,
                 )
                 if (recording) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(6.dp))
                     Text(
                         stringResource(R.string.settings_delete_not_recording),
-                        style = MonoMicro,
-                        color = DriftTextMuted,
+                        fontFamily = DriftMono,
+                        fontSize = (0.5f * EM).sp,
+                        color = p.muted,
                     )
                 }
                 if (deleteError != null) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(deleteError.orEmpty(), style = MonoMicro, color = DriftDanger)
+                    Spacer(Modifier.height(6.dp))
+                    Text(deleteError.orEmpty(), fontFamily = DriftMono, fontSize = (0.5f * EM).sp, color = DriftDanger)
                 }
             }
         }
 
         item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = DriftSurface,
-                shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, DriftAccent.copy(alpha = 0.24f)),
-            ) {
-                Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), style = MonoLabel, color = DriftAccentDim)
+            PaneNote {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+                        fontFamily = DriftMono,
+                        fontSize = (0.58f * EM).sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                        color = p.sub,
+                    )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         stringResource(R.string.settings_tagline),
-                        style = MonoMicro,
-                        color = DriftTextMuted,
+                        fontFamily = DriftMono,
+                        fontSize = (0.5f * EM).sp,
+                        color = p.muted,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -586,5 +545,65 @@ fun SettingsScreen(
             },
             onDismiss = { showDeleteAll = false },
         )
+    }
+}
+
+/** .pal aus dem Spaltglut-Picker: Farbstrich, Mono-Name, Häkchen-Punkt bei Auswahl. */
+@Composable
+private fun PaletteCard(
+    pal: SpaltPalette,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val p = ActiveSpaltPalette
+    val shape = RoundedCornerShape((0.82f * EM).dp)
+    val interaction = remember { MutableInteractionSource() }
+    Surface(
+        onClick = onClick,
+        interactionSource = interaction,
+        modifier = modifier.pressScale(interaction),
+        shape = shape,
+        color = if (selected) pal.rgb.copy(alpha = 0.1f) else p.paneSurface,
+        border = BorderStroke(1.dp, if (selected) pal.rgb else p.paneLine2),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 44.dp)
+                .padding(horizontal = (0.6f * EM).dp, vertical = (0.34f * EM).dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .width((0.32f * EM).dp)
+                    .height((1.55f * EM).dp)
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            0.18f to pal.rgb,
+                            0.5f to pal.hot,
+                            0.82f to pal.rgb,
+                            1f to Color.Transparent,
+                        ),
+                        RoundedCornerShape(percent = 50),
+                    )
+            )
+            Spacer(Modifier.width((0.5f * EM).dp))
+            Text(
+                stringResource(paletteNameRes(pal.id)).uppercase(),
+                fontFamily = DriftMono,
+                fontSize = (0.58f * EM).sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                letterSpacing = (0.08f * EM * 0.58f).sp,
+                color = if (selected) pal.soft else p.sub,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (selected) {
+                Box(Modifier.size((0.34f * EM).dp).background(pal.rgb, CircleShape))
+            }
+        }
     }
 }

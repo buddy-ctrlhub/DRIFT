@@ -55,6 +55,8 @@
     <!-- Einstellungen -->
     <string name="settings_title">Einstellungen</string>
     <string name="settings_subtitle">Privatsphäre, Health Connect, Aufbewahrung</string>
+    <string name="settings_pane_kicker">Mehr</string>
+    <string name="settings_pane_sub">Schlaf, Darstellung, Daten.</string>
     <string name="settings_light">Licht</string>
     <string name="settings_light_question">Welche Farbe soll dein Licht haben?</string>
     <string name="palette_rot">Rotglut</string>
@@ -118,6 +120,9 @@
     <!-- Trends -->
     <string name="trends_title">Trends</string>
     <string name="trends_subtitle">Deine Nächte im Überblick – alles lokal auf diesem Gerät</string>
+    <string name="trends_kicker">Letzte 7 Nächte</string>
+    <string name="trends_avg_sleep_unit">Ø Schlaf</string>
+    <string name="trends_pane_sub">Dein Schnitt aus sieben Nächten. Tipp eine Nacht für Details.</string>
     <string name="trends_load_failed">Trends konnten nicht geladen werden</string>
     <string name="trends_loading">Trends werden geladen …</string>
     <string name="trends_error_section">Fehler</string>
@@ -277,12 +282,18 @@
     <!-- Wecker-Screen -->
     <string name="alarm_title">Wecker</string>
     <string name="alarm_subtitle">Mehrere Wecker – smart im Weckfenster oder ehrlich zur Spätestens-Zeit</string>
+    <string name="alarm_pane_next">Nächster</string>
+    <string name="alarm_pane_sub">%1$d aktiv · smartes Wecken</string>
+    <string name="alarm_pane_sub_paused">%1$d aktiv · %2$d pausiert · smartes Wecken</string>
+    <string name="alarm_pane_sub_none">Alle pausiert. Tipp einen Schalter an.</string>
+    <string name="alarm_pane_sub_empty">Leg den ersten an.</string>
+    <string name="alarm_edit_sub">Uhr, Tage und Ton. Änderungen gelten sofort.</string>
     <string name="alarm_your_alarms">Deine Wecker</string>
     <string name="alarm_load_failed">Wecker konnten nicht geladen werden. Bitte den Screen neu öffnen.</string>
     <string name="alarm_loading">Wecker werden geladen …</string>
     <string name="alarm_empty">Noch kein Wecker. Lege unten den ersten an.</string>
     <string name="alarm_save_failed">Wecker konnte nicht gespeichert werden. Bitte erneut versuchen.</string>
-    <string name="alarm_new">+ Neuer Wecker</string>
+    <string name="alarm_new">Neuer Wecker</string>
     <string name="alarm_edit_section">Wecker bearbeiten</string>
     <string name="alarm_new_section">Neuer Wecker</string>
     <string name="alarm_smart_section">Smart wecken</string>
