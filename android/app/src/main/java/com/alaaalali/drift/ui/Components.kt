@@ -177,7 +177,7 @@ fun SectionCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = p.paneSurface,
-        shape = RoundedCornerShape((1.9f * 16).dp),
+        shape = RoundedCornerShape((0.85f * 16).dp),
         border = BorderStroke(1.dp, p.paneLine2),
     ) {
         Column(Modifier.padding(18.dp)) {

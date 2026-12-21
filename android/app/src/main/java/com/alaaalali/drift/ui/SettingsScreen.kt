@@ -58,6 +58,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -378,7 +380,8 @@ fun SettingsScreen(
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy((0.26f * EM).dp)) {
                     for (d in RETENTION_PRESETS) {
-                        PaneChip("$d", retention == d, Modifier.weight(1f)) { chooseRetention(d) }
+                        // The bare number is unreadable for TalkBack; announce it with its unit.
+                        PaneChip("$d", retention == d, Modifier.weight(1f).semantics { contentDescription = ctx.getString(R.string.settings_retention_days, d) }) { chooseRetention(d) }
                     }
                 }
                 Spacer(Modifier.height(6.dp))

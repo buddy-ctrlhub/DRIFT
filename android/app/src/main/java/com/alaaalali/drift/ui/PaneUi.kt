@@ -313,10 +313,7 @@ fun PaneRow(
             }
             Text(
                 if (arrow) "$value ›" else value,
-                // The chevron is decoration: TalkBack should hear the value, not "greater than".
-                modifier = Modifier
-                    .widthIn(max = 190.dp)
-                    .then(if (arrow) Modifier.semantics { contentDescription = value } else Modifier),
+                modifier = Modifier.widthIn(max = 190.dp),
                 fontFamily = DriftMono,
                 fontSize = (0.6f * PEM).sp,
                 fontWeight = FontWeight.Bold,
