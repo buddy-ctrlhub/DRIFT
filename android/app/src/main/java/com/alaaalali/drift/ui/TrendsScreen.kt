@@ -40,8 +40,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -297,7 +297,9 @@ private fun PaneBarChart(nights: List<UiNight>, maxMin: Double) {
         Modifier
             .fillMaxWidth()
             .height((8f * EM).dp)
-            .semantics { contentDescription = desc },
+            // One node: the child texts would repeat the same numbers, including the
+            // value labels that are alpha-hidden but still readable by TalkBack.
+            .clearAndSetSemantics { contentDescription = desc },
         horizontalArrangement = Arrangement.spacedBy((0.4f * EM).dp),
     ) {
         nights.indices.forEach { i ->

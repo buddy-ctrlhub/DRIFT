@@ -303,6 +303,7 @@ fun PaneRow(
             if (selected == true) {
                 Text(
                     "✓",
+                    modifier = Modifier.clearAndSetSemantics {},
                     fontFamily = DriftMono,
                     fontSize = (0.6f * PEM).sp,
                     fontWeight = FontWeight.Bold,
@@ -312,7 +313,10 @@ fun PaneRow(
             }
             Text(
                 if (arrow) "$value ›" else value,
-                modifier = Modifier.widthIn(max = 190.dp),
+                // The chevron is decoration: TalkBack should hear the value, not "greater than".
+                modifier = Modifier
+                    .widthIn(max = 190.dp)
+                    .then(if (arrow) Modifier.semantics { contentDescription = value } else Modifier),
                 fontFamily = DriftMono,
                 fontSize = (0.6f * PEM).sp,
                 fontWeight = FontWeight.Bold,
@@ -399,6 +403,7 @@ fun PaneChip(label: String, selected: Boolean, modifier: Modifier = Modifier, on
             if (selected) {
                 Text(
                     "✓",
+                    modifier = Modifier.clearAndSetSemantics {},
                     fontFamily = DriftSans,
                     fontSize = (0.55f * PEM).sp,
                     fontWeight = FontWeight.Bold,
@@ -440,7 +445,7 @@ fun PaneAddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("+", fontFamily = DriftSans, fontSize = (0.96f * PEM).sp, fontWeight = FontWeight.SemiBold, color = p.soft)
+        Text("+", modifier = Modifier.clearAndSetSemantics {}, fontFamily = DriftSans, fontSize = (0.96f * PEM).sp, fontWeight = FontWeight.SemiBold, color = p.soft)
         Spacer(Modifier.width(8.dp))
         Text(
             text.uppercase(),

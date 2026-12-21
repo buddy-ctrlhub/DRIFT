@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -644,14 +645,17 @@ private fun AlarmEditor(
         color = p.muted,
     )
     Spacer(Modifier.height((0.4f * EM).dp))
-    Row(horizontalArrangement = Arrangement.spacedBy((0.26f * EM).dp)) {
-        PaneChip(stringResource(R.string.alarm_days_weekdays), draft.days == AlarmDays.WEEKDAYS, Modifier.weight(1f)) { onChange(draft.copy(days = AlarmDays.WEEKDAYS)) }
-        PaneChip(stringResource(R.string.alarm_days_weekend), draft.days == AlarmDays.WEEKEND, Modifier.weight(1f)) { onChange(draft.copy(days = AlarmDays.WEEKEND)) }
-    }
-    Spacer(Modifier.height((0.26f * EM).dp))
-    Row(horizontalArrangement = Arrangement.spacedBy((0.26f * EM).dp)) {
-        PaneChip(stringResource(R.string.alarm_days_daily), draft.days == AlarmDays.DAILY, Modifier.weight(1f)) { onChange(draft.copy(days = AlarmDays.DAILY)) }
-        PaneChip(stringResource(R.string.alarm_days_once), draft.days == AlarmDays.ONCE, Modifier.weight(1f)) { onChange(draft.copy(days = AlarmDays.ONCE)) }
+    // One radio group across both rows: TalkBack announces "2 of 4", not "1 of 2" twice.
+    Column(Modifier.selectableGroup()) {
+        Row(horizontalArrangement = Arrangement.spacedBy((0.26f * EM).dp)) {
+            PaneChip(stringResource(R.string.alarm_days_weekdays), draft.days == AlarmDays.WEEKDAYS, Modifier.weight(1f)) { onChange(draft.copy(days = AlarmDays.WEEKDAYS)) }
+            PaneChip(stringResource(R.string.alarm_days_weekend), draft.days == AlarmDays.WEEKEND, Modifier.weight(1f)) { onChange(draft.copy(days = AlarmDays.WEEKEND)) }
+        }
+        Spacer(Modifier.height((0.26f * EM).dp))
+        Row(horizontalArrangement = Arrangement.spacedBy((0.26f * EM).dp)) {
+            PaneChip(stringResource(R.string.alarm_days_daily), draft.days == AlarmDays.DAILY, Modifier.weight(1f)) { onChange(draft.copy(days = AlarmDays.DAILY)) }
+            PaneChip(stringResource(R.string.alarm_days_once), draft.days == AlarmDays.ONCE, Modifier.weight(1f)) { onChange(draft.copy(days = AlarmDays.ONCE)) }
+        }
     }
     Spacer(Modifier.height((0.7f * EM).dp))
     val wi = Alarms.WINDOWS.indexOf(draft.windowMinutes).coerceAtLeast(0)
