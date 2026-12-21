@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,6 +56,7 @@ import com.alaaalali.drift.data.UiNight
 import com.alaaalali.drift.ui.theme.ActiveSpaltPalette
 import com.alaaalali.drift.ui.theme.DriftMono
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 private const val EM = 16f
 
@@ -86,6 +88,15 @@ fun TrendsScreen(
     val avgSnoreMin = if (complete.isEmpty()) 0.0 else complete.sumOf { it.snoreMs } / 60_000.0 / complete.size
     val chart = chartNights(list)
     val p = ActiveSpaltPalette
+    // A live night's duration must tick while the list is open, like in the report.
+    val live = list.any { it.status == "recording" }
+    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(live) {
+        while (live) {
+            nowMs = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().paneBackground(),
@@ -196,19 +207,19 @@ fun TrendsScreen(
             }
 
             items(list, key = { it.id }) { night ->
-                NightRow(night = night, onClick = { onOpenNight(night.id) })
+                NightRow(night = night, nowMs = nowMs, onClick = { onOpenNight(night.id) })
             }
         }
     }
 }
 
 @Composable
-private fun NightRow(night: UiNight, onClick: () -> Unit) {
+private fun NightRow(night: UiNight, nowMs: Long, onClick: () -> Unit) {
     val ctx = LocalContext.current
     val p = ActiveSpaltPalette
     val complete = night.status == "done"
     // A live night has no end yet: show now instead of a fake 01:00.
-    val endMs = if (night.endedAtMs > 0) night.endedAtMs else System.currentTimeMillis()
+    val endMs = if (night.endedAtMs > 0) night.endedAtMs else nowMs
     val dur = (endMs - night.startedAtMs).coerceAtLeast(0L)
     val shape = RoundedCornerShape((1f * EM).dp)
     Surface(
