@@ -162,13 +162,13 @@ h1 {
   text-wrap: balance;
 }
 h1.small {
-  font-size: clamp(2.3rem, 5.6vw, 3.7rem); line-height: 1.02; letter-spacing: -.035em;
+  font-size: min(clamp(2.3rem, 5.6vw, 3.7rem), 12vw); line-height: 1.02; letter-spacing: -.035em;
   margin-bottom: .3em;
 }
 
 .lead {
   font-size: clamp(1rem, 1.35vw, 1.12rem); line-height: 1.65; color: var(--sub);
-  max-width: 34em; margin-top: 1.1em; text-wrap: pretty;
+  max-width: 34em; margin-top: 1.1em; text-wrap: pretty; overflow-wrap: anywhere;
 }
 
 h2 {
@@ -214,7 +214,7 @@ li::before {
 @media (min-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1.3fr) minmax(15em, .7fr); gap: clamp(2em, 6vw, 5em); align-items: end; }
 }
-.hero-copy { min-width: 0; }
+.hero > *, .intro > * { min-width: 0; }
 .hero .lead { margin-bottom: 2em; }
 .actions {
   display: flex; align-items: center; gap: .9em 1.4em; flex-wrap: wrap;
@@ -224,7 +224,7 @@ li::before {
 .cta {
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: .7em;
-  min-height: 3.5em; padding: 0 1.2em;
+  min-height: 3.5em; min-width: 0; padding: 0 1.2em; overflow-wrap: anywhere;
   border-radius: 999px; border: 1px solid rgba(var(--rgb), .5); background: rgba(var(--rgb), .08);
   color: var(--hot); font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: .8rem;
   letter-spacing: .12em; text-transform: uppercase; text-decoration: none;
