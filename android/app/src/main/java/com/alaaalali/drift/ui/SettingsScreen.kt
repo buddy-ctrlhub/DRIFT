@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -240,7 +241,7 @@ fun SettingsScreen(
                     color = p.clock,
                 )
                 Spacer(Modifier.height((0.46f * EM).dp))
-                Column(verticalArrangement = Arrangement.spacedBy((0.34f * EM).dp)) {
+                Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy((0.34f * EM).dp)) {
                     for (row in SpaltPalettes.chunked(2)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy((0.34f * EM).dp)) {
                             for (pal in row) {
@@ -544,6 +545,7 @@ fun SettingsScreen(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             if (supportOn) "›" else stringResource(R.string.settings_support_soon),
+                            modifier = if (supportOn) Modifier.clearAndSetSemantics {} else Modifier,
                             fontFamily = DriftMono,
                             fontSize = (0.55f * EM).sp,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
@@ -628,7 +630,7 @@ fun SettingsScreen(
                     visibleState = visible,
                     enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = 0.96f),
                 ) {
-                    LazyColumn(Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.7f).dp)) {
+                    LazyColumn(Modifier.selectableGroup().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.7f).dp)) {
                         items(WhisperLanguages.all) { l ->
                             val selected = whisperLang == l.code
                             Row(
@@ -656,6 +658,7 @@ fun SettingsScreen(
                                 if (selected) {
                                     Text(
                                         "✓",
+                                        modifier = Modifier.clearAndSetSemantics {},
                                         fontFamily = DriftSans,
                                         fontSize = 14.sp,
                                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
@@ -754,6 +757,7 @@ private fun PaletteCard(
             if (selected) {
                 Text(
                     "✓",
+                    modifier = Modifier.clearAndSetSemantics {},
                     fontFamily = DriftMono,
                     fontSize = (0.72f * EM).sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
