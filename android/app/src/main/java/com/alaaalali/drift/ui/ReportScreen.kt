@@ -155,7 +155,6 @@ fun ReportScreen(
         selectedId = ev.id
         if (ev.clipPath.isNotEmpty()) {
             player.toggle(ev.clipPath) { playingId = it }
-            playingId = player.currentPath
         }
         val idx = events.indexOfFirst { it.id == ev.id }
         if (idx >= 0) scope.launch { listState.animateScrollToItem(EVENT_SLOT_OFFSET + idx) }
