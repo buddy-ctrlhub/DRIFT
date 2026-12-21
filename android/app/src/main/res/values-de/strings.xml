@@ -32,30 +32,24 @@
     <string name="nav_more">MEHR</string>
 
     <!-- Aufnahme-Leiste / Benachrichtigung -->
-    <string name="sleep_button">Schlafen</string>
     <string name="stop_button">Stopp</string>
-    <string name="recording_title">Aufnahme läuft lokal</string>
     <string name="recording_hint">DRIFT hört nur auf diesem Gerät zu. Keine Cloud.</string>
     <string name="notif_channel_name">Schlafaufnahme</string>
     <string name="notif_channel_desc">Zeigt an, dass DRIFT lokal aufnimmt</string>
     <string name="notif_recording">DRIFT nimmt lokal auf</string>
     <string name="notif_action_stop">Stopp</string>
     <string name="service_storage_full">Speicher voll – neue Ereignisse werden ohne Clip gespeichert. Bitte Platz schaffen.</string>
-    <string name="permission_mic_rationale">DRIFT braucht das Mikrofon, um Schnarchen und Sprechen in der Nacht lokal zu erkennen. Audio bleibt nur auf deinem Gerät.</string>
-    <string name="permission_notif_rationale">Die Benachrichtigung zeigt dir an, solange die Aufnahme läuft.</string>
 
     <!-- Nacht vorbereiten -->
     <string name="sleep_setup_title">Nacht vorbereiten</string>
     <string name="sleep_setup_place">Handy flach hinlegen.</string>
     <string name="sleep_setup_place_info">Leg das Handy flach auf den Tisch oder die Nachttischkante. Am besten an das Ladekabel hängen.</string>
-    <string name="sleep_setup_phone">HANDY</string>
     <string name="sleep_setup_start">Aufnahme starten</string>
     <string name="sleep_setup_starts_hint">Die Aufnahme beginnt erst mit „Aufnahme starten“.</string>
     <string name="sleep_setup_mic_denied">Ohne Mikrofon keine Aufnahme – erlaube es in den Android-Einstellungen.</string>
 
     <!-- Einstellungen -->
     <string name="settings_title">Einstellungen</string>
-    <string name="settings_subtitle">Privatsphäre, Health Connect, Aufbewahrung</string>
     <string name="settings_pane_kicker">Mehr</string>
     <string name="settings_pane_sub">Schlaf, Darstellung, Daten.</string>
     <string name="settings_light">Licht</string>
@@ -70,7 +64,6 @@
     <string name="settings_calm_fx">Ruhige Effekte</string>
     <string name="settings_calm_fx_desc">Weniger Bewegung auf der Startseite: Rahmen, Licht und Welle stehen still.</string>
     <string name="privacy_title">Privatsphäre</string>
-    <string name="privacy_body">Alles bleibt auf diesem Gerät. Kein Konto, keine Cloud, kein Upload.</string>
     <string name="settings_privacy_line">Alles bleibt auf diesem Gerät.</string>
     <string name="settings_privacy_info">Alles bleibt auf diesem Gerät. Kein Konto, keine Cloud, kein Upload – weder von Audio noch von Gesundheitsdaten.\n\nDRIFT nimmt nur während „Schlafen“ auf – und speichert kurze Event-Clips statt Rohaufnahmen. Geteilt wird nur, wenn du es antippst.</string>
     <string name="settings_health_unavailable">Nicht verfügbar auf diesem Gerät</string>
@@ -84,23 +77,31 @@
     <string name="settings_health_connect">Health Connect verbinden</string>
     <string name="settings_retention">Aufbewahrung</string>
     <string name="settings_retention_auto_delete">Aufnahmen automatisch löschen nach</string>
-    <string name="settings_retention_days_unit">TAGE</string>
-    <string name="settings_retention_older">Nächte älter als %1$d Tage werden gelöscht.</string>
-    <string name="settings_retention_older_info">Nächte, die älter als %1$d Tage sind, werden beim App-Start und auf Knopfdruck mit Clips, Transkripten und Notizen gelöscht.</string>
+    <plurals name="settings_retention_older">
+        <item quantity="one">Nächte älter als %1$d Tag werden gelöscht.</item>
+        <item quantity="other">Nächte älter als %1$d Tage werden gelöscht.</item>
+    </plurals>
+    <plurals name="settings_retention_older_info">
+        <item quantity="one">Nächte, die älter als %1$d Tag sind, werden beim App-Start und auf Knopfdruck mit Clips, Transkripten und Notizen gelöscht.</item>
+        <item quantity="other">Nächte, die älter als %1$d Tage sind, werden beim App-Start und auf Knopfdruck mit Clips, Transkripten und Notizen gelöscht.</item>
+    </plurals>
     <string name="settings_cleanup_busy">Räumt auf …</string>
     <string name="settings_cleanup_now">Jetzt aufräumen</string>
     <plurals name="settings_retention_deleted">
         <item quantity="one">%d ältere Nacht gelöscht.</item>
         <item quantity="other">%d ältere Nächte gelöscht.</item>
     </plurals>
-    <string name="settings_cleanup_nothing">Nichts zu löschen – alle Nächte sind innerhalb von %1$d Tagen.</string>
+    <plurals name="settings_cleanup_nothing">
+        <item quantity="one">Nichts zu löschen – alle Nächte sind innerhalb von %1$d Tag.</item>
+        <item quantity="other">Nichts zu löschen – alle Nächte sind innerhalb von %1$d Tagen.</item>
+    </plurals>
     <string name="settings_cleanup_failed">Aufräumen fehlgeschlagen: %1$s</string>
     <string name="settings_cleanup_not_recording">Während einer Aufnahme nicht möglich – das Aufräumen hält die Aufnahme an.</string>
     <string name="settings_retention_save_failed">Aufbewahrung konnte nicht gespeichert werden.</string>
     <string name="settings_language_model">Sprachmodell</string>
     <string name="settings_model_ready">Modell bereit · Transkription lokal</string>
     <string name="settings_model_missing">Modell fehlt · Transkription nicht verfügbar</string>
-    <string name="settings_model_info">Whisper base (q5_1, ca. 60 MB), Deutsch zuerst, nur auf Sprach-Clips. Unsichere Transkripte heißen „unklar“.</string>
+    <string name="settings_model_info">Whisper small (q5_1, ca. 190 MB), Deutsch zuerst, nur auf Sprach-Clips. Unsichere Transkripte heißen „unklar“.</string>
     <string name="settings_transcription_language">Transkriptions-Sprache</string>
     <string name="settings_language_save_failed">Sprache konnte nicht gespeichert werden.</string>
     <string name="settings_battery">Akku-Optimierung</string>
@@ -122,8 +123,6 @@
     <string name="settings_support_soon">Demnächst</string>
 
     <!-- Trends -->
-    <string name="trends_title">Trends</string>
-    <string name="trends_subtitle">Deine Nächte im Überblick – alles lokal auf diesem Gerät</string>
     <string name="trends_kicker">Letzte 7 Nächte</string>
     <string name="trends_avg_sleep_unit">Ø Schlaf</string>
     <string name="trends_pane_sub">Dein Schnitt aus sieben Nächten. Tipp eine Nacht für Details.</string>
@@ -133,22 +132,18 @@
     <string name="trends_empty_section">Noch keine Daten</string>
     <string name="trends_empty_hint">Sobald du eine Nacht aufnimmst, erscheint sie hier mit Dauer, Schnarchzeit und Ereignissen.</string>
     <string name="trends_to_home">Zur Startseite</string>
-    <string name="trends_avg_section">Durchschnitt pro Nacht</string>
     <string name="trends_nights">Nächte</string>
-    <string name="trends_incomplete">%1$d unvollständig</string>
-    <string name="trends_recorded">aufgenommen</string>
     <string name="trends_avg_duration">Ø Dauer</string>
     <string name="trends_avg_snore">Ø Schnarchen</string>
     <string name="trends_avg_snore_value">%1$s Min</string>
-    <string name="trends_total">Gesamt: %1$d Schnarch-Episoden · %2$d Sprach-Episoden · Nächte mit Transkript: %3$d</string>
-    <string name="trends_chart_section">Schnarch-Episoden pro Nacht (Minuten)</string>
+    <string name="trends_total">Gesamt · Schnarch-Episoden: %1$d · Sprach-Episoden: %2$d · Nächte mit Transkript: %3$d</string>
     <string name="trends_chart_empty">Noch keine abgeschlossene Nacht – sobald eine Aufnahme endet, erscheint hier das Diagramm.</string>
     <string name="trends_chart_none">Keine Schnarchzeit in den letzten Nächten erkannt.</string>
     <string name="trends_chart_max">Höchster Wert: %1$s Min · Nächte im Chart: %2$d</string>
     <string name="trends_nights_header">NÄCHTE</string>
-    <string name="trends_night_meta">%1$s · %2$d Schnarch-Episoden · %3$s · Schnarchzeit %4$d Min · %5$d Sprach-Episoden</string>
-    <string name="trends_night_recording">Aufnahme läuft · %1$d Schnarch-Episoden · %2$d Sprach-Episoden</string>
-    <string name="trends_night_incomplete">Aufnahme nicht abgeschlossen · %1$d Schnarch-Episoden · %2$d Sprach-Episoden</string>
+    <string name="trends_night_meta">%1$s · Schnarch-Episoden: %2$d · %3$s · Schnarchzeit: %4$d Min · Sprach-Episoden: %5$d</string>
+    <string name="trends_night_recording">Aufnahme läuft · Schnarch-Episoden: %1$d · Sprach-Episoden: %2$d</string>
+    <string name="trends_night_incomplete">Aufnahme nicht abgeschlossen · Schnarch-Episoden: %1$d · Sprach-Episoden: %2$d</string>
     <string name="trends_note">Notiz: %1$s</string>
     <string name="trends_chart_desc">Balkendiagramm Schnarch-Episoden pro Nacht: %1$s</string>
     <string name="trends_chart_desc_item">%1$s: %2$s Minuten</string>
@@ -303,14 +298,12 @@
 
     <!-- Wecker-Screen -->
     <string name="alarm_title">Wecker</string>
-    <string name="alarm_subtitle">Mehrere Wecker – smart im Weckfenster oder zur Spätestens-Zeit</string>
     <string name="alarm_pane_next">Nächster</string>
-    <string name="alarm_pane_sub">%1$d aktiv · smartes Wecken</string>
-    <string name="alarm_pane_sub_paused">%1$d aktiv · %2$d pausiert · smartes Wecken</string>
+    <string name="alarm_pane_sub">Smartes Wecken · aktiv: %1$d</string>
+    <string name="alarm_pane_sub_paused">Smartes Wecken · aktiv: %1$d · pausiert: %2$d</string>
     <string name="alarm_pane_sub_none">Alle pausiert. Tipp einen Schalter an.</string>
     <string name="alarm_pane_sub_empty">Leg den ersten an.</string>
     <string name="alarm_edit_sub">Uhr, Tage und Ton. Änderungen gelten sofort.</string>
-    <string name="alarm_your_alarms">Deine Wecker</string>
     <string name="alarm_load_failed">Wecker konnten nicht geladen werden. Bitte den Screen neu öffnen.</string>
     <string name="alarm_loading">Wecker werden geladen …</string>
     <string name="alarm_empty">Noch kein Wecker. Lege unten den ersten an.</string>
@@ -362,7 +355,6 @@
     <string name="alarm_row_switch">Wecker %1$s</string>
     <string name="alarm_smart">Smart</string>
     <string name="alarm_latest_time">Spätestens-Zeit</string>
-    <string name="alarm_editor_time">Weckzeit</string>
     <string name="alarm_editor_window">Fenster</string>
     <string name="alarm_editor_window_value">%1$d Min</string>
     <string name="alarm_editor_tone">Ton</string>
@@ -379,7 +371,6 @@
     <!-- Klingel-Screen -->
     <string name="alarm_ring_label">WECKER</string>
     <string name="alarm_ring_morning">Guten Morgen</string>
-    <string name="alarm_ring_latest">Spätestens-Zeit: %1$s</string>
     <string name="alarm_ring_wake">ICH BIN WACH</string>
     <string name="alarm_ring_snooze">SCHLUMMERN · 10 MIN</string>
     <string name="alarm_ring_local">Alles bleibt auf diesem Gerät.</string>
@@ -430,6 +421,4 @@
     <string name="format_short_minutes">%1$d Min</string>
 
     <string name="empty_sessions">Noch keine Nacht aufgenommen</string>
-    <string name="last_night">Letzte Nacht</string>
-    <string name="no_data">Keine Daten</string>
 </resources>

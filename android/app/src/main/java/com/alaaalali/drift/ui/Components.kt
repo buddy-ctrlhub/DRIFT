@@ -478,7 +478,7 @@ fun InfoDot(text: String, modifier: Modifier = Modifier) {
 
 /** Small "value / label" column used in 2-column stat rows, like .tr-fact. */
 @Composable
-fun StatTile(label: String, value: String, sub: String? = null, modifier: Modifier = Modifier) {
+fun StatTile(label: String, value: String, modifier: Modifier = Modifier, sub: String? = null) {
     val p = ActiveSpaltPalette
     Column(modifier.heightIn(min = 56.dp), verticalArrangement = Arrangement.Center) {
         Text(

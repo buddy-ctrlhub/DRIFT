@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -466,6 +467,8 @@ fun PaneSwitch(
         tween(200, easing = EaseOut),
         label = "switchKnob",
     )
+    // Lambda offset: the knob position is read during layout, not recomposed.
+    val knobOffset = with(LocalDensity.current) { ((0.19f * PEM).dp + knob).roundToPx() }
     val touch = if (onCheckedChange != null) {
         Modifier
             .size(48.dp)
@@ -485,7 +488,7 @@ fun PaneSwitch(
             Box(
                 Modifier
                     .align(Alignment.CenterStart)
-                    .offset(x = (0.19f * PEM).dp + knob)
+                    .offset { IntOffset(knobOffset, 0) }
                     .size((0.96f * PEM).dp)
                     .background(if (checked) p.ink else p.muted, CircleShape),
             )

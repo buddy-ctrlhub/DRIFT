@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -286,7 +287,7 @@ private fun VoiceWave(palette: SpaltPalette, active: Boolean = false, animate: B
             label = "waveIdle",
         )
     } else {
-        remember { mutableStateOf(0f) }
+        remember { mutableFloatStateOf(0f) }
     }
     val phase = phaseState.value
     val amp = waveAmplitude(calm = !animate, active = active, phase = phase, reducedMotion = motion <= 0f)

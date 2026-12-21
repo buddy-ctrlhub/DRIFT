@@ -35,30 +35,24 @@
     <string name="nav_more">MORE</string>
 
     <!-- Recording bar / notification -->
-    <string name="sleep_button">Sleep</string>
     <string name="stop_button">Stop</string>
-    <string name="recording_title">Recording runs locally</string>
     <string name="recording_hint">DRIFT only listens on this device. No cloud.</string>
     <string name="notif_channel_name">Sleep recording</string>
     <string name="notif_channel_desc">Shows that DRIFT is recording locally</string>
     <string name="notif_recording">DRIFT is recording locally</string>
     <string name="notif_action_stop">Stop</string>
     <string name="service_storage_full">Storage full – new events are saved without a clip. Please free up space.</string>
-    <string name="permission_mic_rationale">DRIFT needs the microphone to detect snoring and speech locally during the night. Audio stays on your device.</string>
-    <string name="permission_notif_rationale">The notification shows you while recording is running.</string>
 
     <!-- Prepare the night -->
     <string name="sleep_setup_title">Prepare the night</string>
     <string name="sleep_setup_place">Lay the phone flat.</string>
     <string name="sleep_setup_place_info">Put the phone flat on the table or the edge of the nightstand. Best plugged into the charger.</string>
-    <string name="sleep_setup_phone">PHONE</string>
     <string name="sleep_setup_start">Start recording</string>
     <string name="sleep_setup_starts_hint">Recording starts only with “Start recording”.</string>
     <string name="sleep_setup_mic_denied">No recording without the microphone – allow it in the Android settings.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_subtitle">Privacy, Health Connect, retention</string>
     <string name="settings_pane_kicker">More</string>
     <string name="settings_pane_sub">Sleep, look, data.</string>
     <string name="settings_light">Light</string>
@@ -73,7 +67,6 @@
     <string name="settings_calm_fx">Calm effects</string>
     <string name="settings_calm_fx_desc">Less motion on the home screen: frame, light and wave stay still.</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_body">Everything stays on this device. No account, no cloud, no upload.</string>
     <string name="settings_privacy_line">Everything stays on this device.</string>
     <string name="settings_privacy_info">Everything stays on this device. No account, no cloud, no upload – neither audio nor health data.\n\nDRIFT only records while you are “Sleeping” – and stores short event clips instead of raw recordings. Data is shared only when you tap it.</string>
     <string name="settings_health_unavailable">Not available on this device</string>
@@ -87,23 +80,31 @@
     <string name="settings_health_connect">Connect Health Connect</string>
     <string name="settings_retention">Retention</string>
     <string name="settings_retention_auto_delete">Delete recordings automatically after</string>
-    <string name="settings_retention_days_unit">DAYS</string>
-    <string name="settings_retention_older">Nights older than %1$d days are deleted.</string>
-    <string name="settings_retention_older_info">Nights older than %1$d days are deleted on app start and on demand, together with their clips, transcripts and notes.</string>
+    <plurals name="settings_retention_older">
+        <item quantity="one">Nights older than %1$d day are deleted.</item>
+        <item quantity="other">Nights older than %1$d days are deleted.</item>
+    </plurals>
+    <plurals name="settings_retention_older_info">
+        <item quantity="one">Nights older than %1$d day are deleted on app start and on demand, together with their clips, transcripts and notes.</item>
+        <item quantity="other">Nights older than %1$d days are deleted on app start and on demand, together with their clips, transcripts and notes.</item>
+    </plurals>
     <string name="settings_cleanup_busy">Cleaning up …</string>
     <string name="settings_cleanup_now">Clean up now</string>
     <plurals name="settings_retention_deleted">
         <item quantity="one">%d older night deleted.</item>
         <item quantity="other">%d older nights deleted.</item>
     </plurals>
-    <string name="settings_cleanup_nothing">Nothing to delete – all nights are within %1$d days.</string>
+    <plurals name="settings_cleanup_nothing">
+        <item quantity="one">Nothing to delete – all nights are within %1$d day.</item>
+        <item quantity="other">Nothing to delete – all nights are within %1$d days.</item>
+    </plurals>
     <string name="settings_cleanup_failed">Cleanup failed: %1$s</string>
     <string name="settings_cleanup_not_recording">Not possible while recording – cleanup stops the recording.</string>
     <string name="settings_retention_save_failed">Retention could not be saved.</string>
     <string name="settings_language_model">Speech model</string>
     <string name="settings_model_ready">Model ready · transcription on device</string>
     <string name="settings_model_missing">Model missing · transcription unavailable</string>
-    <string name="settings_model_info">Whisper base (q5_1, about 60 MB), German first, only on speech clips. Uncertain transcripts are called “unclear”.</string>
+    <string name="settings_model_info">Whisper small (q5_1, about 190 MB), German first, only on speech clips. Uncertain transcripts are called “unclear”.</string>
     <string name="settings_transcription_language">Transcription language</string>
     <string name="settings_language_save_failed">Language could not be saved.</string>
     <string name="settings_battery">Battery optimization</string>
@@ -125,8 +126,6 @@
     <string name="settings_support_soon">Coming soon</string>
 
     <!-- Trends -->
-    <string name="trends_title">Trends</string>
-    <string name="trends_subtitle">Your nights at a glance – all local on this device</string>
     <string name="trends_kicker">Last 7 nights</string>
     <string name="trends_avg_sleep_unit">Ø sleep</string>
     <string name="trends_pane_sub">Your average across seven nights. Tap a night for details.</string>
@@ -136,22 +135,18 @@
     <string name="trends_empty_section">No data yet</string>
     <string name="trends_empty_hint">As soon as you record a night, it appears here with duration, snoring time and events.</string>
     <string name="trends_to_home">Go to home</string>
-    <string name="trends_avg_section">Average per night</string>
     <string name="trends_nights">Nights</string>
-    <string name="trends_incomplete">%1$d incomplete</string>
-    <string name="trends_recorded">recorded</string>
     <string name="trends_avg_duration">Ø duration</string>
     <string name="trends_avg_snore">Ø snoring</string>
     <string name="trends_avg_snore_value">%1$s min</string>
-    <string name="trends_total">Total: %1$d snore episodes · %2$d speech episodes · nights with transcript: %3$d</string>
-    <string name="trends_chart_section">Snore episode span per night (minutes)</string>
+    <string name="trends_total">Total · snore episodes: %1$d · speech episodes: %2$d · nights with transcript: %3$d</string>
     <string name="trends_chart_empty">No finished night yet – the chart appears as soon as a recording ends.</string>
     <string name="trends_chart_none">No snoring time detected in recent nights.</string>
     <string name="trends_chart_max">Highest value: %1$s min · nights in chart: %2$d</string>
     <string name="trends_nights_header">NIGHTS</string>
-    <string name="trends_night_meta">%1$s · %2$d snore episodes · %3$s · %4$d min snoring · %5$d speech episodes</string>
-    <string name="trends_night_recording">Recording · %1$d snore episodes · %2$d speech episodes</string>
-    <string name="trends_night_incomplete">Recording not finished · %1$d snore episodes · %2$d speech episodes</string>
+    <string name="trends_night_meta">%1$s · snore episodes: %2$d · %3$s · snoring: %4$d min · speech episodes: %5$d</string>
+    <string name="trends_night_recording">Recording · snore episodes: %1$d · speech episodes: %2$d</string>
+    <string name="trends_night_incomplete">Recording not finished · snore episodes: %1$d · speech episodes: %2$d</string>
     <string name="trends_note">Note: %1$s</string>
     <string name="trends_chart_desc">Bar chart snore episode span per night: %1$s</string>
     <string name="trends_chart_desc_item">%1$s: %2$s minutes</string>
@@ -306,14 +301,12 @@
 
     <!-- Alarm screen -->
     <string name="alarm_title">Alarms</string>
-    <string name="alarm_subtitle">Several alarms – smart within the window or at the latest time</string>
     <string name="alarm_pane_next">Next</string>
-    <string name="alarm_pane_sub">%1$d active · smart wake</string>
-    <string name="alarm_pane_sub_paused">%1$d active · %2$d paused · smart wake</string>
+    <string name="alarm_pane_sub">Smart wake · active: %1$d</string>
+    <string name="alarm_pane_sub_paused">Smart wake · active: %1$d · paused: %2$d</string>
     <string name="alarm_pane_sub_none">All paused. Tap a switch.</string>
     <string name="alarm_pane_sub_empty">Set up the first one.</string>
     <string name="alarm_edit_sub">Time, days and tone. Changes apply immediately.</string>
-    <string name="alarm_your_alarms">Your alarms</string>
     <string name="alarm_load_failed">Alarms could not be loaded. Please reopen the screen.</string>
     <string name="alarm_loading">Loading alarms …</string>
     <string name="alarm_empty">No alarm yet. Create the first one below.</string>
@@ -365,7 +358,6 @@
     <string name="alarm_row_switch">Alarm %1$s</string>
     <string name="alarm_smart">Smart</string>
     <string name="alarm_latest_time">Latest time</string>
-    <string name="alarm_editor_time">Alarm time</string>
     <string name="alarm_editor_window">Window</string>
     <string name="alarm_editor_window_value">%1$d min</string>
     <string name="alarm_editor_tone">Tone</string>
@@ -382,7 +374,6 @@
     <!-- Ring screen -->
     <string name="alarm_ring_label">ALARM</string>
     <string name="alarm_ring_morning">Good morning</string>
-    <string name="alarm_ring_latest">Latest time: %1$s</string>
     <string name="alarm_ring_wake">I\'M AWAKE</string>
     <string name="alarm_ring_snooze">SNOOZE · 10 MIN</string>
     <string name="alarm_ring_local">Everything stays on this device.</string>
@@ -433,6 +424,4 @@
     <string name="format_short_minutes">%1$d min</string>
 
     <string name="empty_sessions">No night recorded yet</string>
-    <string name="last_night">Last night</string>
-    <string name="no_data">No data</string>
 </resources>

@@ -185,12 +185,7 @@ class AlarmActivity : ComponentActivity() {
                 getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
             }
             val pattern = longArrayOf(0, 800, 800)
-            if (Build.VERSION.SDK_INT >= 26) {
-                vib.vibrate(VibrationEffect.createWaveform(pattern, 0))
-            } else {
-                @Suppress("DEPRECATION")
-                vib.vibrate(pattern, 0)
-            }
+            vib.vibrate(VibrationEffect.createWaveform(pattern, 0))
             vibrator = vib
         } catch (_: Throwable) {
         }

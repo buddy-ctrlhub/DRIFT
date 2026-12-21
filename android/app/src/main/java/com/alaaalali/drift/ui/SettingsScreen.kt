@@ -137,7 +137,7 @@ fun SettingsScreen(
         hcMissing = if (hcAvailable) HealthReader.missingNames(ctx, granted) else emptyList()
     }
 
-    var retention by remember { mutableStateOf(DriftStore.DEFAULT_RETENTION_DAYS) }
+    var retention by remember { mutableIntStateOf(DriftStore.DEFAULT_RETENTION_DAYS) }
     // Empty until a Ko-fi link is stored: the support row then stays disabled.
     var donateUrl by remember { mutableStateOf("") }
     var palette by remember { mutableStateOf("rot") }
@@ -382,14 +382,14 @@ fun SettingsScreen(
                 Spacer(Modifier.height(6.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     Text(
-                        stringResource(R.string.settings_retention_older, retention),
+                        pluralStringResource(R.plurals.settings_retention_older, retention, retention),
                         fontFamily = DriftMono,
                         fontSize = (0.5f * EM).sp,
                         lineHeight = (1.4f * 0.5f * EM).sp,
                         color = p.muted,
                         modifier = Modifier.weight(1f),
                     )
-                    InfoDot(stringResource(R.string.settings_retention_older_info, retention))
+                    InfoDot(pluralStringResource(R.plurals.settings_retention_older_info, retention, retention))
                 }
                 Spacer(Modifier.height(8.dp))
                 PaneButton(
@@ -401,7 +401,7 @@ fun SettingsScreen(
                             repo.enforceRetention(retention)
                                 .onSuccess { deleted ->
                                     cleanupMsg = if (deleted > 0) ctx.resources.getQuantityString(R.plurals.settings_retention_deleted, deleted, deleted)
-                                    else ctx.getString(R.string.settings_cleanup_nothing, retention)
+                                    else ctx.resources.getQuantityString(R.plurals.settings_cleanup_nothing, retention, retention)
                                 }
                                 .onFailure { cleanupMsg = ctx.getString(R.string.settings_cleanup_failed, it.message ?: ctx.getString(R.string.common_unknown_error)) }
                             cleanupBusy = false

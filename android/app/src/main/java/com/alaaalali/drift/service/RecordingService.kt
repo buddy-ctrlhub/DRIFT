@@ -12,7 +12,6 @@ import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
-import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
@@ -181,14 +180,12 @@ class RecordingService : Service() {
     }
 
     private fun ensureChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val mgr = getSystemService(NotificationManager::class.java)
-            val ch = NotificationChannel(CHANNEL_ID, getString(R.string.notif_channel_name), NotificationManager.IMPORTANCE_LOW).apply {
-                description = getString(R.string.notif_channel_desc)
-                setShowBadge(false)
-            }
-            mgr.createNotificationChannel(ch)
+        val mgr = getSystemService(NotificationManager::class.java)
+        val ch = NotificationChannel(CHANNEL_ID, getString(R.string.notif_channel_name), NotificationManager.IMPORTANCE_LOW).apply {
+            description = getString(R.string.notif_channel_desc)
+            setShowBadge(false)
         }
+        mgr.createNotificationChannel(ch)
     }
 
     private fun buildNotification(text: String = getString(R.string.recording_hint)): Notification {
@@ -232,7 +229,7 @@ class RecordingService : Service() {
 
         fun start(context: Context) {
             val i = Intent(context, RecordingService::class.java).setAction(ACTION_START)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(i) else context.startService(i)
+            context.startForegroundService(i)
         }
 
         fun stop(context: Context) {

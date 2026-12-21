@@ -1,6 +1,7 @@
 package com.alaaalali.drift.ui
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
@@ -425,12 +426,14 @@ fun AlarmScreen(
                     PaneButton(
                         stringResource(R.string.alarm_exact_allow),
                         onClick = {
-                            try {
-                                ctx.startActivity(
-                                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}"))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            } catch (_: Throwable) {
+                            if (Build.VERSION.SDK_INT >= 31) {
+                                try {
+                                    ctx.startActivity(
+                                        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}"))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                } catch (_: Throwable) {
+                                }
                             }
                         },
                     )
@@ -453,12 +456,14 @@ fun AlarmScreen(
                     PaneButton(
                         stringResource(R.string.alarm_fullscreen_allow),
                         onClick = {
-                            try {
-                                ctx.startActivity(
-                                    Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}"))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            } catch (_: Throwable) {
+                            if (Build.VERSION.SDK_INT >= 34) {
+                                try {
+                                    ctx.startActivity(
+                                        Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}"))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                } catch (_: Throwable) {
+                                }
                             }
                         },
                     )
@@ -480,15 +485,7 @@ fun AlarmScreen(
                     Spacer(Modifier.height(8.dp))
                     PaneButton(
                         stringResource(R.string.alarm_battery_allow),
-                        onClick = {
-                            try {
-                                ctx.startActivity(
-                                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            } catch (_: Throwable) {
-                            }
-                        },
+                        onClick = { requestIgnoreBatteryOptimizations(ctx) },
                     )
                 }
             }
@@ -716,4 +713,19 @@ private fun daysLabel(days: AlarmDays): String = when (days) {
     AlarmDays.WEEKEND -> stringResource(R.string.alarm_days_weekend)
     AlarmDays.DAILY -> stringResource(R.string.alarm_days_daily)
     AlarmDays.ONCE -> stringResource(R.string.alarm_days_once)
+}
+
+/**
+ * The request dialog is the only reliable path for exact alarms in Doze; DRIFT
+ * is sideloaded, so the Play policy note on this action does not apply.
+ */
+@SuppressLint("BatteryLife")
+private fun requestIgnoreBatteryOptimizations(ctx: Context) {
+    try {
+        ctx.startActivity(
+            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    } catch (_: Throwable) {
+    }
 }
