@@ -365,6 +365,7 @@ li::before {
 
 /* Bewegte Home als GIF: die einzige App-Vorschau */
 .preview-gif { margin: 0; width: 21em; max-width: 100%; }
+.preview-gif picture { display: block; }
 .preview-gif img {
   display: block; width: 100%; height: auto;
   border-radius: 2.4em; border: 1px solid var(--hair-strong);
