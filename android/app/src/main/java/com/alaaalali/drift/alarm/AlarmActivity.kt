@@ -160,21 +160,26 @@ class AlarmActivity : ComponentActivity() {
             )
             p.setDataSource(this, uri)
             p.isLooping = true
-            p.prepare()
             p.setVolume(0.12f, 0.12f)
-            p.start()
-            player = p
-            rampJob = scope.launch {
-                var v = 0.12f
-                while (isActive && v < 1.0f) {
-                    delay(1500)
-                    v = (v + 0.06f).coerceAtMost(1.0f)
-                    try {
-                        p.setVolume(v, v)
-                    } catch (_: Throwable) {
+            // prepareAsync: decoding the ringtone on the main thread can ANR the ringing screen.
+            p.setOnPreparedListener { mp ->
+                // Stopped or replaced while preparing: the callback must not restart it.
+                if (player !== mp) return@setOnPreparedListener
+                mp.start()
+                rampJob = scope.launch {
+                    var v = 0.12f
+                    while (isActive && v < 1.0f) {
+                        delay(1500)
+                        v = (v + 0.06f).coerceAtMost(1.0f)
+                        try {
+                            mp.setVolume(v, v)
+                        } catch (_: Throwable) {
+                        }
                     }
                 }
             }
+            player = p
+            p.prepareAsync()
         } catch (_: Throwable) {
         }
         try {
@@ -200,6 +205,7 @@ class AlarmActivity : ComponentActivity() {
     private fun stopSound() {
         rampJob?.cancel()
         rampJob = null
+        player?.setOnPreparedListener(null)
         try {
             player?.stop()
         } catch (_: Throwable) {

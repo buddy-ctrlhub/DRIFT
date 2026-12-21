@@ -73,7 +73,7 @@ fun SleepSetupScreen(
         PaneFacts(
             listOf(
                 (next?.let { fmtMinuteOfDay(it.latestMinute) } ?: "–") to stringResource(R.string.report_alarm_latest),
-                (next?.let { "${it.windowMinutes} Min" } ?: "–") to stringResource(R.string.alarm_editor_window),
+                (next?.let { stringResource(R.string.alarm_editor_window_value, it.windowMinutes) } ?: "–") to stringResource(R.string.alarm_editor_window),
             )
         )
         Spacer(Modifier.height((1f * EM).dp))
