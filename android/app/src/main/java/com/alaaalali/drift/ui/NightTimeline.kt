@@ -88,8 +88,11 @@ fun NightTimeline(
             .semantics {
                 contentDescription = desc
                 // The markers are touch-only otherwise: expose each event as an action
-                // so TalkBack users get the same shortcut as the list below.
-                customActions = events.map { ev ->
+                // so TalkBack users get the same shortcut as the list below. Compose
+                // throws from 32 custom actions on (the platform reserves that id
+                // space), so a long night is capped; the event list below is the full,
+                // accessible path either way.
+                customActions = events.take(24).map { ev ->
                     CustomAccessibilityAction(
                         context.getString(R.string.timeline_action, context.getString(eventLabelRes(ev.type)), fmtOffset(ev.tStartMs - startMs)),
                     ) {
