@@ -3,7 +3,10 @@
         <!-- Edge-to-edge: the bars are transparent and show the active palette behind them. -->
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <!-- Default palette (Mondblau) background for the window before Compose draws. -->
-        <item name="android:windowBackground">#03050A</item>
+        <!-- Launch window before Compose draws: every palette background is within a few
+             RGB steps of black, and #0B0705 is exactly the launcher icon's background,
+             so the splash icon blends in. Exact per-palette matching would need a store
+             read before the first frame, which the app deliberately keeps off the main thread. -->
+        <item name="android:windowBackground">#0B0705</item>
     </style>
 </resources>

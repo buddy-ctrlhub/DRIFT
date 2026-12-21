@@ -23,7 +23,13 @@ class AudioClipPlayer {
         try {
             val p = MediaPlayer()
             p.setDataSource(path)
-            p.prepare()
+            p.setOnPreparedListener { mp ->
+                // Stopped or replaced while preparing: never start playback from a stale callback.
+                if (player !== mp) return@setOnPreparedListener
+                mp.start()
+                currentPath = path
+                onState(path)
+            }
             p.setOnCompletionListener {
                 stop()
                 onState(null)
@@ -33,10 +39,9 @@ class AudioClipPlayer {
                 onState(null)
                 true
             }
-            p.start()
             player = p
-            currentPath = path
-            onState(path)
+            // Decoding a clip can take longer than a frame: never block the UI thread.
+            p.prepareAsync()
         } catch (_: Throwable) {
             stop()
             onState(null)
@@ -44,6 +49,7 @@ class AudioClipPlayer {
     }
 
     fun stop() {
+        player?.setOnPreparedListener(null)
         try {
             player?.stop()
         } catch (_: Throwable) {
