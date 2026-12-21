@@ -7,42 +7,60 @@ pub struct EventInfo {
     pub clip_path: String,
 }
 
+/// Schema version in SQLite's user_version. Bump it and add an `if version < N` block
+/// when the schema changes; never edit a block that already shipped.
+const SCHEMA_VERSION: i64 = 1;
+
 pub fn open(path: &Path) -> Result<Connection, rusqlite::Error> {
     let conn = Connection::open(path)?;
-    conn.execute_batch(
-        // App and :whisper process share this DB; wait instead of losing a write on busy.
-        "PRAGMA busy_timeout=5000;
-         PRAGMA journal_mode=WAL;
-         CREATE TABLE IF NOT EXISTS session (
-            id TEXT PRIMARY KEY,
-            started_at_ms INTEGER NOT NULL,
-            ended_at_ms INTEGER NOT NULL DEFAULT 0,
-            status TEXT NOT NULL,
-            notes TEXT NOT NULL DEFAULT ''
-         );
-         CREATE TABLE IF NOT EXISTS event (
-            id TEXT PRIMARY KEY,
-            session_id TEXT NOT NULL,
-            type TEXT NOT NULL,
-            t_start_ms INTEGER NOT NULL,
-            t_end_ms INTEGER NOT NULL,
-            confidence REAL NOT NULL DEFAULT 0,
-            intensity REAL NOT NULL DEFAULT 0,
-            clip_path TEXT
-         );
-         CREATE TABLE IF NOT EXISTS transcript (
-            event_id TEXT PRIMARY KEY,
-            text TEXT NOT NULL,
-            lang TEXT NOT NULL,
-            confidence REAL NOT NULL,
-            status TEXT NOT NULL
-         );
-         CREATE TABLE IF NOT EXISTS settings (
-            key TEXT PRIMARY KEY,
-            value TEXT NOT NULL
-         );"
-    )?;
+    // App and :whisper process share this DB; wait instead of losing a write on busy.
+    conn.execute_batch("PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;")?;
+    migrate(&conn)?;
     Ok(conn)
+}
+
+fn migrate(conn: &Connection) -> Result<(), rusqlite::Error> {
+    let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    if version < 1 {
+        // v1 is the original schema. IF NOT EXISTS keeps databases from before the
+        // versioning (user_version 0, tables already there) fully compatible; the
+        // transaction means a crash mid-migration retries instead of half-applying.
+        let tx = conn.unchecked_transaction()?;
+        tx.execute_batch(
+            "CREATE TABLE IF NOT EXISTS session (
+                id TEXT PRIMARY KEY,
+                started_at_ms INTEGER NOT NULL,
+                ended_at_ms INTEGER NOT NULL DEFAULT 0,
+                status TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT ''
+             );
+             CREATE TABLE IF NOT EXISTS event (
+                id TEXT PRIMARY KEY,
+                session_id TEXT NOT NULL,
+                type TEXT NOT NULL,
+                t_start_ms INTEGER NOT NULL,
+                t_end_ms INTEGER NOT NULL,
+                confidence REAL NOT NULL DEFAULT 0,
+                intensity REAL NOT NULL DEFAULT 0,
+                clip_path TEXT
+             );
+             CREATE TABLE IF NOT EXISTS transcript (
+                event_id TEXT PRIMARY KEY,
+                text TEXT NOT NULL,
+                lang TEXT NOT NULL,
+                confidence REAL NOT NULL,
+                status TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+             );
+             CREATE INDEX IF NOT EXISTS event_session ON event(session_id);",
+        )?;
+        tx.pragma_update(None, "user_version", 1)?;
+        tx.commit()?;
+    }
+    Ok(())
 }
 
 pub fn insert_session(conn: &Connection, id: &str, started_at_ms: i64) -> Result<(), rusqlite::Error> {
@@ -329,5 +347,34 @@ mod tests {
             let n: i64 = conn.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0)).unwrap();
             assert_eq!(n, 0, "{table} not empty");
         }
+    }
+
+    #[test]
+    fn open_stamps_the_schema_version() {
+        let conn = open(Path::new(":memory:")).unwrap();
+        let v: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
+        assert_eq!(v, SCHEMA_VERSION);
+    }
+
+    #[test]
+    fn a_pre_versioning_database_keeps_its_data() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("drift.db");
+        {
+            // Written before user_version existed: tables and data, version 0.
+            let old = Connection::open(&path).unwrap();
+            old.execute_batch(
+                "CREATE TABLE session (id TEXT PRIMARY KEY, started_at_ms INTEGER NOT NULL,
+                    ended_at_ms INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '');
+                 INSERT INTO session (id, started_at_ms, status) VALUES ('old', 1, 'done');",
+            ).unwrap();
+            let v: i64 = old.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
+            assert_eq!(v, 0);
+        }
+        let conn = open(&path).unwrap();
+        let v: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
+        assert_eq!(v, SCHEMA_VERSION);
+        let id: String = conn.query_row("SELECT id FROM session", [], |r| r.get(0)).unwrap();
+        assert_eq!(id, "old", "an upgrade must never drop the stored nights");
     }
 }
