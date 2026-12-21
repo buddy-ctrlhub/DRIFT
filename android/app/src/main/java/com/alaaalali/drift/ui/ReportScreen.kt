@@ -582,6 +582,7 @@ private fun EventCard(
 ) {
     val color = eventTypeColor(ev.type)
     val p = ActiveSpaltPalette
+    val ctx = LocalContext.current
     val expandState = stringResource(if (expanded) R.string.common_expanded else R.string.common_collapsed)
     val chevron by animateFloatAsState(if (expanded) 180f else 0f, tween(200), label = "evChevron")
     Surface(
@@ -613,7 +614,7 @@ private fun EventCard(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                stringResource(R.string.event_meta, fmtSeconds(ev.tEndMs - ev.tStartMs), fmtPercent(ev.confidence), fmtPercent(ev.intensity)),
+                stringResource(R.string.event_meta, fmtSeconds(ev.tEndMs - ev.tStartMs), fmtPercent(ctx, ev.confidence), fmtPercent(ctx, ev.intensity)),
                 style = MonoMicro,
                 color = DriftTextMuted,
             )
@@ -736,7 +737,7 @@ fun buildReportText(context: Context, night: UiNight, events: List<UiEvent>, hea
                 fmtOffset(ev.tStartMs - night.startedAtMs),
                 context.getString(eventLabelRes(ev.type)),
                 fmtSeconds(ev.tEndMs - ev.tStartMs),
-                fmtPercent(ev.confidence),
+                fmtPercent(context, ev.confidence),
             )
         )
         if (ev.type == "speech") {

@@ -74,6 +74,7 @@ fun fmtOffset(ms: Long): String {
     else String.format(Locale.US, "%02d:%02d", m, sec)
 }
 
-fun fmtPercent(x: Double): String = "${(x.coerceIn(0.0, 1.0) * 100).toInt()} %"
+fun fmtPercent(context: Context, x: Double): String =
+    context.getString(R.string.format_percent, (x.coerceIn(0.0, 1.0) * 100).toInt())
 
 fun fmtSeconds(ms: Long): String = String.format(Locale.getDefault(), "%.1f s", ms.coerceAtLeast(0L) / 1000.0)

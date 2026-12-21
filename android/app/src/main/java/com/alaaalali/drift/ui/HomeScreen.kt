@@ -108,7 +108,8 @@ fun HomeScreen(
     }
     val clockText = "%02d:%02d".format(now.hour, now.minute)
 
-    val batteryPct = remember {
+    // Keyed on the clock tick: a battery that changed while the screen is open must not stay stale.
+    val batteryPct = remember(now) {
         val i = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val lvl = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val sc = i?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100

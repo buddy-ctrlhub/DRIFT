@@ -421,6 +421,8 @@
     <string name="format_duration_under_minute">&lt; 1 min</string>
     <string name="format_short_hours">%1$d h %2$d</string>
     <string name="format_short_minutes">%1$d min</string>
+    <!-- Percent sign placement: English attaches it, German separates it with a space. -->
+    <string name="format_percent">%1$d%%</string>
 
     <string name="empty_sessions">No night recorded yet</string>
 </resources>
