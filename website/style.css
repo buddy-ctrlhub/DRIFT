@@ -1,5 +1,5 @@
 @font-face { font-family: 'Instrument Sans'; src: url('fonts/instrument_sans.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'IBM Plex Mono'; src: url('fonts/ibm_plex_mono.ttf') format('truetype'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('fonts/ibm_plex_mono.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 
 /* Lite – das Material-Theme der App: dunkles Blaugrau, Teal-Akzent. */
 :root {
@@ -54,11 +54,13 @@ a {
   a:hover { color: var(--hot); text-decoration-color: var(--navline); }
 }
 
-:where(a, button, [tabindex]):focus-visible {
+/* tabindex="-1" ist nur Sprungziel (Skip-Link), kein bedienbares Element. */
+:where(a, button, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 2px solid var(--navline);
   outline-offset: 3px;
   border-radius: 2px;
 }
+main:focus-visible { outline: none; }
 
 /* Skip-Link: erst sichtbar, wenn er Fokus hat. */
 .skip {
@@ -102,7 +104,7 @@ a {
   padding: 2.2em var(--pad) 2.6em;
 }
 
-.mono, .eyebrow, h2, .ver, nav.menu, .note, .pcap, .fact span, .plabel, .ptop, .pnav, .pstat span, .swatch span, .step-n {
+.eyebrow, h2, .ver, nav.menu, .note, .pcap, .fact span, .plabel, .ptop, .pnav, .pstat span, .swatch span {
   font-family: 'IBM Plex Mono', monospace;
   text-transform: uppercase;
   letter-spacing: .16em;
@@ -226,14 +228,14 @@ li::before {
   display: inline-flex; align-items: center; justify-content: center; gap: .7em;
   min-height: 3.5em; min-width: 0; padding: 0 1.2em; overflow-wrap: anywhere;
   border-radius: 999px; border: 1px solid rgba(var(--rgb), .5); background: rgba(var(--rgb), .08);
-  color: var(--hot); font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: .8rem;
+  color: var(--hot); font-family: 'IBM Plex Mono', monospace; font-weight: 400; font-size: .8rem;
   letter-spacing: .12em; text-transform: uppercase; text-decoration: none;
   transition: transform var(--speed) var(--ease-out), color var(--speed), border-color var(--speed), background-color var(--speed);
 }
 @media (hover: hover) {
   .cta:hover { color: var(--white); border-color: var(--navline); background: rgba(var(--rgb), .16); transform: translateY(-1px); }
 }
-.cta:active { transform: scale(.98); }
+.cta:active { transform: scale(.96); }
 .cta::before {
   content: ""; width: .5em; height: .5em; border-radius: 50%;
   background: var(--navline);
@@ -311,7 +313,7 @@ li::before {
 }
 .pagelist a b { font-weight: 500; color: var(--white); }
 .pagelist a span {
-  font-family: 'IBM Plex Mono', monospace; font-size: .58rem; letter-spacing: .1em;
+  font-family: 'IBM Plex Mono', monospace; font-size: .75rem; letter-spacing: .1em;
   text-transform: uppercase; color: var(--sub); text-align: end;
 }
 .pagelist a::after {
@@ -321,9 +323,7 @@ li::before {
 @media (hover: hover) {
   .pagelist a:hover { color: var(--navline); }
   .pagelist a:hover::after { transform: translateX(.2em); }
-  [dir="rtl"] .pagelist a:hover::after { transform: translateX(-.2em); }
 }
-[dir="rtl"] .pagelist a::after { content: "←"; }
 
 /* Installationsschritte */
 .steps { display: grid; list-style: none; }
@@ -339,7 +339,7 @@ li::before {
 .steps .num { grid-row: 1 / span 2; font-size: .72rem; color: var(--white); padding-top: .3em; }
 .steps li h3 { grid-column: 2; grid-row: 1; }
 .steps li p { grid-column: 2; grid-row: 2; }
-.steps li b { display: block; color: var(--white); font-weight: 500; margin-bottom: .2em; }
+.steps li h3 { display: block; font-size: 1rem; color: var(--white); font-weight: 500; margin-bottom: .2em; }
 .steps li p { color: var(--sub); font-size: .96em; }
 @media (min-width: 860px) {
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.4em; }
@@ -393,7 +393,7 @@ li::before {
   display: flex; flex-direction: column;
 }
 .phone .pslit {
-  position: absolute; right: .85em; top: 2.6em; bottom: 3.6em; width: .3em; border-radius: .3em;
+  position: absolute; right: .5em; top: 2.6em; bottom: 3.6em; width: .3em; border-radius: .3em;
   background: linear-gradient(180deg, rgba(var(--rgb),0), rgb(var(--rgb)) 16%, var(--hot) 50%, rgb(var(--rgb)) 84%, rgba(var(--rgb),0));
   box-shadow: 0 0 1em .2em rgba(var(--rgb2), .32);
 }
@@ -427,7 +427,7 @@ li::before {
   width: 100%; height: 2.9em; border-radius: 999px;
   border: 1px solid rgba(var(--rgb), .5); background: rgba(var(--rgb), .08);
   color: var(--hot); font-family: 'IBM Plex Mono', monospace;
-  font-size: .58em; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  font-size: .58em; font-weight: 400; letter-spacing: .16em; text-transform: uppercase;
   transition: transform .15s var(--ease-out), background-color .2s;
 }
 .phone .pcta::before {
@@ -448,8 +448,7 @@ li::before {
   margin-top: 1.2em; position: relative;
 }
 .phone .pnav .on { color: var(--navline); border-bottom: .2em solid var(--navline); padding-bottom: .3em; }
-.phone .pcta:focus-visible { background: rgba(var(--rgb), .14); }
-.phone .pcta:active { transform: scale(.97); }
+.phone .pcta:active { transform: scale(.96); }
 
 @media (hover: hover) {
   .phone:hover { transform: rotate(0deg) translateY(-.2em); }
@@ -502,6 +501,7 @@ footer a {
   color: var(--sub);
   text-decoration: underline; text-decoration-color: rgba(var(--rgb), .4);
   text-decoration-thickness: 1px; text-underline-offset: .22em;
+  padding-block: .2em;
 }
 @media (hover: hover) {
   footer a:hover { color: var(--navline); }

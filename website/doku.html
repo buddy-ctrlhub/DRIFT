@@ -78,7 +78,7 @@
     <section class="sect">
       <h2><span class="n">02</span>Funktionen</h2>
       <div class="sect-body">
-        <ul>
+        <ul role="list">
           <li><b>Aufnehmen:</b> Ein Tipp auf „Schlafen“ startet, „Stopp“ beendet. DRIFT speichert keine stundenlangen Rohaufnahmen, sondern kurze Event-Clips.</li>
           <li><b>Erkennen:</b> Jedes Ereignis wird eingeordnet – Schnarchen, Sprechen oder Geräusch – mit Confidence und Lautstärke.</li>
           <li><b>Mehrere Wecker:</b> beliebig viele pro Tag. Jeder mit Zeit, Tagen (Mo–Fr, Sa–So, täglich, einmal), Fenster 10/20/30 Minuten, Ton, An/Aus und Löschen.</li>
@@ -92,7 +92,7 @@
     <section class="sect">
       <h2><span class="n">03</span>Deine Daten</h2>
       <div class="sect-body">
-        <ul>
+        <ul role="list">
           <li>Alles bleibt auf deinem Handy. Kein Konto, keine Cloud, kein Upload.</li>
           <li>Health Connect wird nur gelesen (Schlafphasen, Puls, SpO₂, Atemrate), nie geschrieben.</li>
           <li>Aufbewahrung ist einstellbar – ältere Nächte löschen sich automatisch.</li>
@@ -105,7 +105,7 @@
     <section class="sect">
       <h2><span class="n">04</span>Installieren &amp; Starten</h2>
       <div class="sect-body">
-        <ul>
+        <ul role="list">
           <li>APK über <a href="installieren.html">Installieren</a> holen, „Unbekannte Apps“ erlauben, installieren.</li>
           <li>Beim ersten Start: Mikrofon-Erlaubnis (Pflicht für die Aufnahme) und Benachrichtigungen (für Wecker und Aufnahme-Hinweis).</li>
           <li>Optional: Health Connect verbinden, dann kann der Smart-Wecker Schlafphasen lesen.</li>
@@ -117,7 +117,7 @@
     <section class="sect">
       <h2><span class="n">05</span>Grenzen der Testversion</h2>
       <div class="sect-body">
-        <ul>
+        <ul role="list">
           <li>Sprache-zu-Text läuft lokal in einem eigenen, isolierten Prozess – ein Absturz der Transkription reißt die App samt Aufnahme nicht mit.</li>
           <li>Während einer Aufnahme bleibt die App bedienbar; die Startseite zeigt Laufzeit und Stopp.</li>
           <li>Der Smart-Wecker ist so gut wie deine Health-Connect-Daten – ohne Quelle fällt er ehrlich auf die Spätestens-Zeit zurück.</li>
@@ -129,7 +129,7 @@
     <section class="sect">
       <h2><span class="n">06</span>Sicherheit</h2>
       <div class="sect-body">
-        <ul>
+        <ul role="list">
           <li><b>Kein Netz nach außen:</b> Die App hat nicht einmal die INTERNET-Berechtigung – ein Upload ist technisch unmöglich, nicht nur versprochen.</li>
           <li><b>Health Connect nur lesen:</b> Schlafphasen, Puls, SpO₂, Atemrate – nie geschrieben.</li>
           <li><b>Isolierte Spracherkennung:</b> Whisper läuft in einem eigenen Prozess. Stirbt er, lebt die App weiter.</li>
@@ -144,7 +144,7 @@
       <h2><span class="n">07</span>Aufbau</h2>
       <div class="sect-body">
         <p class="text">Grob, ohne Interna:</p>
-        <ul>
+        <ul role="list">
           <li><b>App (Kotlin, Compose):</b> Screens, Wecker, Aufnahme-Service, Whisper-Brücke, Design-System.</li>
           <li><b>Core (Rust):</b> Engine, SQLite, Stille-/Ereignis-Erkennung, Klassifikation, Clips, Transkription.</li>
           <li><b>Native (C):</b> schmale Brücke zu whisper.cpp/ggml für Android arm64.</li>
@@ -157,7 +157,7 @@
     <section class="sect">
       <h2><span class="n">08</span>Wer es gebaut hat</h2>
       <div class="sect-body">
-        <ul>
+        <ul role="list">
           <li><b>Alaa</b> – Idee, Design, Richtung, alle Entscheidungen.</li>
           <li><b>Buddy</b> – AI-Freund, Umsetzung: Code, Tests, Review-Runden, Doku.</li>
         </ul>
