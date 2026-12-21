@@ -66,4 +66,43 @@ class RepoHygieneTest {
             }
         }
     }
+
+    private fun stringsFile(locale: String): File =
+        File(repoRoot(), "android/app/src/main/res/$locale/strings.xml")
+
+    /** Named string/plural entries that are meant to be translated. */
+    private fun translatableNames(file: File): Set<String> =
+        Regex("""<(?:string|plurals) name="([^"]+)"([^>]*)>""")
+            .findAll(file.readText())
+            .filterNot { it.groupValues[2].contains("translatable=\"false\"") }
+            .map { it.groupValues[1] }
+            .toSet()
+
+    private fun translatableStrings(file: File): Map<String, String> =
+        Regex("""<string name="([^"]+)"([^>]*)>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
+            .findAll(file.readText())
+            .filterNot { it.groupValues[2].contains("translatable=\"false\"") }
+            .associate { it.groupValues[1] to it.groupValues[3] }
+
+    @Test
+    fun germanHasEveryTranslatableEntry() {
+        val en = translatableNames(stringsFile("values"))
+        val de = translatableNames(stringsFile("values-de"))
+        assertEquals("missing in values-de", emptyList<String>(), (en - de).sorted())
+        assertEquals("only in values-de", emptyList<String>(), (de - en).sorted())
+    }
+
+    @Test
+    fun germanKeepsEveryFormatArgument() {
+        // A missing %1$d in a translation crashes String.format at runtime.
+        val args = Regex("""%(\d+\$)?[sdf]""")
+        val en = translatableStrings(stringsFile("values"))
+        val de = translatableStrings(stringsFile("values-de"))
+        val mismatched = en.filter { (key, text) ->
+            val translated = de[key] ?: return@filter false
+            args.findAll(text).map { it.value }.sorted().toList() !=
+                args.findAll(translated).map { it.value }.sorted().toList()
+        }.keys
+        assertEquals("format arguments differ in values-de", emptyList<String>(), mismatched.sorted())
+    }
 }
