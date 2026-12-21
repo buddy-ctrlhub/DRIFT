@@ -138,13 +138,15 @@ mod tests {
 
     #[test]
     fn detects_active_region_and_closes_after_hangover() {
-        let mut cfg = VadConfig::default();
-        cfg.frame_samples = 320;
-        cfg.onset_rms = 100.0;
-        cfg.offset_rms = 50.0;
-        cfg.hangover_frames = 3;
-        cfg.min_segment_frames = 2;
-        cfg.max_segment_frames = 1000;
+        let cfg = VadConfig {
+            frame_samples: 320,
+            onset_rms: 100.0,
+            offset_rms: 50.0,
+            hangover_frames: 3,
+            min_segment_frames: 2,
+            max_segment_frames: 1000,
+            ..Default::default()
+        };
         let mut vad = VadState::new(cfg);
 
         // silence
@@ -170,8 +172,7 @@ mod tests {
 
     #[test]
     fn flush_closes_active_segment() {
-        let mut cfg = VadConfig::default();
-        cfg.onset_rms = 100.0; cfg.offset_rms = 50.0; cfg.hangover_frames = 99; cfg.min_segment_frames = 2;
+        let cfg = VadConfig { onset_rms: 100.0, offset_rms: 50.0, hangover_frames: 99, min_segment_frames: 2, ..Default::default() };
         let mut vad = VadState::new(cfg);
         for _ in 0..10 { vad.push_frame(&frame(1000, 320)); }
         let seg = vad.flush().expect("flush should emit");

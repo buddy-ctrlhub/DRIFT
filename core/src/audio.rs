@@ -29,6 +29,8 @@ impl RingBuffer {
 
     pub fn len(&self) -> usize { self.buf.len() }
 
+    pub fn is_empty(&self) -> bool { self.buf.is_empty() }
+
     /// Copy the last `n` samples (or all if fewer).
     pub fn tail(&self, n: usize) -> Vec<i16> {
         let take = n.min(self.buf.len());

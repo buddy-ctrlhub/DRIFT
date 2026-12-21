@@ -126,6 +126,8 @@ pub fn list_overviews(conn: &Connection) -> Result<Vec<SessionOverview>, rusqlit
     Ok(rows)
 }
 
+// Mirrors the event table's columns 1:1; a struct here would only add mapping noise.
+#[allow(clippy::too_many_arguments)]
 pub fn insert_event(conn: &Connection, id: &str, session_id: &str, event_type: &str, t_start_ms: i64, t_end_ms: i64, confidence: f64, intensity: f64, clip_path: Option<&str>) -> Result<(), rusqlite::Error> {
     conn.execute(
         "INSERT INTO event (id, session_id, type, t_start_ms, t_end_ms, confidence, intensity, clip_path) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",

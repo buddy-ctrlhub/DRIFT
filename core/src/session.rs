@@ -480,13 +480,11 @@ mod tests {
         let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let _dir = fresh_state();
         let id = start_session().unwrap();
-        let mut cfg = crate::vad::VadConfig::default();
-        cfg.hangover_frames = 2;
-        cfg.min_segment_frames = 1;
+        let cfg = crate::vad::VadConfig { hangover_frames: 2, min_segment_frames: 1, ..Default::default() };
         with_state(|st| { st.vad = crate::vad::VadState::new(cfg); Ok(()) }).unwrap();
         let mut pcm = snore_pcm(1);                          // frames 0-49: a real event
-        pcm.extend(std::iter::repeat(0i16).take(640));       // frames 50-51: hangover closes
-        pcm.extend(std::iter::repeat(12345i16).take(640));   // frames 52-53: after the segment
+        pcm.extend(std::iter::repeat_n(0i16, 640));          // frames 50-51: hangover closes
+        pcm.extend(std::iter::repeat_n(12345i16, 640));      // frames 52-53: after the segment
         feed_pcm(pcm).unwrap();
         let _ = stop_session().unwrap();
         let ev = list_events(id).unwrap().into_iter().next().expect("segment event");

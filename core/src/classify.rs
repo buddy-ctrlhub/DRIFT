@@ -187,7 +187,7 @@ mod tests {
     use super::*;
 
     fn tone(amp: f64, freq: f64, n: usize, phase: f64) -> i16 {
-        ((amp * (2.0 * std::f64::consts::PI * freq * (n as f64) / 16000.0 + phase).sin()) as i16)
+        (amp * (2.0 * std::f64::consts::PI * freq * (n as f64) / 16000.0 + phase).sin()) as i16
     }
 
     fn lcg_noise(amp: f64, n: usize, seed: u64) -> Vec<i16> {
