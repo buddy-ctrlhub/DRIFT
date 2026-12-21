@@ -2,8 +2,14 @@ package com.alaaalali.drift.ui
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +52,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alaaalali.drift.R
 import com.alaaalali.drift.data.Alarm
@@ -225,13 +230,6 @@ fun ReportScreen(
 
             item(key = "summary") {
                 SectionCard(title = stringResource(R.string.report_summary)) {
-                    Text(
-                        fmtDurationMs(ctx, dur),
-                        style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = (-0.03f).em),
-                        color = DriftText,
-                    )
-                    Text(stringResource(R.string.report_duration_label), style = MonoLabel, color = DriftTextMuted)
-                    Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         StatTile(
                             label = stringResource(R.string.report_snore),
@@ -357,10 +355,7 @@ fun ReportScreen(
                     expanded = expanded,
                     playing = playing,
                     onToggle = { toggleCard(ev) },
-                    onPlay = {
-                        player.toggle(ev.clipPath) { playingId = it }
-                        playingId = player.currentPath
-                    },
+                    onPlay = { player.toggle(ev.clipPath) { playingId = it } },
                     onRetryTranscribe = { repo.retranscribe(ev.id) },
                 )
             }
@@ -378,12 +373,6 @@ fun ReportScreen(
                         minLines = 2,
                         maxLines = 5,
                         textStyle = MaterialTheme.typography.bodyMedium,
-                        label = {
-                            Text(
-                                stringResource(R.string.report_notes_title),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        },
                         placeholder = {
                             Text(
                                 stringResource(R.string.report_notes_placeholder),
@@ -643,63 +632,69 @@ private fun EventCard(
                 }
             }
 
-            if (expanded) {
-                Spacer(Modifier.height(12.dp))
-                PaneHairline()
-                Spacer(Modifier.height(12.dp))
-
-                if (ev.clipPath.isEmpty()) {
-                    Text(stringResource(R.string.event_no_clip), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
-                } else {
-                    DriftSecondaryButton(
-                        text = if (playing) stringResource(R.string.event_clip_stop) else stringResource(R.string.event_clip_play),
-                        onClick = onPlay,
-                        leading = {
-                            Glyph(
-                                if (playing) GlyphKind.Stop else GlyphKind.Play,
-                                color = DriftTextMuted,
-                                size = 12.dp,
-                            )
-                        },
-                    )
-                }
-
-                if (ev.type == "speech") {
+            AnimatedVisibility(
+                visible = expanded,
+                enter = fadeIn(tween(180)) + expandVertically(tween(180, easing = EaseOut)),
+                exit = fadeOut(tween(100)) + shrinkVertically(tween(140)),
+            ) {
+                Column {
                     Spacer(Modifier.height(12.dp))
-                    when (ev.transcriptStatus) {
-                        "ok" -> {
-                            Text(
-                                "„${ev.transcriptText.orEmpty()}“",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = DriftText,
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                stringResource(R.string.event_transcript_meta, ev.transcriptLang.uppercase(Locale.US).ifEmpty { "?" }),
-                                style = MonoMicro,
-                                color = DriftTextMuted,
-                            )
-                            DriftTextButton(stringResource(R.string.event_retranscribe), onRetryTranscribe, color = DriftAccentDim)
-                        }
-                        "unclear" -> {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Dot(DriftSnore, size = 8)
-                                Spacer(Modifier.width(6.dp))
+                    PaneHairline()
+                    Spacer(Modifier.height(12.dp))
+
+                    if (ev.clipPath.isEmpty()) {
+                        Text(stringResource(R.string.event_no_clip), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
+                    } else {
+                        DriftSecondaryButton(
+                            text = if (playing) stringResource(R.string.event_clip_stop) else stringResource(R.string.event_clip_play),
+                            onClick = onPlay,
+                            leading = {
+                                Glyph(
+                                    if (playing) GlyphKind.Stop else GlyphKind.Play,
+                                    color = DriftTextMuted,
+                                    size = 12.dp,
+                                )
+                            },
+                        )
+                    }
+
+                    if (ev.type == "speech") {
+                        Spacer(Modifier.height(12.dp))
+                        when (ev.transcriptStatus) {
+                            "ok" -> {
                                 Text(
-                                    stringResource(R.string.event_transcript_unclear),
+                                    "„${ev.transcriptText.orEmpty()}“",
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = DriftText,
-                                    modifier = Modifier.weight(1f),
                                 )
-                                InfoDot(stringResource(R.string.event_unclear_info))
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    stringResource(R.string.event_transcript_meta, ev.transcriptLang.uppercase(Locale.US).ifEmpty { "?" }),
+                                    style = MonoMicro,
+                                    color = DriftTextMuted,
+                                )
+                                DriftTextButton(stringResource(R.string.event_retranscribe), onRetryTranscribe, color = DriftAccentDim)
                             }
-                            DriftTextButton(stringResource(R.string.event_retry), onRetryTranscribe, color = DriftAccent)
-                        }
-                        else -> {
-                            // No status yet: the :whisper process may have died (native crash)
-                            // or never ran, so claim nothing instead of showing progress.
-                            Text(stringResource(R.string.event_no_transcript_dot), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
-                            DriftTextButton(stringResource(R.string.event_transcribe_now), onRetryTranscribe, color = DriftAccent)
+                            "unclear" -> {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Dot(DriftSnore, size = 8)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        stringResource(R.string.event_transcript_unclear),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = DriftText,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    InfoDot(stringResource(R.string.event_unclear_info))
+                                }
+                                DriftTextButton(stringResource(R.string.event_retry), onRetryTranscribe, color = DriftAccent)
+                            }
+                            else -> {
+                                // No status yet: the :whisper process may have died (native crash)
+                                // or never ran, so claim nothing instead of showing progress.
+                                Text(stringResource(R.string.event_no_transcript_dot), style = MaterialTheme.typography.bodyMedium, color = DriftTextMuted)
+                                DriftTextButton(stringResource(R.string.event_transcribe_now), onRetryTranscribe, color = DriftAccent)
+                            }
                         }
                     }
                 }

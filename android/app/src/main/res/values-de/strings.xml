@@ -156,7 +156,6 @@
     <string name="report_title">Nacht vom %1$s</string>
     <string name="report_subtitle">%1$s – %2$s · %3$s</string>
     <string name="report_summary">Zusammenfassung</string>
-    <string name="report_duration_label">AUFNAHMEDAUER</string>
     <string name="report_snore">Schnarchen</string>
     <string name="report_speech">Sprechen</string>
     <string name="report_snore_sub">%1$d Min</string>

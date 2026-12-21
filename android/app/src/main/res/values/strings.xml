@@ -159,7 +159,6 @@
     <string name="report_title">Night of %1$s</string>
     <string name="report_subtitle">%1$s – %2$s · %3$s</string>
     <string name="report_summary">Summary</string>
-    <string name="report_duration_label">RECORDING LENGTH</string>
     <string name="report_snore">Snoring</string>
     <string name="report_speech">Speech</string>
     <string name="report_snore_sub">%1$d min</string>
