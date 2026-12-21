@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,6 +75,7 @@ import com.alaaalali.drift.ui.theme.MonoLabel
 import com.alaaalali.drift.ui.theme.MonoMicro
 import com.alaaalali.drift.util.AudioClipPlayer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -188,9 +190,17 @@ fun ReportScreen(
         }
 
         // A live or interrupted night has no real end yet: use now instead of 0/start.
-        val endMs = if (n.endedAtMs > 0) n.endedAtMs else System.currentTimeMillis()
-        val dur = (endMs - n.startedAtMs).coerceAtLeast(1L)
+        // While it records, "now" ticks so duration and timeline keep moving.
         val running = n.status == "recording"
+        var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+        LaunchedEffect(running) {
+            while (running) {
+                nowMs = System.currentTimeMillis()
+                delay(1000)
+            }
+        }
+        val endMs = if (n.endedAtMs > 0) n.endedAtMs else nowMs
+        val dur = (endMs - n.startedAtMs).coerceAtLeast(1L)
         var alarmCfg by remember { mutableStateOf<Alarm?>(null) }
         LaunchedEffect(Unit) {
             // Store reads can wait on the :whisper write lock: keep them off the main thread.
