@@ -12,7 +12,7 @@
     <string name="common_save">Speichern</string>
     <string name="common_edit">BEARBEITEN</string>
     <string name="common_off">aus</string>
-    <string name="common_unknown_error">unbekannter Fehler</string>
+    <string name="common_unknown_error">Unbekannter Fehler</string>
     <string name="store_unavailable">Datenspeicher nicht verfügbar</string>
 
     <!-- Start -->
@@ -20,9 +20,12 @@
     <string name="home_battery">AKKU</string>
     <string name="home_battery_percent">AKKU %1$d%%</string>
     <string name="home_alarm_window">Weckerfenster · %1$d Min</string>
+    <string name="home_alarm_next">Nächster Wecker %1$s · Fenster %2$d Min</string>
     <string name="home_no_alarm">Kein Wecker</string>
     <string name="home_tagline">Nur ein Spalt Licht. Der Tag ist vorbei.</string>
-    <string name="home_error">Fehler: %1$s</string>
+    <string name="home_error_already">Die Aufnahme läuft bereits.</string>
+    <string name="home_error_storage">Aufnahme konnte nicht starten – Speicher voll? Schaffe Platz und versuch es erneut.</string>
+    <string name="home_error_generic">Etwas hat nicht geklappt – versuch es noch einmal.</string>
     <string name="home_sleep_button">SCHLAFEN</string>
     <string name="home_stat_alarm">Wecker</string>
     <string name="home_stat_last_night">Letzte Nacht</string>
@@ -33,6 +36,9 @@
 
     <!-- Aufnahme-Leiste / Benachrichtigung -->
     <string name="stop_button">Stopp</string>
+    <string name="stop_confirm_title">Aufnahme beenden?</string>
+    <string name="stop_confirm_text">Die Nacht wird beendet und gespeichert.</string>
+    <string name="stop_confirm_yes">Aufnahme beenden</string>
     <string name="recording_hint">DRIFT hört nur auf diesem Gerät zu. Keine Cloud.</string>
     <string name="notif_channel_name">Schlafaufnahme</string>
     <string name="notif_channel_desc">Zeigt an, dass DRIFT lokal aufnimmt</string>
@@ -43,6 +49,7 @@
     <!-- Nacht vorbereiten -->
     <string name="sleep_setup_title">Nacht vorbereiten</string>
     <string name="sleep_setup_place">Handy flach hinlegen.</string>
+    <string name="sleep_setup_intro">DRIFT nimmt nur während der Aufnahme auf – alles bleibt auf diesem Handy. Es speichert kurze Ereignis-Clips statt stundenlanger Rohaufnahmen. Die Aufnahme kostet Akku: Häng das Handy am besten ans Ladekabel.</string>
     <string name="sleep_setup_place_info">Leg das Handy flach auf den Tisch oder die Nachttischkante. Am besten an das Ladekabel hängen.</string>
     <string name="sleep_setup_start">Aufnahme starten</string>
     <string name="sleep_setup_starts_hint">Die Aufnahme beginnt erst mit „Aufnahme starten“.</string>
@@ -101,7 +108,7 @@
     <string name="settings_language_model">Sprachmodell</string>
     <string name="settings_model_ready">Modell bereit · Transkription lokal</string>
     <string name="settings_model_missing">Modell fehlt · Transkription nicht verfügbar</string>
-    <string name="settings_model_info">Whisper small (q5_1, ca. 190 MB), Deutsch zuerst, nur auf Sprach-Clips. Unsichere Transkripte heißen „unklar“.</string>
+    <string name="settings_model_info">Lokale Transkription mit Whisper small (ca. 190 MB), Deutsch zuerst, nur auf Sprach-Clips. Unsichere Transkripte heißen „unklar“.</string>
     <string name="settings_transcription_language">Transkriptions-Sprache</string>
     <string name="settings_language_save_failed">Sprache konnte nicht gespeichert werden.</string>
     <string name="settings_battery">Akku-Optimierung</string>
@@ -109,8 +116,9 @@
     <string name="settings_battery_info">Android kann DRIFT im Hintergrund drosseln. Für zuverlässige Aufnahmen und Wecker: Akku-Optimierung aussetzen – Knopf im Wecker-Screen.</string>
     <string name="settings_delete_all">Alle Daten löschen</string>
     <string name="settings_delete_all_desc">Löscht alles außer Health Connect.</string>
+    <string name="settings_storage_used">%1$d MB belegt · Aufbewahrung %2$d Tage</string>
     <string name="settings_delete_all_info">Löscht alle Nächte, Clips, Notizen und Einstellungen – inklusive Wecker. Health Connect bleibt unberührt.</string>
-    <string name="settings_delete_not_recording">Während einer Aufnahme nicht möglich – der Core lehnt das Löschen ab.</string>
+    <string name="settings_delete_not_recording">Während einer Aufnahme nicht möglich – beende zuerst die Aufnahme.</string>
     <string name="settings_tagline">Lokal. Ehrlich. Ruhig. Keine medizinische Diagnose.</string>
     <string name="settings_version">DRIFT %1$s</string>
     <string name="settings_delete_dialog_title">Alle Daten löschen?</string>
@@ -124,7 +132,7 @@
 
     <!-- Trends -->
     <string name="trends_kicker">Letzte 7 Nächte</string>
-    <string name="trends_avg_sleep_unit">Ø Schlaf</string>
+    <string name="trends_avg_sleep_unit">Ø Schlafdauer</string>
     <string name="trends_pane_sub">Dein Schnitt aus sieben Nächten. Tipp eine Nacht für Details.</string>
     <string name="trends_load_failed">Trends konnten nicht geladen werden</string>
     <string name="trends_loading">Trends werden geladen …</string>
@@ -169,7 +177,7 @@
     <string name="report_alarm_latest">Spätestens-Zeit</string>
     <string name="report_alarm_inactive">nicht aktiv</string>
     <string name="report_no_events_hint">Keine Ereignisse erkannt – die Nacht blieb unter der Erkennungsschwelle.</string>
-    <string name="report_timeline">Timeline</string>
+    <string name="report_timeline">Zeitachse</string>
     <string name="report_no_events">Keine Ereignisse erkannt.</string>
     <string name="report_timeline_hint">Marker antippen zum Abspielen · Zeiten relativ zum Aufnahmebeginn</string>
     <string name="report_phases_hint">Schlafphasen von Health Connect (gelesen, nicht geschätzt)</string>
@@ -226,7 +234,7 @@
     <string name="event_speech">Sprechen</string>
     <string name="event_noise">Geräusch</string>
     <string name="event_offset">+%1$s</string>
-    <string name="event_meta">%1$s · Konfidenz %2$s · Intensität %3$s</string>
+    <string name="event_meta">%1$s · Sicherheit %2$s · Intensität %3$s</string>
     <string name="event_transcript_unclear">Transkript unklar</string>
     <string name="event_no_transcript">Noch kein Transkript</string>
     <string name="event_no_clip">Kein Clip gespeichert.</string>
@@ -385,11 +393,11 @@
     <string name="whisper_channel_desc">Spracherkennung auf dem Gerät, ohne Ton</string>
     <string name="whisper_notif_title">Transkription läuft lokal</string>
     <string name="whisper_notif_text">Clips werden auf dem Gerät verschriftlicht.</string>
-    <string name="whisper_init_failed">Init fehlgeschlagen</string>
+    <string name="whisper_init_failed">Initialisierung fehlgeschlagen</string>
     <string name="whisper_failed">Transkription fehlgeschlagen</string>
 
     <!-- Repository-Meldungen -->
-    <string name="repo_init_failed">Init fehlgeschlagen</string>
+    <string name="repo_init_failed">Initialisierung fehlgeschlagen</string>
     <string name="repo_status_failed">Status fehlgeschlagen</string>
     <string name="repo_start_failed">Start fehlgeschlagen</string>
     <string name="repo_stopping">Aufnahme wird gerade beendet – bitte kurz warten.</string>
@@ -416,7 +424,7 @@
     <string name="format_duration_hours">%1$d Std %2$d Min</string>
     <string name="format_duration_minutes">%1$d Min</string>
     <string name="format_duration_under_minute">&lt; 1 Min</string>
-    <string name="format_short_hours">%1$d Std %2$d</string>
+    <string name="format_short_hours">%1$d Std %2$d Min</string>
     <string name="settings_retention_days">%1$d Tage</string>
     <string name="format_short_minutes">%1$d Min</string>
     <string name="format_percent">%1$d %%</string>

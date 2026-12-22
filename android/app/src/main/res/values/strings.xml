@@ -23,9 +23,12 @@
     <string name="home_battery">BATTERY</string>
     <string name="home_battery_percent">BATTERY %1$d%%</string>
     <string name="home_alarm_window">Alarm window · %1$d min</string>
+    <string name="home_alarm_next">Next alarm %1$s · window %2$d min</string>
     <string name="home_no_alarm">No alarm</string>
     <string name="home_tagline">Just a sliver of light. The day is over.</string>
-    <string name="home_error">Error: %1$s</string>
+    <string name="home_error_already">Recording is already running.</string>
+    <string name="home_error_storage">Could not start recording – storage full? Free some space and try again.</string>
+    <string name="home_error_generic">Something did not work – please try again.</string>
     <string name="home_sleep_button">SLEEP</string>
     <string name="home_stat_alarm">Alarm</string>
     <string name="home_stat_last_night">Last night</string>
@@ -36,6 +39,9 @@
 
     <!-- Recording bar / notification -->
     <string name="stop_button">Stop</string>
+    <string name="stop_confirm_title">End the recording?</string>
+    <string name="stop_confirm_text">This night will be stopped and saved.</string>
+    <string name="stop_confirm_yes">End recording</string>
     <string name="recording_hint">DRIFT only listens on this device. No cloud.</string>
     <string name="notif_channel_name">Sleep recording</string>
     <string name="notif_channel_desc">Shows that DRIFT is recording locally</string>
@@ -46,6 +52,7 @@
     <!-- Prepare the night -->
     <string name="sleep_setup_title">Prepare the night</string>
     <string name="sleep_setup_place">Lay the phone flat.</string>
+    <string name="sleep_setup_intro">DRIFT records only while you sleep – everything stays on this phone. It keeps short event clips, not hours of raw audio. Recording costs battery: best keep the phone on the charger.</string>
     <string name="sleep_setup_place_info">Put the phone flat on the table or the edge of the nightstand. Best plugged into the charger.</string>
     <string name="sleep_setup_start">Start recording</string>
     <string name="sleep_setup_starts_hint">Recording starts only with “Start recording”.</string>
@@ -104,7 +111,7 @@
     <string name="settings_language_model">Speech model</string>
     <string name="settings_model_ready">Model ready · transcription on device</string>
     <string name="settings_model_missing">Model missing · transcription unavailable</string>
-    <string name="settings_model_info">Whisper small (q5_1, about 190 MB), German first, only on speech clips. Uncertain transcripts are called “unclear”.</string>
+    <string name="settings_model_info">Local transcription with Whisper small (about 190 MB), German first, only on speech clips. Uncertain transcripts are called “unclear”.</string>
     <string name="settings_transcription_language">Transcription language</string>
     <string name="settings_language_save_failed">Language could not be saved.</string>
     <string name="settings_battery">Battery optimization</string>
@@ -112,8 +119,9 @@
     <string name="settings_battery_info">Android can throttle DRIFT in the background. For reliable recordings and alarms: disable battery optimization – button on the alarm screen.</string>
     <string name="settings_delete_all">Delete all data</string>
     <string name="settings_delete_all_desc">Deletes everything except Health Connect.</string>
+    <string name="settings_storage_used">%1$d MB stored · retention %2$d days</string>
     <string name="settings_delete_all_info">Deletes all nights, clips, notes and settings – including alarms. Health Connect stays untouched.</string>
-    <string name="settings_delete_not_recording">Not possible while recording – the core refuses the deletion.</string>
+    <string name="settings_delete_not_recording">Not possible while recording – stop the recording first.</string>
     <string name="settings_tagline">Local. Honest. Calm. Not a medical diagnosis.</string>
     <string name="settings_version">DRIFT %1$s</string>
     <string name="settings_delete_dialog_title">Delete all data?</string>
@@ -127,7 +135,7 @@
 
     <!-- Trends -->
     <string name="trends_kicker">Last 7 nights</string>
-    <string name="trends_avg_sleep_unit">Ø sleep</string>
+    <string name="trends_avg_sleep_unit">Avg sleep</string>
     <string name="trends_pane_sub">Your average across seven nights. Tap a night for details.</string>
     <string name="trends_load_failed">Trends could not be loaded</string>
     <string name="trends_loading">Loading trends …</string>
@@ -388,11 +396,11 @@
     <string name="whisper_channel_desc">Speech recognition on the device, without sound</string>
     <string name="whisper_notif_title">Transcription runs locally</string>
     <string name="whisper_notif_text">Clips are transcribed on the device.</string>
-    <string name="whisper_init_failed">Init failed</string>
+    <string name="whisper_init_failed">Initialization failed</string>
     <string name="whisper_failed">Transcription failed</string>
 
     <!-- Repository messages -->
-    <string name="repo_init_failed">Init failed</string>
+    <string name="repo_init_failed">Initialization failed</string>
     <string name="repo_status_failed">Status failed</string>
     <string name="repo_start_failed">Start failed</string>
     <string name="repo_stopping">The recording is being finished – please wait a moment.</string>
@@ -419,7 +427,7 @@
     <string name="format_duration_hours">%1$d h %2$d min</string>
     <string name="format_duration_minutes">%1$d min</string>
     <string name="format_duration_under_minute">&lt; 1 min</string>
-    <string name="format_short_hours">%1$d h %2$d</string>
+    <string name="format_short_hours">%1$d h %2$d min</string>
     <string name="settings_retention_days">%1$d days</string>
     <string name="format_short_minutes">%1$d min</string>
     <!-- Percent sign placement: English attaches it, German separates it with a space. -->

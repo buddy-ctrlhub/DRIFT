@@ -90,9 +90,10 @@
         <figure class="preview-gif">
           <picture>
             <source srcset="drift-demo-still.png" media="(prefers-reduced-motion: reduce)">
-            <img src="drift-demo.gif" width="480" height="854" alt="DRIFT-Home: Uhr 23:40, rechts der Lichtspalt, die Voice-Welle, der Schlafen-Knopf sowie Wecker 06:30 und 7 h 12 von letzter Nacht" loading="lazy">
+            <img id="previewGif" src="drift-demo.gif" data-animated="drift-demo.gif" data-still="drift-demo-still.png" width="480" height="854" alt="DRIFT-Home: Uhr 23:40, rechts der Lichtspalt, die Voice-Welle, der Schlafen-Knopf sowie Wecker 06:30 und 7 h 12 von letzter Nacht" loading="lazy">
           </picture>
           <figcaption class="pcap">Dasselbe in Bewegung · 6 s Loop</figcaption>
+          <button type="button" class="gif-toggle" id="gifToggle" aria-pressed="false">Animation pausieren</button>
         </figure>
       </div>
     </section>
@@ -105,5 +106,24 @@
     <!-- donate_url -->
   </footer>
 </div>
+<script>
+  // Pause for the animated preview (WCAG 2.2.2): a GIF cannot be paused, so the
+  // button swaps between the animated file and the still frame.
+  (function () {
+    var img = document.getElementById('previewGif');
+    var btn = document.getElementById('gifToggle');
+    if (!img || !btn) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      btn.setAttribute('aria-pressed', 'true');
+      btn.textContent = 'Animation fortsetzen';
+    }
+    btn.addEventListener('click', function () {
+      var paused = btn.getAttribute('aria-pressed') === 'true';
+      img.src = paused ? img.dataset.animated : img.dataset.still;
+      btn.setAttribute('aria-pressed', String(!paused));
+      btn.textContent = paused ? 'Animation pausieren' : 'Animation fortsetzen';
+    });
+  })();
+</script>
 </body>
 </html>
