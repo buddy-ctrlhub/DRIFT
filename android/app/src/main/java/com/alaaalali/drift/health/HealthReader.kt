@@ -133,10 +133,13 @@ object HealthReader {
         if (granted.none { it in permissions }) return HealthNight(available = true, granted = false)
         val missing = missingNames(context, granted)
 
-        val filter = TimeRangeFilter.between(
+        // Sleep sessions may start before the recording, but vitals must be
+        // inside it: averaging an hour of data outside the night was wrong.
+        val paddedFilter = TimeRangeFilter.between(
             Instant.ofEpochMilli(startMs - 60 * 60 * 1000L),
             Instant.ofEpochMilli(endMs + 60 * 60 * 1000L),
         )
+        val sessionFilter = TimeRangeFilter.between(Instant.ofEpochMilli(startMs), Instant.ofEpochMilli(endMs))
         val phases = mutableListOf<HealthPhase>()
         var source: String? = null
         var avgHr: Int? = null
@@ -144,29 +147,33 @@ object HealthReader {
         var resp: Double? = null
 
         try {
-            val sleep = c.readRecords(ReadRecordsRequest(recordType = SleepSessionRecord::class, timeRangeFilter = filter))
+            val sleep = c.readRecords(ReadRecordsRequest(recordType = SleepSessionRecord::class, timeRangeFilter = paddedFilter))
             for (rec in sleep.records) {
                 if (source == null) source = sourceLabel(rec.metadata.dataOrigin)
                 for (st in rec.stages) {
-                    phases += HealthPhase(st.startTime.toEpochMilli(), st.endTime.toEpochMilli(), stageKey(st.stage))
+                    // Clip to the recorded night: the report must not show phases
+                    // from outside it.
+                    val from = maxOf(st.startTime.toEpochMilli(), startMs)
+                    val to = minOf(st.endTime.toEpochMilli(), endMs)
+                    if (to > from) phases += HealthPhase(from, to, stageKey(st.stage))
                 }
             }
         } catch (_: Throwable) {
         }
         try {
-            val hr = c.readRecords(ReadRecordsRequest(recordType = HeartRateRecord::class, timeRangeFilter = filter))
+            val hr = c.readRecords(ReadRecordsRequest(recordType = HeartRateRecord::class, timeRangeFilter = sessionFilter))
             val bpm = hr.records.flatMap { it.samples }.map { it.beatsPerMinute }.filter { it in 25..220 }
             if (bpm.isNotEmpty()) avgHr = bpm.average().toInt()
         } catch (_: Throwable) {
         }
         try {
-            val ox = c.readRecords(ReadRecordsRequest(recordType = OxygenSaturationRecord::class, timeRangeFilter = filter))
+            val ox = c.readRecords(ReadRecordsRequest(recordType = OxygenSaturationRecord::class, timeRangeFilter = sessionFilter))
             val vals = ox.records.map { it.percentage.value }.filter { it > 0.0 }
             if (vals.isNotEmpty()) spo2 = vals.average()
         } catch (_: Throwable) {
         }
         try {
-            val rr = c.readRecords(ReadRecordsRequest(recordType = RespiratoryRateRecord::class, timeRangeFilter = filter))
+            val rr = c.readRecords(ReadRecordsRequest(recordType = RespiratoryRateRecord::class, timeRangeFilter = sessionFilter))
             val vals = rr.records.map { it.rate }.filter { it > 0.0 }
             if (vals.isNotEmpty()) resp = vals.average()
         } catch (_: Throwable) {

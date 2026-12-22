@@ -78,7 +78,8 @@ val SpaltPalettes = listOf(
     ),
 )
 
-fun spaltPalette(id: String?): SpaltPalette = SpaltPalettes.firstOrNull { it.id == id } ?: SpaltPalettes[2]
+fun spaltPalette(id: String?): SpaltPalette =
+    SpaltPalettes.firstOrNull { it.id == id } ?: SpaltPalettes.first { it.id == "mond" }
 
 /** Aktive Lichtfarbe der ganzen App; Standard ist Mondblau, nicht Rotglut. */
 var ActiveSpaltPalette by mutableStateOf(SpaltPalettes[2])

@@ -69,6 +69,14 @@ fun SleepSetupScreen(
             PaneSub(stringResource(R.string.sleep_setup_place), Modifier.weight(1f))
             InfoDot(stringResource(R.string.sleep_setup_place_info))
         }
+        Spacer(Modifier.height((0.5f * EM).dp))
+        Text(
+            text = stringResource(R.string.sleep_setup_intro),
+            fontFamily = DriftMono,
+            fontSize = (0.5f * EM).sp,
+            lineHeight = (1.4f * 0.5f * EM).sp,
+            color = p.muted,
+        )
         Spacer(Modifier.height((0.85f * EM).dp))
         PaneFacts(
             listOf(

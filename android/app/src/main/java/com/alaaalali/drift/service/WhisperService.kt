@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.alaaalali.drift.R
 import kotlinx.coroutines.CoroutineScope
@@ -87,8 +88,9 @@ class WhisperService : Service() {
             } else {
                 startForeground(NOTIF_ID, notif)
             }
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
             // Background start restrictions: the batch still runs as a normal service.
+            Log.w("Drift", "whisper foreground start failed: ${e.message}")
         }
     }
 

@@ -26,6 +26,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import uniffi.drift_core.DriftException
 import uniffi.drift_core.currentStatus
 import uniffi.drift_core.driftInit
 import uniffi.drift_core.feedPcm
@@ -59,7 +60,7 @@ class RecordingService : Service() {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "drift:recording").apply {
             setReferenceCounted(false)
-            acquire(10 * 60 * 60 * 1000L) // 10h safety cap
+            acquire(WAKE_LOCK_MS)
         }
 
         recordJob = scope.launch {
@@ -78,8 +79,13 @@ class RecordingService : Service() {
             }
             try {
                 startSession()
-            } catch (_: Throwable) {
+            } catch (_: DriftException.AlreadyRecording) {
                 // may already be recording (started by the UI); proceed to capture
+            } catch (e: Throwable) {
+                // Anything else (storage, DB) must stop the service instead of
+                // recording into nothing.
+                failAndStop()
+                return@launch
             }
 
             // AudioRecord needs RECORD_AUDIO: lint requires the explicit check, and a
@@ -109,6 +115,9 @@ class RecordingService : Service() {
                 try {
                     recorder.startRecording()
                     while (isActive) {
+                        // The WakeLock has a timed acquire; renew it silently before
+                        // it expires, or a long night loses the lock mid-recording.
+                        if (wakeLock?.isHeld != true) wakeLock?.acquire(WAKE_LOCK_MS)
                         val n = recorder.read(buf, 0, buf.size)
                         if (n < 0) break // mic lost / audio server died: stop instead of spinning
                         if (n > 0) {
@@ -226,6 +235,8 @@ class RecordingService : Service() {
         const val ACTION_STOP = "com.alaaalali.drift.action.STOP"
         private const val CHANNEL_ID = "drift_recording"
         private const val NOTIF_ID = 1001
+        // Renewed by the capture loop; a single acquire would expire mid-night.
+        private const val WAKE_LOCK_MS = 60 * 60 * 1000L
 
         fun start(context: Context) {
             val i = Intent(context, RecordingService::class.java).setAction(ACTION_START)

@@ -28,7 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collectionInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,6 +69,8 @@ fun BottomNav(active: NavTab, onSelect: (NavTab) -> Unit, modifier: Modifier = M
         modifier
             .fillMaxWidth()
             .background(palette.bg)
+            // TalkBack: "tab 2 of 4" instead of four unlabelled tabs.
+            .semantics { collectionInfo = CollectionInfo(rowCount = 1, columnCount = NavTab.entries.size) }
             // Immersive mode hides the system bars, so their inset is 0 while the
             // gesture area stays. The union takes the larger of the two: the bar
             // never sits under the gesture and never gets double padding.
@@ -90,23 +95,23 @@ fun BottomNav(active: NavTab, onSelect: (NavTab) -> Unit, modifier: Modifier = M
 @Composable
 private fun NavItem(label: String, palette: SpaltPalette, on: Boolean, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier
-                .pressScale(interaction)
-                // selectable: TalkBack announces the tab and whether it is selected.
-                .selectable(
-                    selected = on,
-                    interactionSource = interaction,
-                    indication = LocalIndication.current,
-                    role = Role.Tab,
-                    onClick = onClick,
-                )
-                // Minimum target inside the clickable node: the whole 48dp area reacts.
-                .heightIn(min = 48.dp)
-                .padding(horizontal = 8.dp),
-            contentAlignment = Alignment.Center,
-        ) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .pressScale(interaction)
+            // selectable wraps text and underline: the whole visible tab reacts,
+            // and TalkBack announces the tab and whether it is selected.
+            .selectable(
+                selected = on,
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                role = Role.Tab,
+                onClick = onClick,
+            )
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 8.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
             Text(
                 label,
                 fontFamily = DriftMono,

@@ -216,7 +216,9 @@ fn emit_segment(st: &mut EngineState, session_id: &str, start_frame: usize, end_
         return Ok(());
     }
     st.segment_counter += 1;
-    let event_id = format!("{}-{}", &session_id[..8.min(session_id.len())], st.segment_counter);
+    // Full session id + counter: the event id is a PRIMARY KEY, and two sessions
+    // sharing an 8-char UUID prefix would collide.
+    let event_id = format!("{}-{}", session_id, st.segment_counter);
     let clips_dir = st.data_dir.join("clips");
     let path = crate::clip::clip_path(&clips_dir, session_id, &event_id);
 

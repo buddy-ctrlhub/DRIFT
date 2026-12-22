@@ -99,7 +99,18 @@ private val PillShape = RoundedCornerShape(percent = 50)
 const val KEY_AMBIENT_FX = "ambient_fx"
 
 /** "Ruhige Effekte" on: decorative animations stay still. Default is on. */
-fun calmFxEnabled(context: Context): Boolean = DriftStore.get(context, KEY_AMBIENT_FX) != "0"
+// Last value read from the store: HomeScreen composes with it so the setting
+// does not flash its default for one frame.
+@Volatile private var ambientFxCached: Boolean? = null
+
+fun calmFxEnabled(context: Context): Boolean {
+    val enabled = DriftStore.get(context, KEY_AMBIENT_FX) != "0"
+    ambientFxCached = enabled
+    return enabled
+}
+
+/** Last known value in this process, or the store's default while it is unknown. */
+fun calmFxKnown(): Boolean = ambientFxCached ?: true
 
 /**
  * Press feedback for tappable surfaces: .97 scale in 120ms ease-out.
@@ -432,7 +443,7 @@ fun InfoDot(text: String, modifier: Modifier = Modifier) {
             },
         contentAlignment = Alignment.Center,
     ) {
-        val ringAlpha = 0.55f
+        val ringAlpha = 1f
         Box(
             Modifier.size(14.dp).border(1.dp, DriftTextMuted.copy(alpha = ringAlpha), CircleShape),
             contentAlignment = Alignment.Center,
@@ -494,7 +505,7 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, sub: S
             label.uppercase(),
             modifier = Modifier.padding(top = (0.28f * 16).dp),
             fontFamily = DriftMono,
-            fontSize = (0.5f * 16).sp,
+            fontSize = (0.7f * 16).sp,
             fontWeight = FontWeight.Medium,
             letterSpacing = (0.14f * 16 * 0.5f).sp,
             color = p.muted,
@@ -505,7 +516,7 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, sub: S
             Text(
                 sub,
                 fontFamily = DriftMono,
-                fontSize = (0.5f * 16).sp,
+                fontSize = (0.7f * 16).sp,
                 color = p.sub,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

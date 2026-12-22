@@ -67,8 +67,12 @@ class RepoHygieneTest {
         }
     }
 
-    private fun stringsFile(locale: String): File =
-        File(repoRoot(), "android/app/src/main/res/$locale/strings.xml")
+    /** Every resource dir that ships a strings.xml (default values plus each locale). */
+    private fun stringsDirs(): List<File> =
+        File(repoRoot(), "android/app/src/main/res").listFiles()
+            ?.filter { it.isDirectory && (it.name == "values" || it.name.startsWith("values-")) && File(it, "strings.xml").exists() }
+            ?.sortedBy { it.name }
+            ?: emptyList()
 
     /** Named string/plural entries that are meant to be translated. */
     private fun translatableNames(file: File): Set<String> =
@@ -85,24 +89,31 @@ class RepoHygieneTest {
             .associate { it.groupValues[1] to it.groupValues[3] }
 
     @Test
-    fun germanHasEveryTranslatableEntry() {
-        val en = translatableNames(stringsFile("values"))
-        val de = translatableNames(stringsFile("values-de"))
-        assertEquals("missing in values-de", emptyList<String>(), (en - de).sorted())
-        assertEquals("only in values-de", emptyList<String>(), (de - en).sorted())
+    fun everyLocaleHasEveryTranslatableEntry() {
+        val dirs = stringsDirs()
+        val en = translatableNames(File(dirs.first { it.name == "values" }, "strings.xml"))
+        // Every locale folder, not just German: a new language must not be silently uncovered.
+        for (dir in dirs.filter { it.name != "values" }) {
+            val other = translatableNames(File(dir, "strings.xml"))
+            assertEquals("missing in ${dir.name}", emptyList<String>(), (en - other).sorted())
+            assertEquals("only in ${dir.name}", emptyList<String>(), (other - en).sorted())
+        }
     }
 
     @Test
-    fun germanKeepsEveryFormatArgument() {
+    fun everyLocaleKeepsEveryFormatArgument() {
         // A missing %1$d in a translation crashes String.format at runtime.
         val args = Regex("""%(\d+\$)?[sdf]""")
-        val en = translatableStrings(stringsFile("values"))
-        val de = translatableStrings(stringsFile("values-de"))
-        val mismatched = en.filter { (key, text) ->
-            val translated = de[key] ?: return@filter false
-            args.findAll(text).map { it.value }.sorted().toList() !=
-                args.findAll(translated).map { it.value }.sorted().toList()
-        }.keys
-        assertEquals("format arguments differ in values-de", emptyList<String>(), mismatched.sorted())
+        val dirs = stringsDirs()
+        val en = translatableStrings(File(dirs.first { it.name == "values" }, "strings.xml"))
+        for (dir in dirs.filter { it.name != "values" }) {
+            val other = translatableStrings(File(dir, "strings.xml"))
+            val mismatched = en.filter { (key, text) ->
+                val translated = other[key] ?: return@filter false
+                args.findAll(text).map { it.value }.sorted().toList() !=
+                    args.findAll(translated).map { it.value }.sorted().toList()
+            }.keys
+            assertEquals("format arguments differ in ${dir.name}", emptyList<String>(), mismatched.sorted())
+        }
     }
 }

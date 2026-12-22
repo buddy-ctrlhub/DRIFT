@@ -192,13 +192,10 @@ private fun DriftApp(repo: DriftRepository) {
     }
 
     val stopRecording: () -> Unit = {
-        scope.launch {
-            // Not cancellable: a cancel between stop and service stop leaves the mic running.
-            withContext(NonCancellable) {
-                repo.stop()
-                RecordingService.stop(ctx)
-            }
-        }
+        // The RecordingService owns the stop: it ends the core session, refreshes
+        // the list and starts transcription. Calling repo.stop() here too raced
+        // the service's own stop (the second call only threw).
+        RecordingService.stop(ctx)
         route = "home"
     }
 

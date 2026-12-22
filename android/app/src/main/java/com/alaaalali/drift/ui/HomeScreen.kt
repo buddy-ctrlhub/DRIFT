@@ -1,5 +1,7 @@
 package com.alaaalali.drift.ui
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
@@ -29,9 +31,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -58,8 +63,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.alaaalali.drift.R
 import com.alaaalali.drift.data.Alarm
+import com.alaaalali.drift.data.Alarms
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.UiNight
 import com.alaaalali.drift.ui.theme.DriftDisplay
@@ -89,7 +96,9 @@ fun HomeScreen(
     val ctx = LocalContext.current
     val palette = com.alaaalali.drift.ui.theme.ActiveSpaltPalette
     // „Ruhige Effekte“ an: alle dekorativen Animationen (Rahmen, Ambient, Welle) stehen still.
-    var calm by remember { mutableStateOf(true) }
+    // Start from the last value read in this process, so the screen does not
+    // flash the default for one frame before the store answers.
+    var calm by remember { mutableStateOf(calmFxKnown()) }
     var alarm by remember { mutableStateOf<Alarm?>(null) }
     LaunchedEffect(Unit) {
         // Store reads can wait on the :whisper write lock: keep them off the main thread.
@@ -102,18 +111,39 @@ fun HomeScreen(
     var now by remember { mutableStateOf(LocalTime.now()) }
     LaunchedEffect(Unit) {
         while (true) {
+            // Wake at the next minute edge: a 15 s tick showed a stale minute for up to 15 s.
+            delay(60_000L - (System.currentTimeMillis() % 60_000L))
             now = LocalTime.now()
-            delay(15_000)
         }
     }
     val clockText = "%02d:%02d".format(now.hour, now.minute)
+    // The next real wake time is the relevant number, not just the window length.
+    val nextAlarmStart = remember(now, alarm) {
+        alarm?.takeIf { it.enabled }?.let { a ->
+            try {
+                ((Alarms.nextWindow(a, System.currentTimeMillis()).startMs / 60_000L % 1440L).toInt())
+            } catch (_: Throwable) {
+                null
+            }
+        }
+    }
+    // A filled stop button must not end the night on an accidental tap.
+    var confirmStop by remember { mutableStateOf(false) }
 
-    // Keyed on the clock tick: a battery that changed while the screen is open must not stay stale.
-    val batteryPct = remember(now) {
-        val i = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val lvl = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val sc = i?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
-        if (lvl >= 0 && sc > 0) lvl * 100 / sc else null
+    // A real receiver instead of re-reading the sticky intent on every clock tick.
+    var batteryPct by remember { mutableStateOf<Int?>(null) }
+    DisposableEffect(ctx) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context?, i: Intent?) {
+                val lvl = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+                val sc = i?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+                batteryPct = if (lvl >= 0 && sc > 0) lvl * 100 / sc else null
+            }
+        }
+        ContextCompat.registerReceiver(
+            ctx, receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        onDispose { ctx.unregisterReceiver(receiver) }
     }
 
     val sans = DriftSans
@@ -161,7 +191,13 @@ fun HomeScreen(
                     color = palette.clock,
                 )
                 Text(
-                    (alarm?.let { stringResource(R.string.home_alarm_window, it.windowMinutes) } ?: stringResource(R.string.home_no_alarm)).uppercase(),
+                    (alarm?.let {
+                        stringResource(
+                            R.string.home_alarm_next,
+                            nextAlarmStart?.let { m -> fmtMinuteOfDay(m) } ?: "–",
+                            it.windowMinutes,
+                        )
+                    } ?: stringResource(R.string.home_no_alarm)).uppercase(),
                     fontFamily = mono,
                     fontSize = (0.5f * EM).sp,
                     fontWeight = FontWeight.Medium,
@@ -196,12 +232,12 @@ fun HomeScreen(
                     palette = palette,
                     mono = mono,
                     recording = recording,
-                    onClick = if (recording) onStopRecording else onSleepClick,
+                    onClick = if (recording) ({ confirmStop = true }) else onSleepClick,
                 )
                 if (errorText != null) {
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        stringResource(R.string.home_error, errorText),
+                        friendlyError(ctx, errorText),
                         fontFamily = sans,
                         fontSize = (0.7f * EM).sp,
                         color = com.alaaalali.drift.ui.theme.DriftDanger,
@@ -221,6 +257,30 @@ fun HomeScreen(
             }
         }
     }
+    if (confirmStop) {
+        AlertDialog(
+            onDismissRequest = { confirmStop = false },
+            title = { Text(stringResource(R.string.stop_confirm_title)) },
+            text = { Text(stringResource(R.string.stop_confirm_text)) },
+            confirmButton = {
+                TextButton(onClick = { confirmStop = false; onStopRecording() }) {
+                    Text(stringResource(R.string.stop_confirm_yes))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmStop = false }) { Text(stringResource(R.string.common_cancel)) }
+            },
+        )
+    }
+}
+
+/** The core reports English technical errors; the home screen shows the consequence and a next step. */
+private fun friendlyError(ctx: Context, raw: String): String = when {
+    raw.contains("already recording", ignoreCase = true) -> ctx.getString(R.string.home_error_already)
+    raw.contains("db", ignoreCase = true) || raw.contains("io", ignoreCase = true) ||
+        raw.contains("storage", ignoreCase = true) || raw.contains("disk", ignoreCase = true) ->
+        ctx.getString(R.string.home_error_storage)
+    else -> ctx.getString(R.string.home_error_generic)
 }
 
 /** 5.4s breath between 0.74 and 1; a fixed value when calm, so no animation ticks. */

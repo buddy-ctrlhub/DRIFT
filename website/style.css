@@ -55,7 +55,7 @@ a {
 }
 
 /* tabindex="-1" ist nur Sprungziel (Skip-Link), kein bedienbares Element. */
-:where(a, button, [tabindex]:not([tabindex="-1"])):focus-visible {
+:where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 2px solid var(--navline);
   outline-offset: 3px;
   border-radius: 2px;
@@ -372,6 +372,25 @@ li::before {
   box-shadow: 0 1.4em 4em rgba(0,0,0,.55);
 }
 .preview-gif .pcap { margin-top: .9em; }
+/* Pause für das bewegte GIF (WCAG 2.2.2): der Button tauscht auf das Standbild. */
+.gif-toggle {
+  margin-top: .8em; padding: .35em .7em; border: 1px solid var(--hair-strong); border-radius: 999px;
+  background: transparent; color: var(--dim); font: inherit; font-size: .75rem;
+  letter-spacing: .12em; cursor: pointer;
+}
+.gif-toggle:hover { color: var(--hot); border-color: var(--navline); }
+
+/* --- Drucken: Doku und Datenschutz müssen auf Papier lesbar sein --- */
+@media print {
+  html { color-scheme: light; }
+  body, .wrap, main, section, p, li, h1, h2, h3, b, span, a, code, pre,
+  .pcap, .eyebrow, .lead, .note, .foot, .foot-meta, .dim, .n {
+    color: #111 !important; background: transparent !important;
+  }
+  a { text-decoration: underline; }
+  .slit, .grain, .skip, .preview-stage, .actions, .cta, nav { display: none !important; }
+  section, pre { break-inside: avoid; }
+}
 
 /* Handy-Mock */
 .phone {
@@ -421,6 +440,32 @@ li::before {
   background: rgb(var(--rgb)); opacity: .9;
   transform-origin: 50% 100%;
 }
+/* Shape of the wave, kept here instead of 25 inline heights in index.html. */
+.phone .pwave i:nth-child(1) { height: 8%; }
+.phone .pwave i:nth-child(2) { height: 14%; }
+.phone .pwave i:nth-child(3) { height: 10%; }
+.phone .pwave i:nth-child(4) { height: 22%; }
+.phone .pwave i:nth-child(5) { height: 34%; }
+.phone .pwave i:nth-child(6) { height: 26%; }
+.phone .pwave i:nth-child(7) { height: 18%; }
+.phone .pwave i:nth-child(8) { height: 30%; }
+.phone .pwave i:nth-child(9) { height: 44%; }
+.phone .pwave i:nth-child(10) { height: 36%; }
+.phone .pwave i:nth-child(11) { height: 24%; }
+.phone .pwave i:nth-child(12) { height: 38%; }
+.phone .pwave i:nth-child(13) { height: 52%; }
+.phone .pwave i:nth-child(14) { height: 42%; }
+.phone .pwave i:nth-child(15) { height: 30%; }
+.phone .pwave i:nth-child(16) { height: 46%; }
+.phone .pwave i:nth-child(17) { height: 60%; }
+.phone .pwave i:nth-child(18) { height: 48%; }
+.phone .pwave i:nth-child(19) { height: 36%; }
+.phone .pwave i:nth-child(20) { height: 56%; }
+.phone .pwave i:nth-child(21) { height: 68%; }
+.phone .pwave i:nth-child(22) { height: 54%; }
+.phone .pwave i:nth-child(23) { height: 40%; }
+.phone .pwave i:nth-child(24) { height: 62%; }
+.phone .pwave i:nth-child(25) { height: 74%; }
 .phone .plabel { font-size: .42em; letter-spacing: .18em; color: var(--sub); margin-bottom: 1em; }
 .phone .psub { font-size: .68em; line-height: 1.55; color: var(--sub); max-width: 13em; margin-bottom: 1.15em; }
 .phone .pcta {

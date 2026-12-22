@@ -103,9 +103,12 @@ class DriftRepository(private val appContext: Context) {
                 tmp.copyTo(dest, overwrite = true)
                 tmp.delete()
             }
-            // An upgrade leaves the previous bundled model behind: dead weight in app storage.
-            dest.parentFile?.listFiles()?.forEach { f ->
-                if (f.name != MODEL_FILE && f.name.startsWith("ggml-") && f.name.endsWith(".bin")) f.delete()
+            // Clean up only our own leftovers: a ggml-*.bin the user put there
+            // (another Whisper model) must never be deleted.
+            val modelDir = dest.parentFile
+            if (modelDir != null) {
+                leftoverModelFiles(modelDir.list()?.toList().orEmpty(), MODEL_FILE)
+                    .forEach { File(modelDir, it).delete() }
             }
         } catch (e: Throwable) {
             Log.w("Drift", "model asset copy failed: ${e.message}")

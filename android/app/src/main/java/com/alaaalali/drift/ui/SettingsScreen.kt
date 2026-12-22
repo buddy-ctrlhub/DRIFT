@@ -169,6 +169,18 @@ fun SettingsScreen(
     var showDeleteAll by remember { mutableStateOf(false) }
     var deleteAllBusy by remember { mutableStateOf(false) }
     var deleteError by remember { mutableStateOf<String?>(null) }
+    // Used space of the local store, so "delete everything" is an informed choice.
+    var storageMb by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(resumeTick, deleteAllBusy) {
+        storageMb = withContext(Dispatchers.IO) {
+            try {
+                java.io.File(DriftStore.dataDir(ctx))
+                    .walkTopDown().filter { it.isFile }.sumOf { it.length() } / (1024 * 1024)
+            } catch (_: Throwable) {
+                null
+            }
+        }
+    }
     val modelReady = remember(resumeTick) { repo.modelReady() }
     val batteryOk = remember(resumeTick) {
         try {
@@ -484,6 +496,15 @@ fun SettingsScreen(
                         PaneNoteText(stringResource(R.string.settings_delete_all_desc), Modifier.weight(1f))
                         InfoDot(stringResource(R.string.settings_delete_all_info))
                     }
+                }
+                storageMb?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.settings_storage_used, it, retention),
+                        fontFamily = DriftMono,
+                        fontSize = (0.5f * EM).sp,
+                        color = p.muted,
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 PaneButton(

@@ -83,3 +83,24 @@ impl From<rusqlite::Error> for DriftError {
 impl From<std::io::Error> for DriftError {
     fn from(e: std::io::Error) -> Self { DriftError::Io { msg: e.to_string() } }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn engine_status_roundtrips_through_serde() {
+        let recording = EngineStatus::Recording { session_id: "abc".into(), started_at_ms: 42 };
+        let back: EngineStatus = serde_json::from_str(&serde_json::to_string(&recording).unwrap()).unwrap();
+        assert_eq!(recording, back);
+        assert_eq!(EngineStatus::Idle, serde_json::from_str("\"Idle\"").unwrap());
+    }
+
+    #[test]
+    fn error_messages_keep_their_context() {
+        // The rusqlite text is stored in msg by From<rusqlite::Error>; uniffi
+        // requires flat, FFI-safe fields, so the message is the only carrier.
+        assert_eq!(DriftError::AlreadyRecording.to_string(), "already recording");
+        assert!(DriftError::Db { msg: "disk I/O error".into() }.to_string().contains("disk I/O error"));
+    }
+}
