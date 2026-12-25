@@ -68,7 +68,7 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // edge-to-edge is handled explicitly below (immersive fullscreen)
         // Fullscreen: Systemleisten ausblenden, per Wisch bleiben sie erreichbar.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
@@ -227,8 +227,15 @@ private fun DriftApp(repo: DriftRepository) {
                             elapsed = elapsed,
                             onSleepSetup = { route = "sleepSetup" },
                             onStopRecording = stopRecording,
-                            onLastReport = {},
+                            onLastReport = {
+                                val last = (s as? HomeUiState.Ready)?.lastNight
+                                if (last != null) {
+                                    nightId = last.id
+                                    route = "report"
+                                }
+                            },
                             onAlarm = { route = "alarm" },
+                            onRetry = { scope.launch { repo.init() } },
                         )
                     }
                 }
@@ -273,6 +280,7 @@ private fun DriftApp(repo: DriftRepository) {
                         }
                     },
                     onAlarm = { route = "alarm" },
+                    onRetry = { scope.launch { repo.init() } },
                 )
             }
             }
@@ -299,6 +307,7 @@ private fun HomeRoute(
     onStopRecording: () -> Unit,
     onLastReport: () -> Unit,
     onAlarm: () -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     val ready = state as? HomeUiState.Ready
     HomeScreen(
@@ -310,5 +319,6 @@ private fun HomeRoute(
         onStopRecording = onStopRecording,
         onLastReport = onLastReport,
         onAlarm = onAlarm,
+        onRetry = onRetry,
     )
 }

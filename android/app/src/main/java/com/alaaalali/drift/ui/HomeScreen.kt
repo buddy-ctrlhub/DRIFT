@@ -92,6 +92,7 @@ fun HomeScreen(
     onStopRecording: () -> Unit = {},
     onLastReport: () -> Unit,
     onAlarm: () -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val palette = com.alaaalali.drift.ui.theme.ActiveSpaltPalette
@@ -243,6 +244,14 @@ fun HomeScreen(
                         color = com.alaaalali.drift.ui.theme.DriftDanger,
                         textAlign = TextAlign.Center,
                     )
+                    TextButton(onClick = onRetry) {
+                        Text(
+                            stringResource(R.string.retry),
+                            fontFamily = sans,
+                            fontSize = (0.72f * EM).sp,
+                            color = palette.kick,
+                        )
+                    }
                 }
                 Spacer(Modifier.height((1f * EM).dp))
                 StatsRow(

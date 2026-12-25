@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.alaaalali.drift.R
 import com.alaaalali.drift.data.Alarm
 import com.alaaalali.drift.data.DriftStore
@@ -41,6 +45,9 @@ fun SleepSetupScreen(
     micDenied: Boolean = false,
     startError: String? = null,
 ) {
+    val ctx = LocalContext.current
+    val notifMissing = Build.VERSION.SDK_INT >= 33 &&
+        ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     val ctx = LocalContext.current
     var alarm by remember { mutableStateOf<Alarm?>(null) }
     LaunchedEffect(Unit) {
@@ -110,6 +117,15 @@ fun SleepSetupScreen(
                 text = startError,
                 fontSize = (0.7f * EM).sp,
                 color = DriftDanger,
+            )
+        }
+        if (notifMissing) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.sleep_setup_notif_missing),
+                fontSize = (0.68f * EM).sp,
+                color = p.muted,
+                textAlign = TextAlign.Center,
             )
         }
         Spacer(Modifier.height((0.7f * EM).dp))

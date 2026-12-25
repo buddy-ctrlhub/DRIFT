@@ -430,4 +430,6 @@
     <string name="format_percent">%1$d %%</string>
 
     <string name="empty_sessions">Noch keine Nacht aufgenommen</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="sleep_setup_notif_missing">Benachrichtigungs-Erlaubnis fehlt. Die Aufnahme läuft trotzdem, aber die Status-Anzeige kann fehlen.</string>
 </resources>

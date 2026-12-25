@@ -434,4 +434,6 @@
     <string name="format_percent">%1$d%%</string>
 
     <string name="empty_sessions">No night recorded yet</string>
+    <string name="retry">Try again</string>
+    <string name="sleep_setup_notif_missing">Notification permission is missing. Recording still works, but the status notification may be hidden.</string>
 </resources>
