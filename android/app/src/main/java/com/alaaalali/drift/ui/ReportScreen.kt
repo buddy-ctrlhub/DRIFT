@@ -15,6 +15,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alaaalali.drift.R
 import com.alaaalali.drift.data.Alarm
+import com.alaaalali.drift.data.Alarms
 import com.alaaalali.drift.data.DriftRepository
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.data.UiEvent
@@ -86,6 +89,7 @@ private const val EVENT_SLOT_OFFSET = 4
 // 1em wie in HomeScreen: die em-Werte aus dem Design bleiben lesbar.
 private const val EM = 16f
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReportScreen(
     repo: DriftRepository,
@@ -204,7 +208,9 @@ fun ReportScreen(
         var alarmCfg by remember { mutableStateOf<Alarm?>(null) }
         LaunchedEffect(Unit) {
             // Store reads can wait on the :whisper write lock: keep them off the main thread.
-            alarmCfg = withContext(Dispatchers.IO) { DriftStore.alarmsOrEmpty(ctx).firstOrNull { it.enabled } }
+            alarmCfg = withContext(Dispatchers.IO) {
+                Alarms.nextAlarm(DriftStore.alarmsOrEmpty(ctx), System.currentTimeMillis())
+            }
         }
         val alarmLabel = alarmCfg?.let { fmtMinuteOfDay(it.latestMinute) } ?: stringResource(R.string.common_off)
         val phases = if (health?.available == true && health?.granted == true) health?.phases.orEmpty() else emptyList()
@@ -243,13 +249,21 @@ fun ReportScreen(
                         StatTile(
                             label = stringResource(R.string.report_snore),
                             value = "${n.snoreCount}×",
-                            sub = stringResource(R.string.report_snore_sub, n.snoreMs / 60_000L),
+                            sub = if (n.snoreCount > 0 && n.snoreMs < 60_000L) {
+                                stringResource(R.string.format_duration_under_minute)
+                            } else {
+                                stringResource(R.string.report_snore_sub, n.snoreMs / 60_000L)
+                            },
                             modifier = Modifier.weight(1f),
                         )
                         StatTile(
                             label = stringResource(R.string.report_speech),
                             value = "${n.speechCount}×",
-                            sub = pluralStringResource(R.plurals.report_speech_sub, n.transcriptsOk, n.speechMs / 60_000L, n.transcriptsOk),
+                            sub = if (n.speechCount > 0 && n.speechMs < 60_000L) {
+                                pluralStringResource(R.plurals.report_speech_sub_short, n.transcriptsOk, n.transcriptsOk)
+                            } else {
+                                pluralStringResource(R.plurals.report_speech_sub, n.transcriptsOk, n.speechMs / 60_000L, n.transcriptsOk)
+                            },
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -299,7 +313,7 @@ fun ReportScreen(
                             color = if (loadError != null) DriftDanger else DriftTextMuted,
                         )
                     } else {
-                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             for (t in listOf("snore", "speech", "noise")) {
                                 if (events.any { it.type == t }) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -320,7 +334,7 @@ fun ReportScreen(
                     if (phases.isNotEmpty()) {
                         Spacer(Modifier.height(10.dp))
                         val stages = phases.map { it.stage }.distinct()
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             for (st in stages) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Dot(phaseColor(st), size = 8)
@@ -624,7 +638,7 @@ private fun EventCard(
             if (ev.type == "speech" && !expanded) {
                 Spacer(Modifier.height(8.dp))
                 val preview = when {
-                    ev.transcriptStatus == "ok" && !ev.transcriptText.isNullOrBlank() -> "„${ev.transcriptText}“"
+                    ev.transcriptStatus == "ok" && !ev.transcriptText.isNullOrBlank() -> stringResource(R.string.event_quote, ev.transcriptText)
                     ev.transcriptStatus == "unclear" -> stringResource(R.string.event_transcript_unclear)
                     else -> stringResource(R.string.event_no_transcript)
                 }
@@ -673,7 +687,7 @@ private fun EventCard(
                         when (ev.transcriptStatus) {
                             "ok" -> {
                                 Text(
-                                    "„${ev.transcriptText.orEmpty()}“",
+                                    stringResource(R.string.event_quote, ev.transcriptText.orEmpty()),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = DriftText,
                                 )
@@ -742,7 +756,7 @@ fun buildReportText(context: Context, night: UiNight, events: List<UiEvent>, hea
         )
         if (ev.type == "speech") {
             val t = when {
-                ev.transcriptStatus == "ok" && !ev.transcriptText.isNullOrBlank() -> "„${ev.transcriptText}“"
+                ev.transcriptStatus == "ok" && !ev.transcriptText.isNullOrBlank() -> context.getString(R.string.event_quote, ev.transcriptText)
                 ev.transcriptStatus == "unclear" -> context.getString(R.string.share_transcript_unclear)
                 else -> context.getString(R.string.share_transcript_pending)
             }

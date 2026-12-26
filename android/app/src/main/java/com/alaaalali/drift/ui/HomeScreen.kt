@@ -64,6 +64,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.alaaalali.drift.R
 import com.alaaalali.drift.data.Alarm
 import com.alaaalali.drift.data.Alarms
@@ -75,6 +78,8 @@ import com.alaaalali.drift.ui.theme.DriftSans
 import com.alaaalali.drift.ui.theme.SpaltPalette
 import com.alaaalali.drift.ui.theme.spaltPalette
 import java.time.LocalTime
+import java.util.Calendar
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -101,12 +106,22 @@ fun HomeScreen(
     // flash the default for one frame before the store answers.
     var calm by remember { mutableStateOf(calmFxKnown()) }
     var alarm by remember { mutableStateOf<Alarm?>(null) }
-    LaunchedEffect(Unit) {
-        // Store reads can wait on the :whisper write lock: keep them off the main thread.
-        withContext(Dispatchers.IO) {
-            calm = calmFxEnabled(ctx)
-            alarm = DriftStore.alarmsOrEmpty(ctx).firstOrNull { it.enabled }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var resumeTick by remember { mutableStateOf(0) }
+    DisposableEffect(lifecycleOwner) {
+        val obs = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) resumeTick++
         }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+    }
+    LaunchedEffect(resumeTick) {
+        // Store reads can wait on the :whisper write lock: keep them off the main thread.
+        val (c, a) = withContext(Dispatchers.IO) {
+            calmFxEnabled(ctx) to Alarms.nextAlarm(DriftStore.alarmsOrEmpty(ctx), System.currentTimeMillis())
+        }
+        calm = c
+        alarm = a
     }
 
     var now by remember { mutableStateOf(LocalTime.now()) }
@@ -117,14 +132,17 @@ fun HomeScreen(
             now = LocalTime.now()
         }
     }
-    val clockText = "%02d:%02d".format(now.hour, now.minute)
-    // The next real wake time is the relevant number, not just the window length.
+    val clockText = String.format(Locale.US, "%02d:%02d", now.hour, now.minute)
+    // Convert nextWindow startMs using local calendar (never UTC modulo).
     val nextAlarmStart = remember(now, alarm) {
         alarm?.takeIf { it.enabled }?.let { a ->
             try {
-                ((Alarms.nextWindow(a, System.currentTimeMillis()).startMs / 60_000L % 1440L).toInt())
+                val cal = Calendar.getInstance().apply {
+                    timeInMillis = Alarms.nextWindow(a, System.currentTimeMillis()).startMs
+                }
+                cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
             } catch (_: Throwable) {
-                null
+                a.startMinute
             }
         }
     }
@@ -150,12 +168,24 @@ fun HomeScreen(
     val sans = DriftSans
     val mono = DriftMono
 
+    val reducedMotion = remember(ctx) {
+        try {
+            android.provider.Settings.Global.getFloat(
+                ctx.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            ) <= 0f
+        } catch (_: Throwable) {
+            false
+        }
+    }
+    val animate = !calm && !reducedMotion
     // Ruhiges Atmen: CSS slitPulse 5.4s / glowPulse 6.4s, alternate, ease-in-out.
-    val breath = rememberBreath(calm)
+    val breath = rememberBreath(!animate)
 
     Box(Modifier.fillMaxSize().background(palette.bg)) {
         SpaltAmbient(palette = palette, breath = breath)
-        SpaltLight(palette = palette, breath = breath, animate = !calm)
+        SpaltLight(palette = palette, breath = breath, animate = animate)
 
         Column(
             modifier = Modifier
@@ -217,7 +247,7 @@ fun HomeScreen(
                         color = palette.muted,
                     )
                 }
-                VoiceWave(palette = palette, active = recording, animate = !calm)
+                VoiceWave(palette = palette, active = recording, animate = animate)
                 Spacer(Modifier.height((0.8f * EM).dp))
                 Text(
                     stringResource(R.string.home_tagline),
@@ -259,7 +289,8 @@ fun HomeScreen(
                     mono = mono,
                     sans = sans,
                     alarmValue = alarm?.takeIf { it.enabled }?.let { fmtMinuteOfDay(it.latestMinute) } ?: stringResource(R.string.common_off),
-                    nightValue = lastNight?.let { fmtDurationShort(ctx, it.endedAtMs - it.startedAtMs) } ?: "–",
+                    nightValue = lastNight?.takeIf { it.status == "done" && it.endedAtMs > it.startedAtMs }
+                        ?.let { fmtDurationShort(ctx, it.endedAtMs - it.startedAtMs) } ?: "–",
                     onAlarm = onAlarm,
                     onLastReport = onLastReport,
                 )
@@ -284,7 +315,7 @@ fun HomeScreen(
 }
 
 /** The core reports English technical errors; the home screen shows the consequence and a next step. */
-private fun friendlyError(ctx: Context, raw: String): String = when {
+internal fun friendlyError(ctx: Context, raw: String): String = when {
     raw.contains("already recording", ignoreCase = true) -> ctx.getString(R.string.home_error_already)
     raw.contains("db", ignoreCase = true) || raw.contains("io", ignoreCase = true) ||
         raw.contains("storage", ignoreCase = true) || raw.contains("disk", ignoreCase = true) ->

@@ -85,6 +85,24 @@ object Alarms {
         cal.set(Calendar.MILLISECOND, 0)
     }
 
+    /** Next upcoming enabled alarm across [alarms], matching AlarmScreen and AlarmScheduler. */
+    fun nextAlarm(
+        alarms: List<Alarm>,
+        nowMs: Long,
+        lastRings: Map<String, Long> = emptyMap(),
+        smartCapable: Boolean = false,
+    ): Alarm? = alarms
+        .filter { a ->
+            if (!a.enabled) return@filter false
+            val w = nextWindow(a, nowMs)
+            !(a.days == AlarmDays.ONCE && (lastRings[a.id] ?: 0L) >= w.startMs)
+        }
+        .minByOrNull { a ->
+            var w = nextWindow(a, nowMs)
+            if ((lastRings[a.id] ?: 0L) >= w.startMs) w = nextWindow(a, nowMs, skipCurrent = true)
+            if (a.smart && smartCapable) w.startMs else w.latestMs
+        }
+
     /**
      * The window that ended at most [graceMs] ago, or null. [nextWindow] already
      * rolls over at the latest time, so a late check has to look one grace back.

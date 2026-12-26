@@ -68,14 +68,12 @@ class WhisperService : Service() {
     private fun startInForeground() {
         try {
             val mgr = getSystemService(NotificationManager::class.java)
-            if (mgr.getNotificationChannel(CHANNEL_ID) == null) {
-                mgr.createNotificationChannel(
-                    NotificationChannel(CHANNEL_ID, getString(R.string.whisper_channel_name), NotificationManager.IMPORTANCE_LOW).apply {
-                        description = getString(R.string.whisper_channel_desc)
-                        setShowBadge(false)
-                    },
-                )
-            }
+            mgr.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, getString(R.string.whisper_channel_name), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = getString(R.string.whisper_channel_desc)
+                    setShowBadge(false)
+                },
+            )
             val notif = NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_drift)
                 .setContentTitle(getString(R.string.whisper_notif_title))

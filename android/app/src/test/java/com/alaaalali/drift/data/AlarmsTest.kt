@@ -262,4 +262,22 @@ class AlarmsTest {
         assertEquals(30, a.windowMinutes)
         assertEquals(false, a.enabled)
     }
+
+    @Test
+    fun nextAlarmPicksSoonestEnabledAlarmInsteadOfFirst() {
+        val later = alarm(start = 8 * 60, enabled = true).copy(id = "later")
+        val disabled = alarm(start = 5 * 60, enabled = false).copy(id = "off")
+        val sooner = alarm(start = 6 * 60 + 30, enabled = true).copy(id = "sooner")
+        val picked = Alarms.nextAlarm(listOf(later, disabled, sooner), at(2026, 12, 19, 4, 0))
+        assertEquals("sooner", picked?.id)
+    }
+
+    @Test
+    fun nextAlarmSkipsAlreadyRungOnceAlarm() {
+        val now = at(2026, 12, 19, 6, 35)
+        val once = alarm(start = 6 * 60 + 30, days = AlarmDays.ONCE, enabled = true).copy(id = "once")
+        val daily = alarm(start = 8 * 60, days = AlarmDays.DAILY, enabled = true).copy(id = "daily")
+        val picked = Alarms.nextAlarm(listOf(once, daily), now, lastRings = mapOf("once" to now))
+        assertEquals("daily", picked?.id)
+    }
 }

@@ -24,7 +24,7 @@ Das gilt auch für diese App selbst: Es gibt keinen Server, an den irgendetwas g
 
 ## Status
 
-Testversion 1.0.0 – wird gerade an Freunde zum Ausprobieren verteilt.
+Testversion 1.0.1 – wird gerade an Freunde zum Ausprobieren verteilt.
 
 ## Installieren
 
@@ -34,7 +34,7 @@ Testversion 1.0.0 – wird gerade an Freunde zum Ausprobieren verteilt.
 
 ## Website veröffentlichen
 
-`website/drift-test.apk` ist nicht im Repo (91 MB). Vor dem Deploy die gebaute APK nach `website/` kopieren – sonst läuft der Download-Link auf der Seite ins Leere. Vor dem Deploy prüfen: `./scripts/check-website-apk.sh` (bricht ab, wenn die APK fehlt).
+`website/drift-1.0.1.apk` ist nicht im Repo (91 MB). Vor dem Deploy die gebaute APK nach `website/` kopieren – sonst läuft der Download-Link auf der Seite ins Leere. Vor dem Deploy prüfen: `./scripts/check-website-apk.sh` (bricht ab, wenn die APK fehlt).
 
 ## Spenden
 

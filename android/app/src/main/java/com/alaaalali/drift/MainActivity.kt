@@ -8,7 +8,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -116,18 +115,24 @@ private fun DriftApp(repo: DriftRepository) {
     val notifPerm = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null
     var pendingStart by rememberSaveable { mutableStateOf(false) }
     var micDenied by rememberSaveable { mutableStateOf(false) }
+    var starting by remember { mutableStateOf(false) }
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         val micOk = grants[micPerm] == true ||
             ContextCompat.checkSelfPermission(ctx, micPerm) == PackageManager.PERMISSION_GRANTED
         if (pendingStart && micOk) {
             micDenied = false
+            starting = true
             scope.launch {
                 // Not cancellable: a rotation after the engine started must still start capture.
-                withContext(NonCancellable) {
-                    if (repo.start().isSuccess) {
-                        RecordingService.start(ctx)
-                        route = "home"
+                try {
+                    withContext(NonCancellable) {
+                        if (repo.start().isSuccess) {
+                            RecordingService.start(ctx)
+                            route = "home"
+                        }
                     }
+                } finally {
+                    starting = false
                 }
             }
         } else if (pendingStart) {
@@ -138,20 +143,26 @@ private fun DriftApp(repo: DriftRepository) {
     }
 
     fun startRecording() {
+        if (starting) return
         val missing = mutableListOf<String>().apply {
             if (ContextCompat.checkSelfPermission(ctx, micPerm) != PackageManager.PERMISSION_GRANTED) add(micPerm)
             if (notifPerm != null && ContextCompat.checkSelfPermission(ctx, notifPerm) != PackageManager.PERMISSION_GRANTED) add(notifPerm)
         }
         if (missing.isEmpty()) {
             micDenied = false
+            starting = true
             scope.launch {
                 // Not cancellable: a rotation after the engine started must still start capture.
-                withContext(NonCancellable) {
-                    if (repo.start().isSuccess) {
-                        RecordingService.start(ctx)
-                        // Leave the setup screen: a second tap would only hit AlreadyRecording.
-                        route = "home"
+                try {
+                    withContext(NonCancellable) {
+                        if (repo.start().isSuccess) {
+                            RecordingService.start(ctx)
+                            // Leave the setup screen: a second tap would only hit AlreadyRecording.
+                            route = "home"
+                        }
                     }
+                } finally {
+                    starting = false
                 }
             }
         } else {
@@ -173,6 +184,9 @@ private fun DriftApp(repo: DriftRepository) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 scope.launch { repo.refresh() }
+                if (ContextCompat.checkSelfPermission(ctx, micPerm) == PackageManager.PERMISSION_GRANTED) {
+                    micDenied = false
+                }
                 healthKey++
             }
         }
@@ -222,21 +236,7 @@ private fun DriftApp(repo: DriftRepository) {
                             healthRefreshKey = healthKey,
                         )
                     } else {
-                        HomeRoute(
-                            state = s,
-                            elapsed = elapsed,
-                            onSleepSetup = { route = "sleepSetup" },
-                            onStopRecording = stopRecording,
-                            onLastReport = {
-                                val last = (s as? HomeUiState.Ready)?.lastNight
-                                if (last != null) {
-                                    nightId = last.id
-                                    route = "report"
-                                }
-                            },
-                            onAlarm = { route = "alarm" },
-                            onRetry = { scope.launch { repo.init() } },
-                        )
+                        LaunchedEffect(Unit) { route = "home" }
                     }
                 }
                 "sleepSetup" -> {

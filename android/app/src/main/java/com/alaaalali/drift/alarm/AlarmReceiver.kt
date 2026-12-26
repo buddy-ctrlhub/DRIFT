@@ -218,7 +218,6 @@ object AlarmController {
 
     private fun ensureChannel(context: Context) {
         val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (mgr.getNotificationChannel(CHANNEL_ID) != null) return
         val ch = NotificationChannel(CHANNEL_ID, context.getString(R.string.alarm_notif_channel), NotificationManager.IMPORTANCE_HIGH).apply {
             description = context.getString(R.string.alarm_notif_channel_desc)
             setBypassDnd(false)

@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationManager
+import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -77,6 +79,7 @@ import com.alaaalali.drift.ui.theme.DriftSans
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -142,15 +145,26 @@ fun AlarmScreen(
         }
     }
     var draft by remember { mutableStateOf<Alarm?>(null) }
+    var draftOriginal by remember { mutableStateOf<Alarm?>(null) }
     var pendingDelete by remember { mutableStateOf<Alarm?>(null) }
     var showDiscard by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<String?>(null) }
+    val listState = rememberLazyListState()
+    val draftDirty = draft != null && draft != draftOriginal
 
-    // An open editor holds unsaved changes: never drop them silently on back.
+    // Only prompt to discard when the user actually changed something.
     val leaveWithDraftCheck: () -> Unit = {
-        if (draft != null) showDiscard = true else onBack()
+        when {
+            draftDirty -> showDiscard = true
+            draft != null -> { draft = null; draftOriginal = null }
+            else -> onBack()
+        }
     }
-    BackHandler(enabled = draft != null) { showDiscard = true }
+    BackHandler(enabled = draft != null) { leaveWithDraftCheck() }
+
+    LaunchedEffect(draft?.id) {
+        if (draft != null) listState.animateScrollToItem(2)
+    }
 
     suspend fun apply(next: List<Alarm>): Boolean {
         // Saving an edit built on an unread list would erase the stored alarms.
@@ -231,8 +245,18 @@ fun AlarmScreen(
 
     val p = ActiveSpaltPalette
     val capable = smartCapable
-    val nowMs = System.currentTimeMillis()
-    val next = alarms.filter { it.enabled }.map { a ->
+    var nowMs by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000L)
+            nowMs = System.currentTimeMillis()
+        }
+    }
+    val next = alarms.filter { a ->
+        if (!a.enabled) return@filter false
+        val w = Alarms.nextWindow(a, nowMs)
+        !(a.days == AlarmDays.ONCE && (lastRings[a.id] ?: 0L) >= w.startMs)
+    }.map { a ->
         var w = Alarms.nextWindow(a, nowMs)
         // Same rule as the scheduler: a window that already rang is done.
         if ((lastRings[a.id] ?: 0L) >= w.startMs) w = Alarms.nextWindow(a, nowMs, skipCurrent = true)
@@ -249,6 +273,7 @@ fun AlarmScreen(
     }
 
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize().paneBackground(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -301,13 +326,14 @@ fun AlarmScreen(
                     AlarmRow(
                         alarm = a,
                         onToggle = { on -> queueEdit(AlarmEdit.Toggle(a.id, on)) },
-                        onEdit = { draft = a },
+                        onEdit = { draftOriginal = a; draft = a },
                         onDelete = { pendingDelete = a },
                     )
                 }
                 if (loaded && !loadFailed) {
                     Spacer(Modifier.height((0.1f * EM).dp))
                     PaneAddButton(stringResource(R.string.alarm_new), onClick = {
+                        draftOriginal = null
                         draft = Alarm(id = UUID.randomUUID().toString(), startMinute = 390, windowMinutes = 20)
                     })
                 }
@@ -331,9 +357,9 @@ fun AlarmScreen(
                         onChange = { draft = it },
                         onSave = {
                             // Keep the editor open (and the input) when the save failed.
-                            queueEdit(AlarmEdit.Upsert(editing)) { draft = null }
+                            queueEdit(AlarmEdit.Upsert(editing)) { draft = null; draftOriginal = null }
                         },
-                        onCancel = { draft = null },
+                        onCancel = { draft = null; draftOriginal = null },
                     )
                 }
             }
@@ -518,7 +544,7 @@ fun AlarmScreen(
                 queueEdit(AlarmEdit.Delete(toDelete.id)) {
                     AlarmScheduler.cancelAlarm(ctx, toDelete.id)
                 }
-                if (draft?.id == toDelete.id) draft = null
+                if (draft?.id == toDelete.id) { draft = null; draftOriginal = null }
                 pendingDelete = null
             },
             onDismiss = { pendingDelete = null },
@@ -533,6 +559,7 @@ fun AlarmScreen(
             onConfirm = {
                 showDiscard = false
                 draft = null
+                draftOriginal = null
                 onBack()
             },
             onDismiss = { showDiscard = false },
@@ -617,13 +644,25 @@ private fun AlarmEditor(
     onCancel: () -> Unit,
 ) {
     val p = ActiveSpaltPalette
+    val ctx = LocalContext.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         PaneStepButton(GlyphKind.Minus, stringResource(R.string.common_decrease)) {
             onChange(draft.copy(startMinute = (draft.startMinute - 5 + 1440) % 1440))
         }
         Text(
             fmtMinuteOfDay(draft.startMinute),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .clickable(role = Role.Button) {
+                    TimePickerDialog(
+                        ctx,
+                        { _, hour, minute -> onChange(draft.copy(startMinute = hour * 60 + minute)) },
+                        draft.startMinute / 60,
+                        draft.startMinute % 60,
+                        true,
+                    ).show()
+                }
+                .padding(vertical = 8.dp),
             fontFamily = DriftSans,
             fontSize = (2.85f * EM).sp,
             fontWeight = FontWeight.Medium,
@@ -724,7 +763,7 @@ private fun daysLabel(days: AlarmDays): String = when (days) {
  * is sideloaded, so the Play policy note on this action does not apply.
  */
 @SuppressLint("BatteryLife")
-private fun requestIgnoreBatteryOptimizations(ctx: Context) {
+internal fun requestIgnoreBatteryOptimizations(ctx: Context) {
     try {
         ctx.startActivity(
             Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))

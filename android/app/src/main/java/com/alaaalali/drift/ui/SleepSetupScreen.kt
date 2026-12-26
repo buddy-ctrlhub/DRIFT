@@ -14,8 +14,10 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,8 +29,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.alaaalali.drift.R
 import com.alaaalali.drift.data.Alarm
+import com.alaaalali.drift.data.Alarms
 import com.alaaalali.drift.data.DriftStore
 import com.alaaalali.drift.ui.theme.ActiveSpaltPalette
 import com.alaaalali.drift.ui.theme.DriftDanger
@@ -46,13 +52,25 @@ fun SleepSetupScreen(
     startError: String? = null,
 ) {
     val ctx = LocalContext.current
-    val notifMissing = Build.VERSION.SDK_INT >= 33 &&
-        ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-    val ctx = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var resumeTick by remember { mutableIntStateOf(0) }
+    DisposableEffect(lifecycleOwner) {
+        val obs = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) resumeTick++
+        }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+    }
+    val notifMissing = remember(resumeTick) {
+        Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    }
     var alarm by remember { mutableStateOf<Alarm?>(null) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(resumeTick) {
         // Store reads can wait on the :whisper write lock: keep them off the main thread.
-        alarm = withContext(Dispatchers.IO) { DriftStore.alarmsOrEmpty(ctx).firstOrNull { it.enabled } }
+        alarm = withContext(Dispatchers.IO) {
+            Alarms.nextAlarm(DriftStore.alarmsOrEmpty(ctx), System.currentTimeMillis())
+        }
     }
     val p = ActiveSpaltPalette
     val next = alarm
@@ -114,7 +132,7 @@ fun SleepSetupScreen(
         if (startError != null) {
             Spacer(Modifier.height(10.dp))
             Text(
-                text = startError,
+                text = friendlyError(ctx, startError),
                 fontSize = (0.7f * EM).sp,
                 color = DriftDanger,
             )

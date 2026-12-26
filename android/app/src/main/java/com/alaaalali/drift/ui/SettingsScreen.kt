@@ -86,6 +86,7 @@ import com.alaaalali.drift.ui.theme.DriftText
 import com.alaaalali.drift.ui.theme.DriftTextMuted
 import com.alaaalali.drift.ui.theme.SpaltPalette
 import com.alaaalali.drift.ui.theme.SpaltPalettes
+import com.alaaalali.drift.ui.theme.spaltPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -144,7 +145,7 @@ fun SettingsScreen(
     var retention by remember { mutableIntStateOf(DriftStore.DEFAULT_RETENTION_DAYS) }
     // Empty until a Ko-fi link is stored: the support row then stays disabled.
     var donateUrl by remember { mutableStateOf("") }
-    var palette by remember { mutableStateOf("rot") }
+    var palette by remember { mutableStateOf("mond") }
     var ambientFx by remember { mutableStateOf(true) }
     var whisperLang by remember { mutableStateOf(WhisperLanguages.systemDefault()) }
     var langSaveFailed by remember { mutableStateOf(false) }
@@ -181,7 +182,7 @@ fun SettingsScreen(
             }
         }
     }
-    val modelReady = remember(resumeTick) { repo.modelReady() }
+    val modelReady = remember(resumeTick, appState) { repo.modelReady() }
     val batteryOk = remember(resumeTick) {
         try {
             (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
@@ -196,9 +197,12 @@ fun SettingsScreen(
         cleanupMsg = null
         scope.launch(Dispatchers.IO) {
             if (!DriftStore.setRetentionDays(ctx, days)) {
-                // Roll the chip back: the store still enforces the old value.
-                retention = previous
-                cleanupMsg = ctx.getString(R.string.settings_retention_save_failed)
+                val msg = ctx.getString(R.string.settings_retention_save_failed)
+                withContext(Dispatchers.Main) {
+                    // Roll the chip back: the store still enforces the old value.
+                    retention = previous
+                    cleanupMsg = msg
+                }
             }
         }
     }
@@ -209,8 +213,10 @@ fun SettingsScreen(
         langSaveFailed = false
         scope.launch(Dispatchers.IO) {
             if (!DriftStore.setWhisperLang(ctx, code)) {
-                whisperLang = previous
-                langSaveFailed = true
+                withContext(Dispatchers.Main) {
+                    whisperLang = previous
+                    langSaveFailed = true
+                }
             }
         }
     }
@@ -320,7 +326,7 @@ fun SettingsScreen(
                 PaneSectionLabel(stringResource(R.string.privacy_title))
                 Spacer(Modifier.height(6.dp))
                 PaneNote {
-                    Row(verticalAlignment = Alignment.Top) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         PaneNoteText(stringResource(R.string.settings_privacy_line), Modifier.weight(1f))
                         InfoDot(stringResource(R.string.settings_privacy_info))
                     }
@@ -393,11 +399,17 @@ fun SettingsScreen(
                 Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy((0.26f * EM).dp)) {
                     for (d in RETENTION_PRESETS) {
                         // The bare number is unreadable for TalkBack; announce it with its unit.
-                        PaneChip("$d", retention == d, Modifier.weight(1f).semantics { contentDescription = ctx.getString(R.string.settings_retention_days, d) }) { chooseRetention(d) }
+                        PaneChip(
+                            "$d",
+                            retention == d,
+                            Modifier.weight(1f).semantics {
+                                contentDescription = ctx.resources.getQuantityString(R.plurals.settings_retention_days, d, d)
+                            },
+                        ) { chooseRetention(d) }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         pluralStringResource(R.plurals.settings_retention_older, retention, retention),
                         fontFamily = DriftMono,
@@ -478,11 +490,16 @@ fun SettingsScreen(
                     PaneSectionLabel(stringResource(R.string.settings_battery))
                     Spacer(Modifier.height(6.dp))
                     PaneNote {
-                        Row(verticalAlignment = Alignment.Top) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             PaneNoteText(stringResource(R.string.settings_battery_recommend), Modifier.weight(1f))
                             InfoDot(stringResource(R.string.settings_battery_info))
                         }
                     }
+                    Spacer(Modifier.height(8.dp))
+                    PaneButton(
+                        stringResource(R.string.alarm_battery_allow),
+                        onClick = { requestIgnoreBatteryOptimizations(ctx) },
+                    )
                 }
             }
         }
@@ -492,7 +509,7 @@ fun SettingsScreen(
                 PaneSectionLabel(stringResource(R.string.settings_delete_all))
                 Spacer(Modifier.height(6.dp))
                 PaneNote {
-                    Row(verticalAlignment = Alignment.Top) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         PaneNoteText(stringResource(R.string.settings_delete_all_desc), Modifier.weight(1f))
                         InfoDot(stringResource(R.string.settings_delete_all_info))
                     }
@@ -500,7 +517,11 @@ fun SettingsScreen(
                 storageMb?.let {
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        stringResource(R.string.settings_storage_used, it, retention),
+                        stringResource(
+                            R.string.settings_storage_used,
+                            it,
+                            pluralStringResource(R.plurals.settings_retention_days, retention, retention),
+                        ),
                         fontFamily = DriftMono,
                         fontSize = (0.5f * EM).sp,
                         color = p.muted,
@@ -618,6 +639,7 @@ fun SettingsScreen(
                     withContext(Dispatchers.IO) { AlarmScheduler.cancel(ctx) }
                     repo.deleteAll()
                         .onSuccess {
+                            ActiveSpaltPalette = spaltPalette("mond")
                             deleteAllBusy = false
                             onDataDeleted()
                         }
@@ -703,7 +725,7 @@ fun SettingsScreen(
 
 /** Opens the donation page; a blank link or a device without a browser is a no-op instead of a crash. */
 private fun openDonate(context: Context, url: String) {
-    if (url.isBlank()) return
+    if (url.isBlank() || !url.startsWith("https://", ignoreCase = true)) return
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (_: ActivityNotFoundException) {

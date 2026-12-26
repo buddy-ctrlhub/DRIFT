@@ -83,10 +83,10 @@ fun TrendsScreen(
     }
 
     val list = nights.orEmpty()
-    val complete = list.filter { it.status == "done" }
-    val avgDurMs = if (complete.isEmpty()) 0L else complete.sumOf { (it.endedAtMs - it.startedAtMs).coerceAtLeast(0L) } / complete.size
-    val avgSnoreMin = if (complete.isEmpty()) 0.0 else complete.sumOf { it.snoreMs } / 60_000.0 / complete.size
     val chart = chartNights(list)
+    // Match the "Last 7 nights" header and chart: average over the same 7 finished nights.
+    val avgDurMs = if (chart.isEmpty()) 0L else chart.sumOf { (it.endedAtMs - it.startedAtMs).coerceAtLeast(0L) } / chart.size
+    val avgSnoreMin = if (chart.isEmpty()) 0.0 else chart.sumOf { it.snoreMs } / 60_000.0 / chart.size
     val p = ActiveSpaltPalette
     // A live night's duration must tick while the list is open, like in the report.
     val live = list.any { it.status == "recording" }
@@ -109,7 +109,7 @@ fun TrendsScreen(
                 Spacer(Modifier.height(4.dp))
                 PaneHead(
                     kicker = stringResource(R.string.trends_kicker),
-                    big = if (complete.isEmpty()) "–" else fmtDurationShort(ctx, avgDurMs),
+                    big = if (chart.isEmpty()) "–" else fmtDurationShort(ctx, avgDurMs),
                     unit = stringResource(R.string.trends_avg_sleep_unit),
                     sub = stringResource(R.string.trends_pane_sub),
                 )
@@ -183,7 +183,7 @@ fun TrendsScreen(
                 Column {
                     PaneFacts(
                         listOf(
-                            "${complete.size}" to stringResource(R.string.trends_nights),
+                            "${chart.size}" to stringResource(R.string.trends_nights),
                             fmtDurationShort(ctx, avgDurMs) to stringResource(R.string.trends_avg_duration),
                             stringResource(R.string.trends_avg_snore_value, String.format(Locale.getDefault(), "%.1f", avgSnoreMin)) to
                                 stringResource(R.string.trends_avg_snore),
@@ -191,13 +191,11 @@ fun TrendsScreen(
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        stringResource(R.string.trends_total, complete.sumOf { it.snoreEpisodes }, complete.sumOf { it.speechEpisodes }, complete.count { it.transcriptsOk > 0 }),
+                        stringResource(R.string.trends_total, chart.sumOf { it.snoreEpisodes }, chart.sumOf { it.speechEpisodes }, chart.count { it.transcriptsOk > 0 }),
                         fontFamily = DriftMono,
                         fontSize = (0.5f * EM).sp,
                         lineHeight = (1.4f * 0.5f * EM).sp,
                         color = p.muted,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

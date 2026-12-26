@@ -12,6 +12,7 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import com.alaaalali.drift.R
 import java.time.Instant
+import kotlin.math.roundToInt
 
 data class HealthPhase(val startMs: Long, val endMs: Long, val stage: String)
 
@@ -123,6 +124,7 @@ object HealthReader {
     /** Reads Health Connect data around one recorded night. Missing data is reported, never faked. */
     suspend fun readNight(context: Context, startMs: Long, endMs: Long): HealthNight {
         if (!available(context)) return HealthNight(available = false, granted = false)
+        if (endMs <= startMs) return HealthNight(available = true, granted = false)
         val c = clientOrNull(context) ?: return HealthNight(available = false, granted = false)
         val granted = try {
             c.permissionController.getGrantedPermissions()
@@ -162,19 +164,22 @@ object HealthReader {
         }
         try {
             val hr = c.readRecords(ReadRecordsRequest(recordType = HeartRateRecord::class, timeRangeFilter = sessionFilter))
+            if (source == null) source = hr.records.firstOrNull()?.let { sourceLabel(it.metadata.dataOrigin) }
             val bpm = hr.records.flatMap { it.samples }.map { it.beatsPerMinute }.filter { it in 25..220 }
-            if (bpm.isNotEmpty()) avgHr = bpm.average().toInt()
+            if (bpm.isNotEmpty()) avgHr = bpm.average().roundToInt()
         } catch (_: Throwable) {
         }
         try {
             val ox = c.readRecords(ReadRecordsRequest(recordType = OxygenSaturationRecord::class, timeRangeFilter = sessionFilter))
-            val vals = ox.records.map { it.percentage.value }.filter { it > 0.0 }
+            if (source == null) source = ox.records.firstOrNull()?.let { sourceLabel(it.metadata.dataOrigin) }
+            val vals = ox.records.map { it.percentage.value }.filter { it in 50.0..100.0 }
             if (vals.isNotEmpty()) spo2 = vals.average()
         } catch (_: Throwable) {
         }
         try {
             val rr = c.readRecords(ReadRecordsRequest(recordType = RespiratoryRateRecord::class, timeRangeFilter = sessionFilter))
-            val vals = rr.records.map { it.rate }.filter { it > 0.0 }
+            if (source == null) source = rr.records.firstOrNull()?.let { sourceLabel(it.metadata.dataOrigin) }
+            val vals = rr.records.map { it.rate }.filter { it in 4.0..60.0 }
             if (vals.isNotEmpty()) resp = vals.average()
         } catch (_: Throwable) {
         }
@@ -214,7 +219,9 @@ object HealthReader {
                     ),
                 )
             )
-            val stages = res.records.flatMap { it.stages }.sortedBy { it.endTime }
+            val stages = res.records.flatMap { it.stages }
+                .filter { it.startTime.toEpochMilli() <= now + 60_000L }
+                .sortedBy { it.endTime }
             val last = stages.lastOrNull() ?: return null
             val ageMs = now - last.endTime.toEpochMilli()
             if (ageMs > 45 * 60_000L) null else SleepStageNow(stageKey(last.stage), last.endTime.toEpochMilli(), ageMs / 60_000L)

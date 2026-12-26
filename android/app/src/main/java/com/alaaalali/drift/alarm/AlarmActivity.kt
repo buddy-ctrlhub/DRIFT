@@ -19,10 +19,14 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -64,9 +68,11 @@ class AlarmActivity : ComponentActivity() {
     private var vibrator: Vibrator? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var rampJob: Job? = null
+    @Volatile private var dismissed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -89,7 +95,7 @@ class AlarmActivity : ComponentActivity() {
                 (a?.let { fmtMinuteOfDay(it.latestMinute) } ?: "–") to a?.tone
             }
             latestLabelState.value = latest
-            startSound(tone)
+            if (!dismissed && !isFinishing && !isDestroyed) startSound(tone)
         }
         setContent {
             DriftTheme {
@@ -99,8 +105,9 @@ class AlarmActivity : ComponentActivity() {
                 AlarmRingScreen(
                     reason = reason,
                     latestLabel = latestLabelState.value,
-                    onSnooze = { snooze(alarmId); finish() },
+                    onSnooze = { dismissed = true; snooze(alarmId); finish() },
                     onWake = {
+                        dismissed = true
                         stopAll()
                         // App-level scope: a rotation mid re-arm must not leave all alarms cancelled.
                         AlarmScheduler.scheduleNextAsync(this@AlarmActivity, skipAlarmId = alarmId)
@@ -114,6 +121,7 @@ class AlarmActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        dismissed = false
         reasonState.value = intent.getStringExtra(AlarmController.EXTRA_REASON) ?: getString(R.string.alarm_reason_default)
         alarmIdState.value = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
         // A second alarm while this screen is open keeps ringing, but with its own tone.
@@ -124,7 +132,7 @@ class AlarmActivity : ComponentActivity() {
                 (a?.let { fmtMinuteOfDay(it.latestMinute) } ?: "–") to a?.tone
             }
             latestLabelState.value = latest
-            startSound(tone)
+            if (!dismissed && !isFinishing && !isDestroyed) startSound(tone)
         }
     }
 
@@ -178,6 +186,10 @@ class AlarmActivity : ComponentActivity() {
                     }
                 }
             }
+            p.setOnErrorListener { mp, _, _ ->
+                if (player === mp) stopSound()
+                true
+            }
             player = p
             p.prepareAsync()
         } catch (_: Throwable) {
@@ -206,6 +218,7 @@ class AlarmActivity : ComponentActivity() {
         rampJob?.cancel()
         rampJob = null
         player?.setOnPreparedListener(null)
+        player?.setOnErrorListener(null)
         try {
             player?.stop()
         } catch (_: Throwable) {
@@ -246,6 +259,7 @@ private fun AlarmRingScreen(reason: String, latestLabel: String, onSnooze: () ->
         modifier = Modifier
             .fillMaxSize()
             .paneBackground()
+            .windowInsetsPadding(WindowInsets.systemBars)
             .padding(horizontal = 24.dp, vertical = 40.dp)
             // Landscape or large fonts must still reach snooze and wake.
             .verticalScroll(rememberScrollState()),

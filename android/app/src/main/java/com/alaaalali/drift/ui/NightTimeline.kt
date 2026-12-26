@@ -110,9 +110,15 @@ fun NightTimeline(
                     var best: UiEvent? = null
                     var bestDist = Float.MAX_VALUE
                     for (ev in events) {
-                        val mid = ((ev.tStartMs + ev.tEndMs) / 2.0 - startMs) / duration.toDouble()
-                        val x = (mid.toFloat().coerceIn(0f, 1f)) * w
-                        val d = kotlin.math.abs(pos.x - x)
+                        val fx0 = ((ev.tStartMs - startMs).toDouble() / duration.toDouble()).toFloat().coerceIn(0f, 1f)
+                        val fx1 = ((ev.tEndMs - startMs).toDouble() / duration.toDouble()).toFloat().coerceIn(fx0, 1f)
+                        val x0 = fx0 * w
+                        val x1 = fx1 * w
+                        val d = when {
+                            pos.x < x0 -> x0 - pos.x
+                            pos.x > x1 -> pos.x - x1
+                            else -> 0f
+                        }
                         if (d < bestDist) {
                             bestDist = d
                             best = ev
@@ -179,7 +185,7 @@ fun NightTimeline(
 fun TimelineTimeLabels(startMs: Long, endMs: Long, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         androidx.compose.material3.Text(fmtTime(startMs), style = MonoMicro, color = DriftTextMuted)
-        androidx.compose.material3.Text(fmtTime((startMs + endMs) / 2), style = MonoMicro, color = DriftTextMuted)
+        androidx.compose.material3.Text(fmtTime(startMs + (endMs - startMs) / 2), style = MonoMicro, color = DriftTextMuted)
         androidx.compose.material3.Text(fmtTime(endMs), style = MonoMicro, color = DriftTextMuted)
     }
 }

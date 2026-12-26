@@ -1,8 +1,21 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// Ein fester Signaturschlüssel über alle Builds hinweg (lokal und CI), damit
+// Android-Updates ohne Deinstallieren funktionieren. Ohne Konfiguration bleibt
+// der Android-Debug-Key als Fallback.
+val localProps = Properties()
+val localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) localPropsFile.inputStream().use { localProps.load(it) }
+val stableStore: String? = System.getenv("DRIFT_KEYSTORE_FILE")
+    ?: localProps.getProperty("drift.keystore.file")
+val stablePass: String? = System.getenv("DRIFT_KEYSTORE_PASSWORD")
+    ?: localProps.getProperty("drift.keystore.password")
 
 android {
     namespace = "com.alaaalali.drift"
@@ -12,23 +25,35 @@ android {
         applicationId = "com.alaaalali.drift"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
     }
 
+    signingConfigs {
+        if (stableStore != null && stablePass != null) {
+            create("stable") {
+                storeFile = rootProject.file(stableStore)
+                storePassword = stablePass
+                keyAlias = System.getenv("DRIFT_KEYSTORE_ALIAS")
+                    ?: localProps.getProperty("drift.keystore.alias", "apps")
+                keyPassword = stablePass
+            }
+        }
+    }
     buildTypes {
+        val stable = signingConfigs.findByName("stable")
+        debug {
+            if (stable != null) signingConfig = stable
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Testbetrieb: Release mit der Debug-Signatur signieren, damit das APK
-            // ohne eigenen Keystore installierbar bleibt. Vor einer echten
-            // Veröffentlichung durch eine Release-Signatur ersetzen.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = stable ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {

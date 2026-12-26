@@ -111,15 +111,15 @@
     <string name="settings_language_model">Speech model</string>
     <string name="settings_model_ready">Model ready · transcription on device</string>
     <string name="settings_model_missing">Model missing · transcription unavailable</string>
-    <string name="settings_model_info">Local transcription with Whisper small (about 190 MB), German first, only on speech clips. Uncertain transcripts are called “unclear”.</string>
+    <string name="settings_model_info">Local transcription with Whisper base (q5_1, about 57 MB), only on speech clips. Uncertain transcripts are called “unclear”.</string>
     <string name="settings_transcription_language">Transcription language</string>
     <string name="settings_language_save_failed">Language could not be saved.</string>
     <string name="settings_battery">Battery optimization</string>
     <string name="settings_battery_recommend">Disabling battery optimization recommended</string>
-    <string name="settings_battery_info">Android can throttle DRIFT in the background. For reliable recordings and alarms: disable battery optimization – button on the alarm screen.</string>
+    <string name="settings_battery_info">Android can throttle DRIFT in the background. For reliable recordings and alarms: disable battery optimization using the button below or on the alarm screen.</string>
     <string name="settings_delete_all">Delete all data</string>
     <string name="settings_delete_all_desc">Deletes everything except Health Connect.</string>
-    <string name="settings_storage_used">%1$d MB stored · retention %2$d days</string>
+    <string name="settings_storage_used">%1$d MB stored · retention %2$s</string>
     <string name="settings_delete_all_info">Deletes all nights, clips, notes and settings – including alarms. Health Connect stays untouched.</string>
     <string name="settings_delete_not_recording">Not possible while recording – stop the recording first.</string>
     <string name="settings_tagline">Local. Honest. Calm. Not a medical diagnosis.</string>
@@ -144,8 +144,8 @@
     <string name="trends_empty_hint">As soon as you record a night, it appears here with duration, snoring time and events.</string>
     <string name="trends_to_home">Go to home</string>
     <string name="trends_nights">Nights</string>
-    <string name="trends_avg_duration">Ø duration</string>
-    <string name="trends_avg_snore">Ø snoring</string>
+    <string name="trends_avg_duration">Avg duration</string>
+    <string name="trends_avg_snore">Avg snoring</string>
     <string name="trends_avg_snore_value">%1$s min</string>
     <string name="trends_total">Total · snore episodes: %1$d · speech episodes: %2$d · nights with transcript: %3$d</string>
     <string name="trends_chart_empty">No finished night yet – the chart appears as soon as a recording ends.</string>
@@ -173,6 +173,10 @@
     <plurals name="report_speech_sub">
         <item quantity="one">%1$d min · %2$d transcript</item>
         <item quantity="other">%1$d min · %2$d transcripts</item>
+    </plurals>
+    <plurals name="report_speech_sub_short">
+        <item quantity="one">&lt; 1 min · %1$d transcript</item>
+        <item quantity="other">&lt; 1 min · %1$d transcripts</item>
     </plurals>
     <string name="report_noise">Noises</string>
     <string name="report_noise_sub">not scored</string>
@@ -213,11 +217,11 @@
     <string name="health_phases_vitals">Sleep stages &amp; vitals</string>
     <string name="health_source">Source: %1$s · read only, stays local</string>
     <string name="health_local_only">Read only, stays local</string>
-    <string name="health_pulse">Heart rate Ø %1$d bpm</string>
+    <string name="health_pulse">Avg heart rate %1$d bpm</string>
     <string name="health_pulse_none">Heart rate: no data</string>
-    <string name="health_spo2">SpO₂ Ø %1$s %%</string>
+    <string name="health_spo2">Avg SpO₂ %1$s %%</string>
     <string name="health_spo2_none">SpO₂: no data</string>
-    <string name="health_respiratory">Breathing rate Ø %1$s /min</string>
+    <string name="health_respiratory">Avg breathing rate %1$s /min</string>
     <string name="health_respiratory_none">Breathing rate: no data</string>
     <string name="health_no_phases">No sleep stages found in the period – the timeline therefore shows no stage band.</string>
     <plurals name="health_phase_count">
@@ -239,6 +243,7 @@
     <string name="event_offset">+%1$s</string>
     <string name="event_meta">%1$s · confidence %2$s · intensity %3$s</string>
     <string name="event_transcript_unclear">Transcript unclear</string>
+    <string name="event_quote">“%1$s”</string>
     <string name="event_no_transcript">No transcript yet</string>
     <string name="event_no_clip">No clip saved.</string>
     <string name="event_clip_stop">Stop clip</string>
@@ -293,11 +298,11 @@
     <string name="share_health_unavailable">- not available on this device (no values estimated)</string>
     <string name="share_health_not_granted">- read access not granted</string>
     <string name="share_health_pulse">- Heart rate: %1$s</string>
-    <string name="share_health_pulse_avg">%1$d bpm (Ø)</string>
+    <string name="share_health_pulse_avg">%1$d bpm (avg)</string>
     <string name="share_health_spo2">- SpO₂: %1$s</string>
-    <string name="share_health_spo2_avg">%1$s %% (Ø)</string>
+    <string name="share_health_spo2_avg">%1$s %% (avg)</string>
     <string name="share_health_respiratory">- Breathing rate: %1$s</string>
-    <string name="share_health_respiratory_avg">%1$s /min (Ø)</string>
+    <string name="share_health_respiratory_avg">%1$s /min (avg)</string>
     <string name="share_health_no_data">no data</string>
     <string name="share_health_phases">- Sleep stages: %1$s</string>
     <plurals name="share_health_phases_count">
@@ -350,8 +355,8 @@
     <string name="alarm_battery_info">Android can restrict DRIFT in the background (doze). For reliable alarms and night recordings, battery optimization should be disabled for DRIFT.</string>
     <string name="alarm_battery_allow">Disable battery optimization</string>
     <string name="alarm_sound_section">Ringtone &amp; behaviour</string>
-    <string name="alarm_sound_line">System alarm · ramp 25 s · snooze 10 min</string>
-    <string name="alarm_sound_info">Ringtone: system alarm. The volume rises slowly (ramp over about 25 seconds) with vibration in the same rhythm. “Snooze” postpones the alarm by 10 minutes, “I\'m awake” ends it. One-time alarms switch themselves off after ringing. The alarm screen appears over the lock screen.</string>
+    <string name="alarm_sound_line">Alarm, ringing or chime · ramp 25 s · snooze 10 min</string>
+    <string name="alarm_sound_info">Choose between the system alarm, ringtone or chime. The volume rises slowly (ramp over about 25 seconds) with vibration in the same rhythm. “Snooze” postpones the alarm by 10 minutes, “I\'m awake” ends it. One-time alarms switch themselves off after ringing. The alarm screen appears over the lock screen.</string>
     <string name="alarm_delete_title">Delete alarm?</string>
     <string name="alarm_delete_text">%1$s · %2$s will be removed.</string>
     <string name="alarm_discard_title">Discard changes?</string>
@@ -428,7 +433,10 @@
     <string name="format_duration_minutes">%1$d min</string>
     <string name="format_duration_under_minute">&lt; 1 min</string>
     <string name="format_short_hours">%1$d h %2$d min</string>
-    <string name="settings_retention_days">%1$d days</string>
+    <plurals name="settings_retention_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="format_short_minutes">%1$d min</string>
     <!-- Percent sign placement: English attaches it, German separates it with a space. -->
     <string name="format_percent">%1$d%%</string>

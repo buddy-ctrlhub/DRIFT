@@ -119,6 +119,8 @@ private fun NavItem(label: String, palette: SpaltPalette, on: Boolean, onClick: 
                 fontWeight = FontWeight.Medium,
                 letterSpacing = (0.14f * EM * 0.54f).sp,
                 color = if (on) palette.clock else palette.nav,
+                maxLines = 1,
+                softWrap = false,
             )
         }
         Box(

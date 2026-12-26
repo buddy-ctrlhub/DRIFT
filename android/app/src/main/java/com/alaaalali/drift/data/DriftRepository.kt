@@ -77,6 +77,9 @@ class DriftRepository(private val appContext: Context) {
     suspend fun init() = withContext(Dispatchers.IO) {
         try {
             ensureInit()
+            if (DriftStore.get(appContext, DriftStore.KEY_WHISPER_LANG) == null) {
+                DriftStore.setWhisperLang(appContext, WhisperLanguages.systemDefault())
+            }
             copyModelIfNeeded()
             try {
                 enforceRetention(DriftStore.retentionDays(appContext).toLong())
@@ -124,7 +127,7 @@ class DriftRepository(private val appContext: Context) {
             ensureInit()
             when (val s = currentStatus()) {
                 is EngineStatus.Recording -> _state.value = HomeUiState.Recording(s.sessionId, s.startedAtMs)
-                is EngineStatus.Stopping -> { /* keep */ }
+                is EngineStatus.Stopping -> _state.value = HomeUiState.Error(appContext.getString(R.string.repo_stopping))
                 is EngineStatus.Idle -> {
                     val nights = listSessionOverviews().map { it.toUi() }
                     _state.value = HomeUiState.Ready(nights)
@@ -228,6 +231,8 @@ class DriftRepository(private val appContext: Context) {
     suspend fun deleteAll(): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             deleteAllData()
+            attempted.clear()
+            retryable.clear()
             _revision.update { it + 1 }
             refresh()
             Result.success(Unit)
@@ -274,6 +279,7 @@ class DriftRepository(private val appContext: Context) {
         if (_state.value is HomeUiState.Recording) return
         bg.launch {
             attempted.remove(eventId)
+            retryable.remove(eventId)
             dispatchWhisper(listOf(eventId))
         }
     }
@@ -339,8 +345,8 @@ class DriftRepository(private val appContext: Context) {
     )
 
     companion object {
-        const val MODEL_FILE = "ggml-small-q5_1.bin"
-        // small-q5_1 is ~190 MB; anything far below is a truncated copy, not the model.
-        private const val MODEL_MIN_BYTES = 150_000_000L
+        const val MODEL_FILE = "ggml-base-q5_1.bin"
+        // base-q5_1 is ~57 MB; anything far below is a truncated copy, not the model.
+        private const val MODEL_MIN_BYTES = 45_000_000L
     }
 }

@@ -108,15 +108,15 @@
     <string name="settings_language_model">Sprachmodell</string>
     <string name="settings_model_ready">Modell bereit · Transkription lokal</string>
     <string name="settings_model_missing">Modell fehlt · Transkription nicht verfügbar</string>
-    <string name="settings_model_info">Lokale Transkription mit Whisper small (ca. 190 MB), Deutsch zuerst, nur auf Sprach-Clips. Unsichere Transkripte heißen „unklar“.</string>
+    <string name="settings_model_info">Lokale Transkription mit Whisper base (q5_1, ca. 57 MB), nur auf Sprach-Clips. Unsichere Transkripte heißen „unklar“.</string>
     <string name="settings_transcription_language">Transkriptions-Sprache</string>
     <string name="settings_language_save_failed">Sprache konnte nicht gespeichert werden.</string>
     <string name="settings_battery">Akku-Optimierung</string>
     <string name="settings_battery_recommend">Akku-Optimierung aussetzen empfohlen</string>
-    <string name="settings_battery_info">Android kann DRIFT im Hintergrund drosseln. Für zuverlässige Aufnahmen und Wecker: Akku-Optimierung aussetzen – Knopf im Wecker-Screen.</string>
+    <string name="settings_battery_info">Android kann DRIFT im Hintergrund drosseln. Für zuverlässige Aufnahmen und Wecker: Akku-Optimierung über den Knopf unten oder im Wecker-Screen aussetzen.</string>
     <string name="settings_delete_all">Alle Daten löschen</string>
     <string name="settings_delete_all_desc">Löscht alles außer Health Connect.</string>
-    <string name="settings_storage_used">%1$d MB belegt · Aufbewahrung %2$d Tage</string>
+    <string name="settings_storage_used">%1$d MB belegt · Aufbewahrung %2$s</string>
     <string name="settings_delete_all_info">Löscht alle Nächte, Clips, Notizen und Einstellungen – inklusive Wecker. Health Connect bleibt unberührt.</string>
     <string name="settings_delete_not_recording">Während einer Aufnahme nicht möglich – beende zuerst die Aufnahme.</string>
     <string name="settings_tagline">Lokal. Ehrlich. Ruhig. Keine medizinische Diagnose.</string>
@@ -170,6 +170,10 @@
     <plurals name="report_speech_sub">
         <item quantity="one">%1$d Min · %2$d Transkript</item>
         <item quantity="other">%1$d Min · %2$d Transkripte</item>
+    </plurals>
+    <plurals name="report_speech_sub_short">
+        <item quantity="one">&lt; 1 Min · %1$d Transkript</item>
+        <item quantity="other">&lt; 1 Min · %1$d Transkripte</item>
     </plurals>
     <string name="report_noise">Geräusche</string>
     <string name="report_noise_sub">nicht gewertet</string>
@@ -236,6 +240,7 @@
     <string name="event_offset">+%1$s</string>
     <string name="event_meta">%1$s · Sicherheit %2$s · Intensität %3$s</string>
     <string name="event_transcript_unclear">Transkript unklar</string>
+    <string name="event_quote">„%1$s“</string>
     <string name="event_no_transcript">Noch kein Transkript</string>
     <string name="event_no_clip">Kein Clip gespeichert.</string>
     <string name="event_clip_stop">Clip stoppen</string>
@@ -347,8 +352,8 @@
     <string name="alarm_battery_info">Android kann DRIFT im Hintergrund einschränken (Doze). Für zuverlässige Wecker und Nachtaufnahmen sollte die Akku-Optimierung für DRIFT ausgesetzt sein.</string>
     <string name="alarm_battery_allow">Akku-Optimierung aussetzen</string>
     <string name="alarm_sound_section">Klingelton &amp; Ablauf</string>
-    <string name="alarm_sound_line">System-Wecker · Rampe 25 s · Schlummern 10 Min</string>
-    <string name="alarm_sound_info">Klingelton: System-Wecker. Die Lautstärke steigt langsam an (Rampe über ca. 25 Sekunden), dazu Vibrieren im gleichen Rhythmus. „Schlummern“ verschiebt den Alarm um 10 Minuten, „Ich bin wach“ beendet ihn. Einmal-Wecker schalten sich nach dem Klingeln selbst aus. Der Weckbildschirm erscheint über dem Sperrbildschirm.</string>
+    <string name="alarm_sound_line">Wecker, Klingeln oder Klang · Rampe 25 s · Schlummern 10 Min</string>
+    <string name="alarm_sound_info">Wähle zwischen System-Wecker, Klingelton oder Klang. Die Lautstärke steigt langsam an (Rampe über ca. 25 Sekunden), dazu Vibrieren im gleichen Rhythmus. „Schlummern“ verschiebt den Alarm um 10 Minuten, „Ich bin wach“ beendet ihn. Einmal-Wecker schalten sich nach dem Klingeln selbst aus. Der Weckbildschirm erscheint über dem Sperrbildschirm.</string>
     <string name="alarm_delete_title">Wecker löschen?</string>
     <string name="alarm_delete_text">%1$s · %2$s wird entfernt.</string>
     <string name="alarm_discard_title">Änderungen verwerfen?</string>
@@ -425,7 +430,10 @@
     <string name="format_duration_minutes">%1$d Min</string>
     <string name="format_duration_under_minute">&lt; 1 Min</string>
     <string name="format_short_hours">%1$d Std %2$d Min</string>
-    <string name="settings_retention_days">%1$d Tage</string>
+    <plurals name="settings_retention_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
     <string name="format_short_minutes">%1$d Min</string>
     <string name="format_percent">%1$d %%</string>
 

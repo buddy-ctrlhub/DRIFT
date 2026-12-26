@@ -1,10 +1,11 @@
-name: Deploy website
+name: Build and deploy website
 
 on:
   push:
     branches: [master, 'afk/**']
     paths:
       - 'website/**'
+      - 'android/**'
       - '.github/workflows/deploy-website.yml'
   workflow_dispatch:
 
@@ -23,6 +24,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Fixer Signaturschlüssel: nur so bleiben Installierte App und Website-APK
+      # update-kompatibel. Ohne Secrets wird gewarnt und der Debug-Key genutzt.
+      - name: Prepare stable signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.DRIFT_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.DRIFT_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/drift-apps.jks"
+            echo "DRIFT_KEYSTORE_FILE=$RUNNER_TEMP/drift-apps.jks" >> "$GITHUB_ENV"
+            echo "DRIFT_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo "::warning::DRIFT_KEYSTORE_B64/PASSWORD not set; APK is signed with the debug key and cannot update existing installs."
+          fi
+
       - name: Build APK
         working-directory: android
         run: |
@@ -30,7 +46,7 @@ jobs:
           ./gradlew :app:assembleDebug --no-daemon
 
       - name: Stage website with the fresh APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk website/drift-1.0.0-test.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk website/drift-1.0.1.apk
 
       - name: Deploy to surge
         working-directory: website

@@ -9,9 +9,11 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
@@ -38,6 +40,7 @@ class RecordingService : Service() {
     private var recordJob: Job? = null
     private var audioRecord: AudioRecord? = null
     private var wakeLock: PowerManager.WakeLock? = null
+    @Volatile private var stopping = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -52,10 +55,20 @@ class RecordingService : Service() {
     }
 
     private fun startRecording() {
-        if (recordJob != null) return
+        if (recordJob != null || stopping) return
         storageWarned = false
         ensureChannel()
-        startForeground(NOTIF_ID, buildNotification())
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(NOTIF_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+            } else {
+                startForeground(NOTIF_ID, buildNotification())
+            }
+        } catch (_: Throwable) {
+            // Mic permission revoked or background start denied: stop instead of crashing.
+            stopSelf()
+            return
+        }
 
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "drift:recording").apply {
@@ -110,6 +123,11 @@ class RecordingService : Service() {
                     AudioFormat.ENCODING_PCM_16BIT,
                     bufSize
                 )
+                if (recorder.state != AudioRecord.STATE_INITIALIZED) {
+                    recorder.release()
+                    failAndStop()
+                    return@launch
+                }
                 audioRecord = recorder
                 val buf = ShortArray(3200) // 200ms chunks
                 try {
@@ -147,6 +165,10 @@ class RecordingService : Service() {
     }
 
     private fun stopRecording() {
+        if (stopping) return
+        stopping = true
+        recordJob?.cancel()
+        recordJob = null
         scope.launch {
             val sessionId = try { stopSession().sessionId } catch (_: Throwable) { null }
             // The session ended outside the UI: let the recording bar notice.
@@ -155,6 +177,7 @@ class RecordingService : Service() {
             // Same as the in-app stop: transcribe right away instead of waiting for the report.
             if (sessionId != null) repo.transcribeMissing(sessionId)
             cleanup()
+            stopping = false
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
         }

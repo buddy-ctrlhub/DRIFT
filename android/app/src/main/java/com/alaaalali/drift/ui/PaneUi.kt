@@ -141,7 +141,7 @@ fun PaneHero(big: String, unit: String, modifier: Modifier = Modifier) {
     Row(modifier = modifier) {
         Text(
             big,
-            modifier = Modifier.alignByBaseline(),
+            modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
             style = TextStyle(shadow = Shadow(p.rgb2.copy(alpha = 0.3f), Offset.Zero, 1.1f * PEM)),
             fontFamily = DriftSans,
             fontSize = (2.85f * PEM).sp,
@@ -149,6 +149,7 @@ fun PaneHero(big: String, unit: String, modifier: Modifier = Modifier) {
             letterSpacing = (-0.02f * PEM).sp,
             color = p.clock,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         if (unit.isNotBlank()) {
             Spacer(Modifier.width((0.5f * PEM).dp))
@@ -161,6 +162,7 @@ fun PaneHero(big: String, unit: String, modifier: Modifier = Modifier) {
                 letterSpacing = (0.14f * PEM * 0.6f).sp,
                 color = p.sub,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -174,7 +176,11 @@ fun PaneHero(big: String, unit: String, modifier: Modifier = Modifier) {
 @Composable
 fun PaneMeter(modifier: Modifier = Modifier, fraction: Float? = null) {
     val p = ActiveSpaltPalette
-    val lit = fraction?.coerceIn(0f, 1f) ?: 0.62f
+    val lit = when {
+        fraction == null -> 0.62f
+        fraction.isFinite() -> fraction.coerceIn(0f, 1f)
+        else -> 0f
+    }
     Box(
         modifier
             .fillMaxWidth()
