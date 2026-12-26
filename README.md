@@ -28,13 +28,15 @@ Testversion 1.0.1 – wird gerade an Freunde zum Ausprobieren verteilt.
 
 ## Installieren
 
-1. APK herunterladen (Website-Link folgt)
+1. [drift-native.apk](https://github.com/buddy-ctrlhub/DRIFT/releases/latest/download/drift-native.apk) herunterladen (oder [drift-lite.apk](https://github.com/buddy-ctrlhub/DRIFT/releases/latest/download/drift-lite.apk) ohne lokales Sprachmodell)
 2. „Unbekannte Apps installieren" für den Browser erlauben
 3. Installieren
 
+Alle APKs werden mit dem festen `CN=Buddy apps`-Schlüssel signiert, damit Updates ohne Deinstallieren funktionieren.
+
 ## Website veröffentlichen
 
-`website/drift-1.0.1.apk` ist nicht im Repo (91 MB). Vor dem Deploy die gebaute APK nach `website/` kopieren – sonst läuft der Download-Link auf der Seite ins Leere. Vor dem Deploy prüfen: `./scripts/check-website-apk.sh` (bricht ab, wenn die APK fehlt).
+Die Website verlinkt den Download direkt auf das aktuelle GitHub-Release. Die CI baut zur Prüfung die Lite-APK und deployt `website/` auf `getdrift.surge.sh`.
 
 ## Spenden
 

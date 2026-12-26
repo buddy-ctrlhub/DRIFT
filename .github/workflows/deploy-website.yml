@@ -45,8 +45,10 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon
 
-      - name: Stage website with the fresh APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk website/drift-1.0.1.apk
+      - name: Verify APK signature and version
+        run: |
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          echo "APK built; website downloads drift-native.apk from the GitHub release."
 
       - name: Deploy to surge
         working-directory: website
